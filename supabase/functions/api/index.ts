@@ -410,7 +410,7 @@ async function oralReport(ctx: Ctx, b: Record<string, unknown>) {
   const key = String(b.key ?? '');
   if (!/^[bc]\d{1,3}$/.test(key)) fail('bad_request', '잘못된 요청이에요.');
   const ev = await readRow(`orals/${uid}_${key}_r2`);
-  if (!ev) fail('not_found', '2차 구술 평가를 먼저 마쳐 주세요.', 404);
+  if (!ev) fail('not_found', '2차 말하기 평가를 먼저 마쳐 주세요.', 404);
   const ids = await familyAdults(uid);
   const mems = await Promise.all(ids.map((id) => readRow('members/' + id)));
   const to = ids.map((id, n) => ({ id, nick: String(mems[n]?.data?.nick ?? id) }));
@@ -431,8 +431,8 @@ async function oralReport(ctx: Ctx, b: Record<string, unknown>) {
   const emails = accs.map((a) => a?.email).filter((e): e is string => !!e && EMAIL_RE.test(e));
   let mailed = 0, mailErr = '';
   if (emails.length) try {
-    await sendMail(emails, `[002BOOK] ${nick}의 구술 테스트 리포트 (${gm} 「${title}」)`, mailShell('구술 테스트 최종 리포트',
-      `<p><b>${escHtml(nick)}</b> 학생이 ${escHtml(gm)} 「${escHtml(title)}」 구술 테스트를 마쳤어요.</p>
+    await sendMail(emails, `[002BOOK] ${nick}의 말하기 테스트 리포트 (${gm} 「${title}」)`, mailShell('말하기 테스트 최종 리포트',
+      `<p><b>${escHtml(nick)}</b> 학생이 ${escHtml(gm)} 「${escHtml(title)}」 말하기 테스트를 마쳤어요.</p>
        <table style="border-collapse:collapse;margin:10px 0;font-size:15px"><tr><td style="padding:6px 12px;border:1px solid #DCCFBB">1차 총점</td><td style="padding:6px 12px;border:1px solid #DCCFBB"><b>${t1}</b>점</td></tr>
        <tr><td style="padding:6px 12px;border:1px solid #DCCFBB">2차 총점</td><td style="padding:6px 12px;border:1px solid #DCCFBB"><b>${t2}</b>점 (${t2 - t1 >= 0 ? '+' : ''}${t2 - t1})</td></tr>
        ${up == null ? '' : `<tr><td style="padding:6px 12px;border:1px solid #DCCFBB">나아진 영역</td><td style="padding:6px 12px;border:1px solid #DCCFBB"><b>${up}</b> / ${nItems}</td></tr>`}</table>
@@ -445,9 +445,9 @@ async function oralReport(ctx: Ctx, b: Record<string, unknown>) {
   } catch (e) { mailErr = e instanceof HttpErr ? e.code : 'mail_failed'; console.log('oral report mail failed', String(e)); }
   const at = Date.now(); let pushed = 0;
   for (const x of to) {
-    const text = `${nick} 학생의 ${gm} 「${title}」 구술 테스트: 1차 ${t1}점 → 2차 ${t2}점 (${t2 - t1 >= 0 ? '+' : ''}${t2 - t1})${up == null ? '' : `, 나아진 영역 ${up}개`}`;
-    await writeRow(`alerts/${x.id}_${uid}_${at}_oral`, { to: x.id, from: uid, fromNick: nick, title: '구술 테스트 리포트', text, at }, uid, null);
-    pushed += await pushTo(x.id, { title: '002BOOK 구술 테스트 리포트', body: text, url: '/', tag: 'oral-' + uid + '-' + key });
+    const text = `${nick} 학생의 ${gm} 「${title}」 말하기 테스트: 1차 ${t1}점 → 2차 ${t2}점 (${t2 - t1 >= 0 ? '+' : ''}${t2 - t1})${up == null ? '' : `, 나아진 영역 ${up}개`}`;
+    await writeRow(`alerts/${x.id}_${uid}_${at}_oral`, { to: x.id, from: uid, fromNick: nick, title: '말하기 테스트 리포트', text, at }, uid, null);
+    pushed += await pushTo(x.id, { title: '002BOOK 말하기 테스트 리포트', body: text, url: '/', tag: 'oral-' + uid + '-' + key });
   }
   await writeRow(ev!.path, { ...d, sentN: sentN + 1, sentAt: at, sentTo: to.map((x) => x.nick) }, uid, ev);
   return { to: to.map((x) => x.nick), mailed, pushed, mailErr };

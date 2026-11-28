@@ -228,7 +228,7 @@ export async function oralOp(op: string, uid: string, b: Record<string, unknown>
   }
 
   const { row, st } = await loadState(io, uid, key);
-  if (!st) fail('no_eval', '1차 구술 평가를 먼저 받아 주세요.', 409);
+  if (!st) fail('no_eval', '1차 말하기 평가를 먼저 받아 주세요.', 409);
   const e1 = (await io.read(p1))!.data as Record<string, unknown>;
   const A1 = arr(e1.answers) as Record<string, unknown>[];
   const s = st!;
