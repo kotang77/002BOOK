@@ -30,7 +30,7 @@ TTS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'flow.py'), 
 STUB = r"""
 window.__calls=[];window.__mode={};
 const EV=(o)=>Object.assign({offTopic:false,praise:'잘했어요',progress:'좋아졌어요',unreadable:[],scores:{'작품 이해와 활용':4,'주장과 근거':3,'구성':3,'표현':4,'어문 규범':2,'생각의 깊이':3},process:{plan:'충실',note:'계획을 따랐어요'},scoreWhy:{},comment:'',paragraphs:'',paraReview:[],strengths:['a'],improvements:['띄어쓰기를 고쳐요'],tags:['띄어쓰기'],cumulative:'',marks:[],teacher:'좋아요',models:[]},o);
-S.sample.json=async(p,o)=>{window.__calls.push(p);const it=items()[0];
+const __raw=async(p,o)=>{window.__calls.push(p);const it=items()[0];
   if(p.includes('후보 주제어'))return window.__mode.nometa?{x:1}:{works:[{id:'책',summary:'주인공이 가족과 부딪치며 스스로 서는 법을 배운다. 가족의 의미를 묻는다.',entities:['가나다라','마바사']},{id:'영화 ①',summary:'아버지가 가족을 지키려고 애쓴다. 가족의 의미와 희생을 보여 준다.',entities:['아자차카']},{id:'영화 ②',summary:'주인공이 가족과 함께하는 삶에서 가족의 의미를 깨닫는다.',entities:['타파하하']}],themes:['가족의 의미','어른의 책임']};
   if(p.includes('정확히 3개를 출제'))return [{q:'「'+PX.tt(it.book)+'」과 「'+PX.tt(it.m1)+'」에서 가족의 의미를 비교하고 논하시오. (800자 내외)',from:['책','영화 ①']},{q:'두 작품의 주인공이 공동체를 대하는 태도를 비교하고 논하시오. (800자 내외)',from:['책','영화 ②']},{q:'「'+PX.tt(it.book)+'」, 「'+PX.tt(it.m1)+'」, 「'+PX.tt(it.m2)+'」을 관통하는 가족의 의미를 논하시오. (1000자 내외)',from:['책','영화 ①','영화 ②']}];
   if(p.includes('근거가 약하다'))return [{n:2,q:'「'+PX.tt(it.book)+'」과 「'+PX.tt(it.m2)+'」의 주인공이 가족의 의미를 깨닫는 과정을 비교하고 논하시오. (800자 내외)'}];
@@ -40,7 +40,9 @@ S.sample.json=async(p,o)=>{window.__calls.push(p);const it=items()[0];
     const base={transcript:window.__t1,spelling:[{orig:'됬다고',fix:'되었다고',why:''},{orig:'줄수있다',fix:'줄 수 있다',why:''}],sentences:[{orig:'그래서 가족은 중요하다 왜냐하면 가족이 없으면 힘들기 때문에 가족은 소중하다.',grade:'고침',type:'긴 문장',why:'',fix:'가족은 중요하다.'},{orig:'나는 어른이 됬다고 생각한다.',grade:'잘함',why:'',fix:''}]};
     if(p.includes('[지속 오류 확인]')){const ids=[...p.matchAll(/id:(e\d+)/g)].map(m=>m[1]);base.spelling=[{orig:'갈수있다',fix:'갈 수 있다',why:''}];base.sentences=[];base.recur=ids.slice(0,1).map(id=>({id,recur:false}))}
     return EV(base)}
-  return {}};0
+  return {}};
+/* 첨삭은 서버가 채점·저장한다: 가짜 AI 답을 서버에 실어 보내고 서버가 저장한 기록을 받는다 */
+S.sample.json=async(p,o)=>{const ev=await __raw(p,o);if(o&&o.grade){const r=await window.__002.server.call('ai.sample',{messages:[{role:'user',content:p}],grade:o.grade,fakeText:JSON.stringify(ev)});return r.graded}return ev};0
 """
 T1 = '나는 어른이 됬다고 생각한다. 주인공은 가족을 도와 줄수있다. 그래서 가족은 중요하다 왜냐하면 가족이 없으면 힘들기 때문에 가족은 소중하다.'
 PAD = ' 이 책을 읽고 나는 가족과 이웃이 서로를 지키는 마음이 얼마나 큰 힘이 되는지 다시 생각하게 되었다. 영화 속 아버지도 아들을 위해 끝까지 웃음을 잃지 않았다. 두 작품은 모두 가족이 함께 견디는 힘을 보여 준다. 나도 내 가족과 이웃을 먼저 돌보는 사람이 되고 싶다. 작은 실천이 쌓이면 공동체가 단단해진다고 믿는다. 물론 가족이 늘 옳은 것은 아니어서 서로 부딪칠 때도 있다. 그럴 때일수록 먼저 이야기를 듣고 마음을 헤아리는 태도가 필요하다. 그래서 나는 앞으로 일주일에 한 번 가족과 저녁을 먹으며 서로의 하루를 나누겠다.'

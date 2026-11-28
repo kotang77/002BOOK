@@ -32,7 +32,9 @@ EV = {'offTopic': False, 'praise': '주장이 분명해요.', 'progress': '', 't
       'teacher': '잘했어요.', 'models': [{'title': '모범 답안 1', 'text': '모범 답안 내용입니다.'}, {'title': '모범 답안 2', 'text': '두 번째 모범 답안입니다.'}],
       'total': 85, 'question': '주인공의 선택을 평가해 보세요.', 'at': int(time.time() * 1000), 'title': '순례주택', 'g': '중1', 'm': '3월', 'kw': '가족'}
 from PIL import Image; Image.new('RGB', (900, 600), (200, 120, 60)).save(OUT + 'photo.png')
-r = api('db.set', tok, path='evals/smoke01_b0', data=EV); ok('첨삭 기록 준비', 'result' in r, r)
+_a = api('auth.login', id='kotang77', pw='testpass1234')
+if 'result' not in _a: _a = api('auth.signup', id='kotang77', pw='testpass1234', email='k77@ex.com', agreeTerms=True, agreePrivacy=True, birth='1980-01', grade='부모', nick='관리', gender='남')
+r = api('db.set', _a['result']['session']['token'], path='evals/smoke01_b0', data=EV); ok('첨삭 기록 준비', 'result' in r, r)
 LIB = lambda rt: rt.fulfill(path=(LIBDIR + '/html2canvas/dist/html2canvas.min.js' if 'html2canvas' in rt.request.url else LIBDIR + '/jspdf/dist/jspdf.umd.min.js' if 'jspdf' in rt.request.url else '/dev/null'), content_type='application/javascript')
 BROKEN = "[...document.images].filter(i=>i.complete&&i.src&&!i.src.startsWith('data:image/svg')&&i.naturalWidth===0).map(i=>i.src.slice(0,80))"
 with sync_playwright() as p:

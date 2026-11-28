@@ -193,11 +193,28 @@ async function signup(req: Request, b: Record<string, unknown>) {
   return { member, session: await newSession(id, req.headers.get('user-agent')) };
 }
 
+/* ---------- 횟수 제한 (11-29): sys/rl_… 문서에 창(window) 안의 횟수를 센다. sys는 서버만 읽고 쓴다 ---------- */
+const DAY = 864e5, LOGIN_MAX = 5, LOGIN_LOCK = 15 * 60e3, MAIL_MAX = 5;
+const rlPath = async (key: string) => 'sys/rl_' + (await sha256hex(key)).slice(0, 32);
+async function rlPeek(key: string, max: number, win: number) { const r = await readRow(await rlPath(key)); const d = (r?.data ?? {}) as { n?: number; t?: number }; return !!d.t && Date.now() - d.t <= win && (d.n ?? 0) >= max; }
+async function rlHit(key: string, max: number, win: number): Promise<boolean> {
+  const path = await rlPath(key); const r = await readRow(path); const d = (r?.data ?? {}) as { n?: number; t?: number }; const now = Date.now();
+  const fresh = !d.t || now - d.t > win;
+  if (!fresh && (d.n ?? 0) >= max) return false;
+  await writeRow(path, { n: fresh ? 1 : (d.n ?? 0) + 1, t: fresh ? now : d.t }, ADMIN_ID, r); return true;
+}
+async function rlClear(key: string) { await sb.from('docs').delete().eq('path', await rlPath(key)); }
+/** 메일 종류별 하루 5통(받는 계정·주소 기준). 넘으면 보내지 않는다 */
+async function mailOk(kind: string, who: string) { if (!(await rlHit('mail:' + kind + ':' + who.toLowerCase(), MAIL_MAX, DAY))) fail('rate_limited', '오늘은 이 메일을 더 보낼 수 없어요. 내일 다시 해 주세요.', 429); }
+
 async function login(req: Request, b: Record<string, unknown>) {
   const id = String(b.id ?? '').trim().toLowerCase(), pw = String(b.pw ?? '');
   const acc = await account(id);
   if (!acc) fail('no_user', '없는 아이디예요. 아이디를 다시 확인해 주세요.');
-  if (!(await checkPw(acc, pw))) fail('bad_password', '비밀번호가 맞지 않아요.');
+  // 비밀번호를 5번 틀리면 15분 동안 잠근다(맞는 비밀번호도 받지 않음)
+  if (await rlPeek('login:' + id, LOGIN_MAX, LOGIN_LOCK)) fail('locked', '비밀번호를 5번 틀려 15분 동안 로그인할 수 없어요. 잠시 뒤 다시 하거나 비밀번호 찾기를 이용해 주세요.', 429);
+  if (!(await checkPw(acc, pw))) { await rlHit('login:' + id, LOGIN_MAX, LOGIN_LOCK); fail('bad_password', '비밀번호가 맞지 않아요.'); }
+  await rlClear('login:' + id);
   if (acc.guardian_consent?.status === 'pending') fail('guardian_pending', '보호자 동의를 기다리고 있어요. 보호자 이메일의 승인 버튼을 눌러 주세요.');
   const p = await plans();
   if (acc.blocked || (id !== ADMIN_ID && p.blocked[id])) fail('blocked', '이용이 정지된 계정이에요. 관리자에게 문의해 주세요.');
@@ -287,9 +304,10 @@ async function resetPw(b: Record<string, unknown>) {
   const acc = await account(id);
   // 아이디가 없어도 같은 답을 줘서 회원 여부를 알 수 없게 한다
   if (acc && acc.email && acc.email.toLowerCase() === email) {
+    await mailOk('reset', id);
     const tmp = tempPassword();
     await sb.from('accounts').update({ ...(await hashNew(tmp)), must_change: true, updated_at: new Date().toISOString() }).eq('id', id);
-    await sb.from('sessions').delete().eq('uid', id);
+    await sb.from('sessions').delete().eq('uid', id); await rlClear('login:' + id);
     await sendMail(acc.email, '[002BOOK] 임시 비밀번호 안내', mailShell('임시 비밀번호',
       `<p>${escHtml(id)} 님의 임시 비밀번호는 아래와 같아요.</p><p style="font-size:22px;letter-spacing:.08em;font-weight:700">${tmp}</p>
        <p>로그인한 뒤 위쪽의 아이디를 눌러 새 비밀번호로 바꿔 주세요.</p>`));
@@ -461,7 +479,7 @@ async function handle(req: Request, b: Record<string, unknown>) {
     case 'auth.findId': {
       const email = String(b.email ?? '').trim();
       const { data } = await sb.from('accounts').select('id').ilike('email', email).maybeSingle();
-      if (data) await sendMail(email, '[002BOOK] 아이디 안내', mailShell('아이디 안내', `<p>가입하신 아이디는 <b>${escHtml(data.id)}</b> 예요.</p>`));
+      if (data) { await mailOk('findId', email); await sendMail(email, '[002BOOK] 아이디 안내', mailShell('아이디 안내', `<p>가입하신 아이디는 <b>${escHtml(data.id)}</b> 예요.</p>`)); }
       return { ok: true };
     }
     case 'auth.changePassword': {
@@ -484,6 +502,7 @@ async function handle(req: Request, b: Record<string, unknown>) {
     case 'auth.guardianResend': {
       const id = String(b.id ?? '').trim().toLowerCase(); const acc = await account(id);
       if (acc && acc.guardian_consent?.status === 'pending' && acc.guardian_consent.email && (await checkPw(acc, String(b.pw ?? '')))) {
+        await mailOk('guardian', id);
         const m = await readRow('members/' + id);
         await guardianMail(id, String(m?.data?.nick ?? id), acc.guardian_consent.name, acc.guardian_consent.email);
       }
@@ -617,7 +636,8 @@ async function handle(req: Request, b: Record<string, unknown>) {
     /* ---- AI ---- */
     case 'ai.sample': {
       const uid = need(ctx);
-      return sampleAI(uid, await isPaid(uid), b as never);
+      const r = await sampleAI(uid, ctx.admin || await isPaid(uid), b as never);
+      return isObj(b.grade) ? gradeEssay(uid, b.grade as Record<string, unknown>, r) : r;
     }
 
     /* ---- 결제 ---- */
@@ -635,6 +655,37 @@ async function handle(req: Request, b: Record<string, unknown>) {
     }
     default: fail('bad_op', '알 수 없는 요청이에요.');
   }
+}
+
+/* ---------- 논술 첨삭을 서버가 채점·저장 (11-29) ----------
+   앱이 보낸 지시문으로 AI가 쓴 첨삭(JSON)을 서버가 읽어, 영역별 수준 → 점수·총점을 지금 평가 기준(config/rubric)으로 계산해 evals에 저장한다.
+   회원은 저장된 점수·수준·총점·글을 바꿀 수 없다(rules.ts). 주제에서 벗어난 글(offTopic)은 저장하지 않는다 */
+const RB_P = [0, 40, 55, 70, 85, 100];
+const RB_ES0: [string, number][] = [['작품 이해와 활용', 20], ['주장과 근거', 30], ['구성', 20], ['표현', 10], ['어문 규범', 10], ['생각의 깊이', 10]];
+function rbLv(v: unknown) { if (v == null || v === '' || v === '보류') return 0; let x = Number(v); if (!isFinite(x) || x <= 0) return 0; if (x <= 5) return Math.max(1, Math.min(5, Math.round(x))); if (x <= 10) x *= 10; return x >= 93 ? 5 : x >= 78 ? 4 : x >= 63 ? 3 : x >= 48 ? 2 : 1; }
+function stripFence(t: string) { t = String(t || '').trim(); const m = t.match(/```(?:json)?\s*([\s\S]*?)```/i); if (m) t = m[1].trim(); const a = t.search(/[\[{]/); if (a > 0) t = t.slice(a); const z = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']')); if (z >= 0) t = t.slice(0, z + 1); return t; }
+async function gradeEssay(uid: string, g: Record<string, unknown>, r: { text: string; truncated: boolean; model: string; left?: number; limit?: number }) {
+  const key = String(g.key ?? ''); const r2 = Number(g.round) === 2;
+  if (!/^[bc]\d{1,3}$/.test(key)) fail('bad_request', '어느 달 글인지 알 수 없어요.');
+  let ev: Record<string, unknown>;
+  try { ev = JSON.parse(stripFence(r.text)); } catch { fail('bad_json', 'AI 응답을 읽지 못했어요. 다시 시도해 주세요.', 502); }
+  if (!isObj(ev!)) fail('bad_json', 'AI 응답을 읽지 못했어요. 다시 시도해 주세요.', 502);
+  if (ev!.offTopic === true) return { ...r, graded: ev };
+  if (!isObj(ev!.scores) || typeof ev!.transcript !== 'string') fail('bad_json', 'AI 응답을 읽지 못했어요. 다시 시도해 주세요.', 502);
+  const cfg = await readRow('config/rubric'); const ce = cfg?.data?.essay as { k: string; w: number }[] | undefined;
+  const dom: [string, number][] = Array.isArray(ce) && ce.length === 6 && ce.reduce((a, x) => a + (Number(x.w) || 0), 0) === 100 ? ce.map((x) => [String(x.k), Number(x.w)]) : RB_ES0;
+  const scores: Record<string, number> = {}, levels: Record<string, number> = {}; let s = 0, w = 0;
+  for (const [k, wt] of dom) { const l = rbLv((ev!.scores as Record<string, unknown>)[k]); if (!l) fail('bad_json', 'AI 응답을 읽지 못했어요. 다시 시도해 주세요.', 502); levels[k] = l; scores[k] = RB_P[l]; s += wt * RB_P[l]; w += wt; }
+  const total = w ? Math.round(s / w) : 0; const at = Date.now();
+  const meta = isObj(g.meta) ? g.meta as Record<string, unknown> : {}; const keep: Record<string, unknown> = {};
+  for (const k of ['question', 'fmt', 'title', 'g', 'm', 'writeSec', 'asked', 'road']) if (meta[k] !== undefined) keep[k] = meta[k];
+  const path = 'evals/' + uid + '_' + key + (r2 ? '_r2' : ''); const prev = await readRow(path);
+  const first = r2 ? await readRow('evals/' + uid + '_' + key) : prev;
+  if (r2 && !first) fail('bad_request', '1차 첨삭이 먼저 있어야 해요.');
+  const rec: Record<string, unknown> = { ...ev!, ...keep, scores, levels, total, rb: 2, rbAt: Number(cfg?.data?.at ?? 0) || 0, at, srv: 1, uid,
+    ...(r2 ? { round: 2, firstTotal: Number(first!.data.total ?? 0) } : { firstAt: Number(first?.data?.firstAt ?? first?.data?.at ?? at) }) };
+  await writeRow(path, rec, uid, prev);
+  return { ...r, graded: rec };
 }
 
 /* ---------- 보호자 동의 (개인정보 보호법 제22조의2, 시행령 제17조의2) ----------

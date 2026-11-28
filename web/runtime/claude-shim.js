@@ -184,12 +184,15 @@
     if (src && src.length) images = await Promise.all([].slice.call(src, 0, 8).map(blobToB64));
     var messages = typeof input === 'string' ? [{ role: 'user', content: input }] : input;
     if (opts.onText) { try { opts.onText({ text: '생각하는 중…', delta: '' }); } catch (e) {} }
-    var r = await call('ai.sample', { messages: messages, images: images, tier: opts.modelTier || 'default', json: !!opts.__json }, { signal: opts.signal });
+    var r = await call('ai.sample', { messages: messages, images: images, tier: opts.modelTier || 'default', json: !!opts.__json, grade: opts.grade || undefined }, { signal: opts.signal });
+    // 무료 한도: 남은 횟수가 5 이하이면 앱에 알린다
+    if (typeof r.left === 'number') { try { window.dispatchEvent(new CustomEvent('ai-left', { detail: { left: r.left, limit: r.limit } })); } catch (e) {} }
     if (opts.onText) { try { opts.onText({ text: r.text, delta: r.text }); } catch (e) {} }
-    return { text: r.text, truncated: !!r.truncated, modelApplied: r.model };
+    return { text: r.text, truncated: !!r.truncated, modelApplied: r.model, graded: r.graded };
   }
   sample.json = async function (input, opts) {
     var r = await sample(input, Object.assign({}, opts, { __json: true }));
+    if (opts && opts.grade) { if (r.graded) return r.graded; throw ApiError('bad_json', 'AI 응답을 읽지 못했어요. 다시 시도해 주세요.', { text: r.text }); }
     try { return JSON.parse(stripFence(r.text)); }
     catch (e) { throw ApiError('bad_json', 'AI 응답을 읽지 못했어요. 다시 시도해 주세요.', { text: r.text }); }
   };

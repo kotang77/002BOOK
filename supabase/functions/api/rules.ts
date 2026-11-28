@@ -67,7 +67,9 @@ export async function canRead(ctx: Ctx, path: string, row: Row | null): Promise<
   if (ctx.admin && t !== 'diaries' && t !== 'dykeys' && t !== 'msgs') return true; // 일기·친구 메시지는 관리자도 못 봄
   const me = ctx.uid, d = (row?.data ?? {}) as Record<string, unknown>;
   switch (t) {
-    case 'members': case 'essays': case 'reviews': case 'info': case 'covers': case 'guides':
+    case 'covers':                                       // 회원이 올린 표지(priv)는 본인만 본다
+      return d.priv !== true || d.by === me;
+    case 'members': case 'essays': case 'reviews': case 'info': case 'guides':
       return true;
     case 'progress':
       return id === me || (await related(me)).has(id);
@@ -154,7 +156,14 @@ export async function canWrite(ctx: Ctx, kind: WriteKind, path: string, existing
       return ctx.admin && kind === 'delete';
     case 'orals':                                        // 1차·2차 평가 결과는 서버가 검증해 저장. 회원은 답변 문서(_a)만
       return (mineByPrefix(id, me) && id.endsWith('_a')) || (ctx.admin && kind === 'delete');
-    case 'evals': case 'orauds': case 'qimgs':
+    case 'evals': {                                      // 논술 첨삭: 서버(gradeEssay)가 채점해 저장. 회원은 점수·수준·총점·글을 못 바꾸고 나머지 기록만 덧붙인다
+      if (ctx.admin) return true;
+      if (!mineByPrefix(id, me)) return false;
+      if (kind === 'delete') return true;
+      if (!existing || od.srv !== 1) return false;
+      return ['scores', 'levels', 'total', 'round', 'firstTotal', 'firstAt', 'rb', 'rbAt', 'srv', 'at', 'uid', 'transcript'].every((k) => JSON.stringify(nd[k]) === JSON.stringify(od[k]));
+    }
+    case 'orauds': case 'qimgs':
       return mineByPrefix(id, me) || (ctx.admin && kind === 'delete');
     case 'diaries': case 'works':                      // 2026-11-24 일기·책만들기 종료: 새로 쓰지 못하고 지우기만
       return kind === 'delete' && (mineByPrefix(id, me) || ctx.admin);
@@ -185,9 +194,12 @@ export async function canWrite(ctx: Ctx, kind: WriteKind, path: string, existing
       if (!existing) return [nd.a, nd.b, nd.from, nd.to].includes(me) && (ctx.admin || await friendGradeOk(String(nd.a), String(nd.b)));
       if (!([od.a, od.b, od.from, od.to].includes(me))) return false;
       return ctx.admin || nd.status !== 'accepted' || od.status === 'accepted' || await friendGradeOk(String(od.a), String(od.b));
-    case 'info': case 'covers': case 'guides':           // 모두가 함께 쓰는 정보 캐시
-      if (kind === 'delete') return ctx.admin || existing?.owner === me;
-      return true;
+    case 'info': case 'guides':                          // 모두가 함께 쓰는 자료: 관리자(와 서버)만 쓴다 (11-29)
+      return ctx.admin;
+    case 'covers':                                       // 함께 쓰는 표지는 관리자만. 회원이 올린 표지는 covers/<아이디>_<책>에 본인 것으로만
+      if (ctx.admin) return true;
+      if (!mineByPrefix(id, me)) return false;
+      return kind === 'delete' || (nd.priv === true && nd.by === me);
     default:
       return ownerOk || ctx.admin;
   }

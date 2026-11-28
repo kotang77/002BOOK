@@ -4008,7 +4008,7 @@ async function coverSave(h,file,opt){
     }
     let q=.84,data=cv.toDataURL('image/jpeg',q);
     while(data.length>120000&&q>.4){q-=.12;data=cv.toDataURL('image/jpeg',q)}
-    await S.db.doc('covers/'+h).set({img:data,by:S.id,at:Date.now()});
+    await S.db.doc(cvPath(h)).set({img:data,by:S.id,at:Date.now(),...(isAdmin()?{}:{priv:true})});
     S.covers[h]=data;
   }finally{URL.revokeObjectURL(url)}
 }
@@ -4429,7 +4429,7 @@ function monthHTML(i){
   const guide=!nx?(tab==='work'?mdoneHTML(i):'<div class="mguide all"><span><b>이번 달 과정을 모두 마쳤어요.</b> 다음 달로 넘어가요.</span></div>')
     :tab===nx.k?`<h3 class="mhead">${esc(STEP_H[nx.k])}</h3>`
     :tab!=='edu'?`<div class="mguide"><span>다음 할 일은 <b>${esc(nx.t)}</b>${yeyo(nx.t)}.</span><button class="btn small" data-act="stab" data-v="${nx.k}">${esc(nx.t)}로 가기</button></div>`:'';
-  const cov=!S.covers[hid(it.book)]&&!coverOf(it.book)&&tab==='work'?`<div class="mcov"><label class="btn ghost small up">${coverOf(it.book)?'표지 바꾸기':'표지 올리기'}<input type="file" accept="image/*" data-cover="${hid(it.book)}"></label><span>${coverOf(it.book)?'자동으로 찾은 표지예요. 가진 책과 다르면 찍어서 바꿔요.':'책 표지를 찍어 올리면 모두에게 보여요.'}</span></div>`:'';
+  const cov=!S.covers[hid(it.book)]&&!coverOf(it.book)&&tab==='work'?`<div class="mcov"><label class="btn ghost small up">${coverOf(it.book)?'표지 바꾸기':'표지 올리기'}<input type="file" accept="image/*" data-cover="${hid(it.book)}"></label><span>${coverOf(it.book)?'자동으로 찾은 표지예요. 가진 책과 다르면 찍어서 바꿔요.':'책 표지를 찍어 올리면 내 화면에 보여요.'}</span></div>`:'';
   const body=tab==='work'?work+cov:tab==='essay'?essay:tab==='oral'?oralHTML(i):tab==='edu'?preHTML(i):note;
   /* 11-27 밤: 책 읽기 전 생각하기 화면은 달 제목·단계 원을 빼고 창 제목을 '책 읽기 전 생각하기'로. Figma 03 07b(108:1286) */
   /* 11-27 밤: 제목 꾸밈(전구 배지·작은 머리말·형광펜 밑줄) + X 닫기 버튼 없앰(아래 '생각 끝내기'와 겹침). 휴대폰 뒤로 가기는 그대로 창을 닫음. Figma 03 07b v2(120:1203) */
@@ -5020,7 +5020,7 @@ async function bkConfirm(){
     const title=String(it.title).trim().slice(0,80);if(!title)continue;
     out.push({id:hid(title+Date.now()+Math.random()),title,author:String(it.author).trim().slice(0,40),main:it.main,sub:it.sub,v:2,g:hxGrade(),...(it.nc?{nc:1,ncw:it.ncw||''}:{}),...(it.src?{src:it.src,nl:it.src==='nl'?1:undefined}:{}),...(it.isbn?{isbn:it.isbn}:{}),...(it.kdc?{kdc:it.kdc}:{}),...(it.add?{add:it.add}:{}),cat:KY.includes(it.cat)?it.cat:'기타',why:it.why||'사진으로 추가했어요',at:Date.now(),rate:Object.assign({},it.rate)});
     const h=hid(title);
-    if(it.thumb&&it.cov&&!S.covers[h]){try{await S.db.doc('covers/'+h).set({img:it.thumb,by:S.id,at:Date.now()});S.covers[h]=it.thumb;covN++}catch(e){}}
+    if(it.thumb&&it.cov&&!S.covers[h]){try{await S.db.doc(cvPath(h)).set({img:it.thumb,by:S.id,at:Date.now(),...(isAdmin()?{}:{priv:true})});S.covers[h]=it.thumb;covN++}catch(e){}}
   }
   S.progress.myBooks=[...(S.progress.myBooks||[]),...out].slice(-300);
   if(out.length)S.shelfSel=hid(out[out.length-1].title);
@@ -5782,8 +5782,10 @@ async function enter(id,member){
   S.db.doc('members/'+id).update({seen:Date.now()}).catch(()=>{});
   if(S.me.mustChange){S.sheet={type:'profile'};renderLayers();toast('임시 비밀번호로 들어왔어요. 새 비밀번호로 바꿔 주세요.')}
 }
+/* 11-29: 함께 쓰는 표지는 관리자만 올린다. 회원이 올린 표지는 covers/<아이디>_<책>에 두고 본인에게만 보인다(같은 책이면 내 표지가 먼저) */
+const cvPath=h=>'covers/'+(isAdmin()?h:S.id+'_'+h);
 async function loadCovers(){
-  try{const cs=await S.db.collection('covers').get();const o={};cs.docs.forEach(d=>{const v=d.data();if(v&&v.img)o[d.id]=v.img});
+  try{const cs=await S.db.collection('covers').get();const o={},mine={};cs.docs.forEach(d=>{const v=d.data();if(!v||!v.img)return;if(v.priv){if(v.by===S.id)mine[d.id.slice(S.id.length+1)]=v.img}else o[d.id]=v.img});Object.assign(o,mine);
     if(!S.id)return;S.covers=Object.assign({},ARTB_COV,o);
     if(!Object.keys(o).length)return;
     $('#app').innerHTML=shellHTML();
@@ -6210,16 +6212,18 @@ async function evaluate(i,round){
     const fmx=fmo?`\n- 문항 방식: ${fmo.n} (글의 짜임: ${fmo.s}). 이 방식이 요구하는 요소(${fmo.need})를 갖추었는지 '주장과 근거'와 '구성' 영역에서 확인하고, 빠진 요소는 고칠 점에 쓴다. 모범 답안도 이 짜임을 따른다.`:'';
     const r2x=r2&&e1?`\n\n[2차 평가 안내]\n이 글은 학생이 1차 첨삭과 모범 답안을 읽고 고쳐 쓴 2차 글이다. 1차 총점은 ${e1.total}점이다. 1차에서 지적한 고칠 점: ${(e1.improvements||[]).join(' / ')}. 1차 글:\n${String(e1.transcript||'').slice(0,2500)}\n2차 글에서 고친 점과 아직 부족한 점을 1차와 비교해 평가하고, 좋아진 부분은 구체적으로 크게 칭찬한다. 수준은 1차와 같은 기준(영역별 수준 1~5)으로 매기되 실제로 나아진 만큼만 올린다. progress에 1차 대비 변화를 2~3문장으로 쓴다. models는 빈 배열 []로 두고 모범 답안은 쓰지 않는다(9번은 무시).`:'';
     const prompt=`너는 대한민국 대치동에서 20년 넘게 고등학교 서·논술형 평가와 대학 논술의 기초를 지도해 온 최고의 논술 강사다. 중학생 제자의 논술 과제를 정성껏, 그러나 정확하게 첨삭하라. 칭찬은 구체적으로 하고, 지적은 숨기지 말고 이유와 고치는 방법까지 쓴다. 말투는 존댓말로 따뜻하되 단호하게 한다.\n\n[과제]\n- 학년: ${it.g}\n- 책: 「${it.book}」\n- 영화: ${mvQ(it)}\n- 이달의 주제: ${it.topic}\n- 논술 질문: ${question}${fmx}${r2x}\n\n[학생 글]\n${d.text.trim()?'직접 쓴 글:\n'+d.text.trim():'직접 쓴 글: 없음'}\n${images?'첨부한 사진은 학생이 손으로 쓴 노트다. 사진 속 글을 판독해 학생의 글 전체를 transcript로 옮겨 적는다(직접 쓴 글이 있으면 함께 이어 붙인다). 오탈자나 맞춤법 오류는 고치지 말고 원문 그대로 옮긴다. 판독이 불확실한 글자는 [?]로 표시하고 unreadable에 적는다.':'transcript에는 직접 쓴 글을 그대로 넣는다.'}\n\n[최근 첨삭 기록(최대 5회)]\n${prev.length?prev.map(x=>`- ${x.m} 「${x.title}」 총점 ${x.total}, 약점: ${(x.tags||[]).join(', ')}, 개선 과제: ${(x.improve||[]).join(' / ')}`).join('\n'):'없음 (첫 첨삭)'}${prepText(i,r2)}\n\n[주제 일치 확인: 가장 먼저 한다]\n학생 글이 논술 질문이나 이달의 책·영화 주제와 전혀 상관없거나 질문과 동떨어진 동문서답이면(예: 질문과 무관한 일기, 낙서, 장난, 다른 주제의 글) 첨삭하지 말고 {"offTopic":true,"reason":"왜 주제와 맞지 않는지 학생에게 다정하게 1~2문장","transcript":""}만 출력한다. 질문에 부분적으로라도 답하거나 책·영화와 연결되는 글이면 offTopic이 아니다. 조금 부족해도 주제 안에 있으면 정상적으로 첨삭한다.\n\n[첨삭 기준]\n1. spelling: 오탈자, 맞춤법, 띄어쓰기. 최대 12개. 원문 그대로 orig, 올바른 표현 fix, 이유 why(짧게).\n2. sentences: 문장별 평가. 글의 앞부분부터 고르게 골라 최대 8개(잘 쓴 문장 2개 포함). 각각 orig(transcript에 있는 그대로의 한 문장), grade("잘함"|"보통"|"고침" 중 하나), why(왜 그렇게 평가했는지 한두 문장: 주어와 서술어 호응, 길이, 접속어, 근거의 분명함 등), fix(다시 쓴 문장. "잘함"이면 빈 문자열).\n3. paragraphs: 문단 구성(서론-본론-결론, 문단 나누기, 논리 흐름)을 3~5문장으로 평가. 그리고 paraReview: transcript의 문단마다 하나씩(최대 5개) {no(문단 번호), role(이 문단의 역할 한 구절), good(잘한 점 한 문장), problem(고칠 점 한 문장), rewrite(이 문단을 학생의 논지를 그대로 살려 더 논리적으로 다시 쓴 글. 원래 분량의 100~130%, 중학생이 쓸 수 있는 문체)}.\n4. scores: 아래 여섯 영역마다 수준을 매긴다. ${RB_LVTXT}\n${RB_ESD}\n학년 기대 수준: ${ES_GRADE[RB_GN(it.g)]} 분량이 학년 권장 분량보다 많이 모자라면 구성과 주장과 근거에서 그만큼 반영한다.\n4-0. process: 쓰기 과정 지표. 점수에 넣지 않는다. 글이 아니라 [과제 준비 과정]을 보고 {"plan":"충실"|"부분"|"없음", "note":"쓰기 전에 주장·근거·맺음말 계획을 세웠고 글이 계획을 따랐는지 한 문장"}으로 쓴다. 자료가 거의 없으면 plan은 "없음"이다.\n4-1. scoreWhy: 여섯 영역 각각 왜 그 수준인지 {plus:[잘한 점 1~2개], minus:[한 수준 위로 가려면 고칠 점 1~2개]}로 쓴다. 각 요인은 학생 글에 실제로 나온 표현이나 구조를 짚어 한 문장(45자 안팎)으로 쓰고 수준과 어긋나지 않게 한다. minus에는 고치는 방법을 덧붙인다. 5(탁월)이면 minus에 더 다듬을 점을 쓴다. 둘 다 비워 두지 않는다.\n5. comment: 총평 3~4문장.\n5-1. praise: 이 학생의 글에서 실제로 잘한 부분(글 속 표현이나 생각을 구체적으로 짚어서)을 칭찬하고 앞으로도 계속 쓰도록 독려하는 따뜻한 멘트 3~4문장. 반드시 쓴다. 빈 문자열 금지.\n6. strengths: 잘한 점 3개. improvements: 고칠 점 3개(구체적인 방법 포함). 배점이 큰 영역(${rbTop(RB_ES)})의 과제를 앞에 둔다.\n7. tags: 이번 글의 대표 약점 유형 키워드 최대 4개(예: "근거 부족", "띄어쓰기", "문단 나누기", "긴 문장").\n8. cumulative: 최근 기록과 이번 글을 합쳐 반복되는 실수와 단점, 앞으로 개선할 사항을 4~6문장으로 쓴다. 기록이 없으면 첫 첨삭이라고 밝히고 이번 글의 우선 과제를 쓴다.\n9. models: 같은 질문에 대한 모범 답안 2편. 서로 다른 입장이나 구성으로 쓴다. 각각 {title, text}이고 text는 ${esLen(it.g)[0]}~${esLen(it.g)[1]}자(${it.g} 권장 분량). 중학생이 이해할 수 있되 최상위권 학생의 글처럼 논리가 분명해야 한다.\n10. marks: 학생 글을 원고지에 옮긴 뒤 그 위에 직접 쓰는 첨삭 표시. 최대 16개. 각각 find(transcript에 있는 그대로의 짧은 구절 2~10자. 글 전체에서 한 번만 나오는 구절이 좋다. 문장 전체를 쓰지 않는다), kind, fix, note. kind는 "delete"(빼도 되는 군더더기), "replace"(오탈자·맞춤법·어색한 표현을 fix로 고침), "insert"(find 앞에 fix를 넣음), "space"(띄어쓰기. fix에 올바른 띄어쓰기), "circle"(눈여겨볼 단어나 문장부호), "wave"(어색하거나 논리가 약한 부분. fix 없음), "good"(잘 쓴 표현), "note"(문단·문장 단위 지도) 중 하나. note는 여백에 쓰는 선생님의 짧은 한 줄 지도(20자 안팎, 이유나 방법). 글의 앞부분부터 끝까지 고르게 나눠 표시한다.\n11. teacher: 선생님 한마디. 구체적인 칭찬과 격려 한 문장과 가장 중요한 개선점 한두 문장, 총 3문장 이내.\n12. transcript는 문단이 바뀔 때 줄바꿈(\n)을 넣는다.\n\nJSON 객체 하나만 출력한다. 정상 첨삭 형식:\n{"offTopic":false,"praise":"","progress":"","transcript":"","unreadable":[],"scores":${JSON.stringify(Object.fromEntries(RB_ES.map(([k])=>[k,0])))},"process":{"plan":"부분","note":""},"scoreWhy":${JSON.stringify(Object.fromEntries(RB_ES.map(([k])=>[k,{plus:[""],minus:[""]}])))},"comment":"","spelling":[{"orig":"","fix":"","why":""}],"sentences":[{"orig":"","grade":"고침","why":"","fix":""}],"paragraphs":"","paraReview":[{"no":1,"role":"","good":"","problem":"","rewrite":""}],"strengths":[],"improvements":[],"tags":[],"cumulative":"","marks":[{"find":"","kind":"replace","fix":"","note":""}],"teacher":"","models":[{"title":"","text":""},{"title":"","text":""}]}`;
-    const ev=await S.sample.json(prompt+pxAdd,{images,cache:false,onText:({text})=>{const el=$('#es-msg');if(el)el.textContent='첨삭 중이에요… ('+text.length+'자 작성됨)'}});
+    const P0g=r2?null:prepOf(i);const gmeta=r2?{question,title:it.book,g:it.g,m:it.m,writeSec:(S.progress.wtime||{})['r2:'+key]||0}:{question,...(fmo?{fmt:fmo.k}:{}),title:it.book,g:it.g,m:it.m,writeSec:(S.progress.wtime||{})[key]||0,asked:P0g.asks.length,road:clone(P0g.road)};
+    /* 11-29: 채점과 저장은 서버가 한다(grade). 받은 ev에는 점수·수준·총점이 이미 들어 있고 회원은 못 바꾼다 */
+    const ev=await S.sample.json(prompt+pxAdd,{images,cache:false,grade:{key,round:r2?2:1,meta:gmeta},onText:({text})=>{const el=$('#es-msg');if(el)el.textContent='첨삭 중이에요… ('+text.length+'자 작성됨)'}});
     if(ev&&ev.offTopic===true){S.essayBusy='';S.essayOff={i,reason:String(ev.reason||'').slice(0,300)};renderLayers();toast('질문과 주제가 맞지 않아요. 다시 써 주세요.');return}
     if(!ev||typeof ev!=='object'||!ev.scores||typeof ev.transcript!=='string')throw {code:'invalid_json'};
     S.essayOff=null;
     try{await PX.after(ev,{r2,key,inj:px.inj,r2x:px.r2,text:String(ev.transcript||d.text||'')})}catch(e){}
-    const RS=rbScore(ev.scores,RB_ES);ev.scores=RS.scores;ev.levels=RS.levels;ev.rb=2;ev.rbAt=RBC.at;const total=RS.total;
+    const total=ev.total;
     {const p=ev.process&&typeof ev.process==='object'?ev.process:{};ev.process={plan:['충실','부분','없음'].includes(p.plan)?p.plan:'없음',note:String(p.note||'').slice(0,200)}}
-    const at=Date.now();
+    const at=ev.at||Date.now();
     if(r2){
-      const rec={...ev,total,question,at,writeSec:(S.progress.wtime||{})['r2:'+key]||0,title:it.book,g:it.g,m:it.m,round:2,firstTotal:e1.total};
+      const rec={...ev};
       if(S.progress.wtime){delete S.progress.wtime['r2:'+key];saveProgress()}
       await S.db.doc('evals/'+S.id+'_'+key+'_r2').set(clone(rec));
       S.evals2[key]=rec;S.essayBusy='';
@@ -6227,7 +6231,7 @@ async function evaluate(i,round){
       toast('2차 첨삭이 끝났어요.');
       return;
     }
-    const P0=prepOf(i);const rec={...ev,total,question,...(fmo?{fmt:fmo.k}:{}),at,firstAt:(e1&&(e1.firstAt||e1.at))||at,writeSec:(S.progress.wtime||{})[key]||0,asked:P0.asks.length,road:clone(P0.road),title:it.book,g:it.g,m:it.m};
+    const rec={...ev};
     if(S.progress.wtime)delete S.progress.wtime[key];
     await S.db.doc('evals/'+S.id+'_'+key).set(clone(rec));
     await S.db.doc('essays/'+hid(it.book)+'_'+S.id).set({hid:hid(it.book),book:it.book,g:it.g,m:it.m,nick:S.me.nick,uid:S.id,question,text:String(ev.transcript).slice(0,6000),at});
@@ -8446,6 +8450,8 @@ try{
     if(u&&typeof u.can==='function'){try{S.canWrite=await u.can('data.write')}catch(e){}}
   }
 }catch(e){}
+/* 11-29: AI 무료 한도(하루 15회)가 5회 남았을 때부터 알린다 */
+window.addEventListener('ai-left',e=>{const d=e.detail||{};if(typeof d.left!=='number'||d.left>5||isAdmin())return;toast(d.left>0?`오늘 AI를 ${d.left}번 더 쓸 수 있어요. (하루 ${d.limit||15}번)`:`오늘 AI ${d.limit||15}번을 모두 썼어요. 내일 다시 쓸 수 있어요.`)});
 /* 회귀 시험용 손잡이: 시험 스크립트가 미리 window.__002TEST를 둔 때만 넘긴다 */
 if(typeof window.__002TEST==='function')window.__002TEST({S,PX,evaluate,genQs,genQ1,TPL,items,nk,prepOf,rwLeft,rbScore,hexScores,hexBooks,radarSVG,lgSheetHTML,lgCur,lgKey,gdGet,orFill,orSpeed,hid,render,bkLookup,bkApply,hxSync,addMyBook,isbnOK,catOfItem,bCat});
 S.dbState=S.db?'ok':'none';

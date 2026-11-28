@@ -50,8 +50,8 @@ ok('일반 회원은 관리자 목록 못 봄', code(api('admin.admins', s1['tok
 
 # ---- 시험 재시험·리셋 ----
 S1 = s1['token']
-api('db.set', S1, path='evals/adm_s1_b0', data={'title': '순례주택', 'g': '중1', 'm': '3월', 'total': 81, 'uid': 'adm_s1'})
-api('db.set', S1, path='evals/adm_s1_b0_r2', data={'title': '순례주택', 'g': '중1', 'm': '3월', 'total': 88, 'round': 2})
+api('db.set', T, path='evals/adm_s1_b0', data={'title': '순례주택', 'g': '중1', 'm': '3월', 'total': 81, 'uid': 'adm_s1'})
+api('db.set', T, path='evals/adm_s1_b0_r2', data={'title': '순례주택', 'g': '중1', 'm': '3월', 'total': 88, 'round': 2})
 api('db.set', S1, path='essays/hx1_adm_s1', data={'hid': 'hx1', 'book': '순례주택', 'uid': 'adm_s1', 'g': '중1', 'm': '3월', 'text': '글'})
 api('db.set', S1, path='orals/adm_s1_b0_a', data={'ans': [{'text': '답'}]})
 api('db.set', S1, path='orauds/adm_s1_b0_0_1', data={'uid': 'adm_s1', 'b64': 'AAAA'})
@@ -79,11 +79,11 @@ old = dict(P); old.pop('rv', None); old['evDone'] = {'b0': 1, 'b1': 1}
 ok('예전 화면(rv 없음)의 진도 덮어쓰기 거절', code(api('db.set', S1, path='progress/adm_s1', data=old)) == 'stale_progress')
 P['rv'] = 1; P['notes'] = {'b1': {'sentence': '새로 씀'}}
 ok('새 화면(rv=1)은 저장됨', 'result' in api('db.set', S1, path='progress/adm_s1', data=P))
-api('db.set', S1, path='evals/adm_s1_b1', data={'title': '누가 내 치즈를 옮겼을까?', 'total': 70})
+api('db.set', T, path='evals/adm_s1_b1', data={'title': '누가 내 치즈를 옮겼을까?', 'total': 70})
 r = api('admin.resetTest', T, id='adm_s1', key='b1', what='essay', keep=False)['result']
 ok('리셋(보관 안 함) 논술만', r.get('done') == ['essay'] and g('evals/adm_s1_b1') is None and len(api('db.query', T, collection='archive', query={'where': [['uid', '==', 'adm_s1']]})['result']) == 2)
 ok('기록 없는 달은 아무것도 안 함', api('admin.resetTest', T, id='adm_s1', key='b5', what='oral', keep=True)['result'].get('done') == [])
-api('db.set', S1, path='evals/adm_s1_b0', data={'title': '순례주택', 'g': '중1', 'm': '3월', 'total': 77})
+api('db.set', T, path='evals/adm_s1_b0', data={'title': '순례주택', 'g': '중1', 'm': '3월', 'total': 77})
 P = g('progress/adm_s1')['data']; P['evDone'] = {'b0': 1}; P['evalLog'] = [{'key': 'b0', 'title': '순례주택', 'm': '중1 3월', 'total': 77}]
 api('db.set', S1, path='progress/adm_s1', data=P)
 

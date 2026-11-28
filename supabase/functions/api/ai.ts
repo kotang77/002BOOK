@@ -7,8 +7,8 @@ const MODELS: Record<string, string> = {
   complex: env('MODEL_COMPLEX', 'claude-sonnet-5-5'), // 비용을 고려해 기본은 Sonnet. Opus를 원하면 MODEL_COMPLEX=claude-opus-5-5
 };
 const MAX_TOKENS: Record<string, number> = { quick: 1024, default: 4096, complex: 8192 };
-// 무료 출시 모드(FREE_LAUNCH=1, 기본)에서는 모두 무료 한도를 쓰므로 기본값을 조금 넉넉하게 둔다
-const DAILY_FREE = Number(env('AI_DAILY_LIMIT_FREE', env('FREE_LAUNCH', '1') === '1' ? '50' : '30'));
+// 11-29 사용자 지시: 무료 한도 하루 15회. 응답에 남은 횟수(left)를 실어 앱이 5회 남았을 때부터 알린다
+const DAILY_FREE = Number(env('AI_DAILY_LIMIT_FREE', '15'));
 const DAILY_PAID = Number(env('AI_DAILY_LIMIT_PAID', '200'));
 
 type Msg = { role: 'user' | 'assistant'; content: string };
@@ -20,9 +20,12 @@ const SYSTEM = `너는 한국 중학생을 위한 독서·영화 인문 교육 �
 
 export async function sampleAI(uid: string, paid: boolean, body: { messages: Msg[]; images?: Img[]; tier?: string; json?: boolean }) {
   if (env('FAKE_AI')) { // 시험용 가짜 AI. FAKE_AI_MAP(JSON: {요청에 든 글자: 응답})이 맞으면 그 응답을 쓴다
-    let text = env('FAKE_AI');
+    let text = env('FAKE_AI'); const ft = (body as unknown as { fakeText?: string }).fakeText;
     try { const last = String(body.messages?.[body.messages.length - 1]?.content ?? ''); for (const [k, v] of Object.entries(JSON.parse(env('FAKE_AI_MAP') || '{}'))) if (last.includes(k)) { text = typeof v === 'string' ? v : JSON.stringify(v); break; } } catch { /* 기본 응답 */ }
-    return { text, truncated: false, model: 'fake' };
+    if (typeof ft === 'string') text = ft; // 시험 화면이 정한 응답(시험 서버에서만)
+    const lim = Number(env('FAKE_AI_LIMIT') || 0); let left: number | undefined;
+    if (lim) { const k = '__fake_' + uid; const g = globalThis as unknown as Record<string, number>; g[k] = (g[k] ?? 0) + 1; if (g[k] > lim) fail('rate_limited', `오늘 AI 사용량(${lim}회)을 다 썼어요. 내일 다시 이용해 주세요.`, 429); left = lim - g[k]; }
+    return { text, truncated: false, model: 'fake', ...(left !== undefined ? { left, limit: lim } : {}) };
   }
   const key = env('ANTHROPIC_API_KEY');
   if (!key) fail('ai_not_configured', 'AI 기능이 아직 설정되지 않았어요.', 503);
@@ -77,5 +80,5 @@ export async function sampleAI(uid: string, paid: boolean, body: { messages: Msg
   const text = (j.content ?? []).filter((c: { type: string }) => c.type === 'text').map((c: { text: string }) => c.text).join('');
   await sb.rpc('bump_ai_usage', { p_uid: uid, p_in: j.usage?.input_tokens ?? 0, p_out: j.usage?.output_tokens ?? 0 });
   if (fb) console.warn('ai: thinking 설정 거부로 생각 없이 다시 요청함', model);
-  return { text, truncated: j.stop_reason === 'max_tokens', model };
+  return { text, truncated: j.stop_reason === 'max_tokens', model, left: Math.max(0, limit - (u?.calls ?? 0) - 1), limit };
 }
