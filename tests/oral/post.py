@@ -60,7 +60,7 @@ with sync_playwright() as p:
         return q
     qa = page('pcsend1')
     ok('메뉴 이름 라운지', '라운지' in qa.inner_text('nav.nav'))
-    ok('라운지 탭 순서: 친구·가족·북클럽·엽서함·알람', qa.evaluate("[...document.querySelectorAll('[data-act=frtab]')].map(b=>b.dataset.v).join()") == 'my,fam,club,post,alarm')
+    ok('라운지 탭 순서: 친구·가족·독서모임·엽서함·알림', qa.evaluate("[...document.querySelectorAll('[data-act=frtab]')].map(b=>b.dataset.v).join()") == 'my,fam,club,post,alarm')
     qa.click('[data-act=pcnew]'); time.sleep(.8)
     opts = qa.evaluate("[...document.querySelectorAll('#pc-to option')].map(o=>o.textContent)")
     ok('받는 사람 = 친구·선생님', any('pcrecv1' in o and '친구' in o for o in opts) and any('pcteach1' in o for o in opts) and not any('pcother1' in o for o in opts), opts)

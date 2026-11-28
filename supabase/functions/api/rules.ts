@@ -93,6 +93,10 @@ export async function canRead(ctx: Ctx, path: string, row: Row | null): Promise<
       // 라운지 엽서: 받는 사람(나에게 보낸 엽서 포함)은 배달 시각(deliverAt)이 지나야 읽는다. 보낸 사람은 남에게 보낸 엽서만 본다
       if (t === 'msgs' && d.kind === 'post') return d.to === me ? Date.now() >= Number(d.deliverAt ?? 0) : d.from === me;
       return d.from === me || d.to === me;
+    case 'clubs':                                        // 독서모임: 승인된 모임은 모든 회원, 심사 중·반려는 신청한 사람만 (관리자는 위에서 허용)
+      return d.status === 'approved' || d.owner === me;
+    case 'clubmem':                                      // 가입 신청·멤버: 본인과 모임 관리자만
+      return d.uid === me || d.owner === me;
     case 'family':
       return d.parent === me || d.child === me;
     case FRIENDS:
@@ -185,6 +189,23 @@ export async function canWrite(ctx: Ctx, kind: WriteKind, path: string, existing
       if (kind === 'delete') return od.to === me || od.from === me || ctx.admin;
       if (!existing) return nd.from === me;
       return od.to === me || od.from === me;
+    case 'clubs': {                                      // 개설 신청은 누구나(심사 중으로만), 승인·반려는 관리자만. 모임 관리자는 내용·인원 수만 고친다
+      if (ctx.admin) return true;
+      if (kind === 'delete') return od.owner === me;
+      if (!existing) return mineByPrefix(id, me) && nd.owner === me && nd.status === 'pending';
+      return od.owner === me && nd.owner === me && nd.status === od.status;
+    }
+    case 'clubmem': {                                    // 가입 신청은 본인이(신청 중으로만), 승인은 모임 관리자만
+      if (ctx.admin) return true;
+      if (kind === 'delete') return od.uid === me || od.owner === me;
+      if (!existing) {
+        if (!(mineBySuffix(id, me) && nd.uid === me && nd.status === 'pending' && id === `${nd.club}_${me}`)) return false;
+        const { data: c } = await sb.from('docs').select('data').eq('path', 'clubs/' + String(nd.club)).maybeSingle();
+        const cd = (c?.data ?? {}) as Record<string, unknown>;
+        return cd.status === 'approved' && cd.owner === nd.owner && cd.owner !== me;
+      }
+      return od.owner === me && nd.uid === od.uid && nd.club === od.club && nd.owner === od.owner && (nd.status === 'member' || nd.status === od.status);
+    }
     case 'family':
       if (kind === 'delete') return od.parent === me || od.child === me || ctx.admin;
       if (!existing) return (nd.parent === me || nd.child === me) && (nd.status === 'pending' || ctx.admin);
