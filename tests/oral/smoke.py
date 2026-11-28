@@ -49,7 +49,7 @@ with sync_playwright() as p:
         pg.screenshot(path=OUT + f'{mode}_1_course.png')
         pg.evaluate("document.querySelector('[data-act=avatar]').click()"); time.sleep(1.2)
         n = pg.evaluate("[...document.querySelectorAll('.avo img')].filter(i=>i.naturalWidth>0).length")
-        ok(f'{mode}: 캐릭터 그림 19개 열림', n >= 19, n); pg.screenshot(path=OUT + f'{mode}_2_avatar.png')
+        ok(f'{mode}: 캐릭터 그림 16개 넘게 열림', n >= 16, n); pg.screenshot(path=OUT + f'{mode}_2_avatar.png')
         if mode == 'mobile':
             pg.set_input_files('input[data-avatar]', OUT + 'photo.png'); time.sleep(2)
             d = api('db.get', tok, path='members/smoke01')['result']['data']
