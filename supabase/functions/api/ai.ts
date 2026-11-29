@@ -75,7 +75,13 @@ export async function sampleAI(uid: string, paid: boolean, body: { messages: Msg
   if (thinking && r.status === 400 && /thinking/i.test(JSON.stringify(j ?? ''))) { fb = true; r = await send(null); j = await r.json().catch(() => null); }
   if (!r.ok || !j) {
     if (r.status === 429 || r.status === 529) fail('rate_limited', 'AI가 지금 바빠요. 잠시 뒤 다시 시도해 주세요.', 429);
-    fail('ai_failed', 'AI 응답을 받지 못했어요.', 502, j);
+    // 11-29: 원인을 화면에서 바로 알 수 있게 나눠 알린다(키·잔액·모델 문제는 회원이 다시 눌러도 해결되지 않는다)
+    const em = String(j?.error?.message ?? ''); const et = String(j?.error?.type ?? '');
+    console.error('ai: 실패', r.status, et, em.slice(0, 200), model);
+    if (/credit balance|billing/i.test(em)) fail('ai_credit', 'AI 이용 잔액이 부족해 지금은 쓸 수 없어요. 관리자에게 알려 주세요.', 503);
+    if (r.status === 401 || r.status === 403 || et === 'authentication_error' || et === 'permission_error') fail('ai_key', 'AI 연결 설정에 문제가 있어요. 관리자에게 알려 주세요.', 503);
+    if (r.status === 404 || et === 'not_found_error') fail('ai_model', 'AI 모델 설정에 문제가 있어요. 관리자에게 알려 주세요.', 503);
+    fail('ai_failed', 'AI 응답을 받지 못했어요.' + (et ? ' (' + et + ' ' + r.status + ')' : ' (' + r.status + ')'), 502);
   }
   const text = (j.content ?? []).filter((c: { type: string }) => c.type === 'text').map((c: { text: string }) => c.text).join('');
   await sb.rpc('bump_ai_usage', { p_uid: uid, p_in: j.usage?.input_tokens ?? 0, p_out: j.usage?.output_tokens ?? 0 });
