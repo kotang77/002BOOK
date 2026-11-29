@@ -91,6 +91,16 @@ def mobile_flow(pg):
     ok('문구 사진: 글을 읽어 칸에 채움', wait(lambda: pg.input_value('#sh-q') == '작은 실천이 쌓여 큰 변화를 만든다.', 60), pg.input_value('#sh-q') if pg.locator('#sh-q').count() else '')
     ok('문구 사진: AI에 사진을 실제로 보냄(한 장 Blob)', any('"images":[{"media_type":"image/jpeg"' in x for x in sent), [x[:120] for x in sent])
     ok('문구 사진: 적던 이유 유지', pg.input_value('#sh-qr') == '고쳐 쓰던 이유')
+    # 11-29: 사진 위에 형광펜 칠하기 → 칠한 문장 읽기
+    ok('형광펜: 칠하기 전에는 읽기 버튼 꺼짐', pg.locator('[data-act=hlread]').is_disabled())
+    pg.locator('#hl-cv').scroll_into_view_if_needed(); bb = pg.locator('#hl-cv').bounding_box()
+    pg.mouse.move(bb['x'] + bb['width'] * .15, bb['y'] + bb['height'] * .4); pg.mouse.down(); pg.mouse.move(bb['x'] + bb['width'] * .85, bb['y'] + bb['height'] * .4, steps=8); pg.mouse.up(); time.sleep(.5)
+    ok('형광펜: 칠하면 읽기 버튼 켜짐', pg.locator('[data-act=hlread]').is_enabled())
+    ok('형광펜: 사진 위에 하늘색이 칠해짐', pg.evaluate("(()=>{const c=document.getElementById('hl-cv');const d=c.getContext('2d').getImageData(Math.round(c.width*.5),Math.round(c.height*.4),1,1).data;return d[3]>200&&d[2]>d[0]})()"))
+    pg.locator('.hlbox').screenshot(path=OUT + 'highlight.png')
+    pg.fill('#sh-q', '지울 글'); n0 = len(sent); pg.locator('[data-act=hlread]').click()
+    ok('형광펜: 칠한 문장으로 칸을 바꿔 채움', wait(lambda: pg.input_value('#sh-q') == '형광펜으로 칠한 문장이다.', 60), pg.input_value('#sh-q') if pg.locator('#sh-q').count() else '')
+    ok('형광펜: 하늘색 형광펜 문장만 읽으라고 요청', any('하늘색 형광펜' in x for x in sent[n0:]), len(sent) - n0)
     pg.evaluate("document.querySelector('[data-act=shqadd]').click()")
     ok('사진 문구 저장', wait(lambda: pg.locator('#layer1 .shqtop .shqim img').count() == 1))
     wait(lambda: any(x.get('img') for v in prog().get('quotes', {}).values() for x in v))  # 진도는 0.7초 뒤 묶어서 저장

@@ -1325,6 +1325,12 @@ html body .mbr .svs.f::before{color:#D9A441}html body .mbr .svs.h::before{backgr
 .shqim img{display:block;max-width:180px;max-height:180px;border-radius:6px;object-fit:cover}
 .shqc.big .shqim{cursor:zoom-out}
 .shqc.big .shqim img{max-width:100%;max-height:none}
+.hlbox{margin:8px 0;display:flex;flex-direction:column;gap:8px}
+.hlw{position:relative;border-radius:8px;overflow:hidden;border:1px solid var(--line);line-height:0;max-width:560px}
+.hlw img{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none;pointer-events:none}
+.hlw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;mix-blend-mode:multiply;cursor:crosshair}
+.hlw.busy{opacity:.6}.hlw.busy canvas{pointer-events:none}
+.hlb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .shqp{display:flex;gap:10px;align-items:flex-start;margin:6px 0}
 .shqp img{width:84px;height:84px;object-fit:cover;border-radius:6px;flex:none}
 @media (min-width:720px){.shqs{grid-template-columns:repeat(2,minmax(0,1fr))}.shqc blockquote{font-size:16px}}
@@ -4137,7 +4143,13 @@ function stepsOf(i){
     {k:'oral',done:o2,part:o1,sub:o2?'2차 완료':o1?'1차 완료':''}].map(x=>Object.assign(x,{t:STEP_T[x.k]}))}
 const stepNext=i=>stepsOf(i).find(x=>!x.done)||null;
 const sdotsHTML=st=>`<span class="sdots" aria-hidden="true">${st.map(x=>`<i class="${x.done?'s-dn':x.part?'s-pt':''}"></i>`).join('')}</span>`;
-const homeIdx=()=>{const l=items();for(let i=0;i<l.length;i++)if(stepNext(i))return i;return -1};
+/* 11-29: 회원이 순서를 건너뛰어 다른 달(예: 둘째 달 책)을 먼저 시작했으면 '지금 할 일'은 그 달을 가리킨다.
+   전에는 늘 끝내지 않은 첫 달을 가리켜, 둘째 달 책을 읽은 회원이 홈 버튼을 눌러 첫 달 책을 읽은 것으로 기록했다 */
+const homeIdx=()=>{const l=items();let first=-1,best=-1,bt=0;const P=S.progress||{},st=P.started||{},dn=P.done||{};
+  for(let i=0;i<l.length;i++){if(!stepNext(i))continue;if(first<0)first=i;
+    let t=0;['book','m1','m2'].forEach(k=>{const key=ik(i,k);const a=+st[key]||0,b=dn[key]?(+dn[key]>1e12?+dn[key]:1):0;t=Math.max(t,a,b)});
+    if(t>bt){bt=t;best=i}}
+  return best>=0?best:first};
 function coverHTML(i){
   const it=items()[i];const d=monthDone(i);const nm=i===nextIdx();const p=GP[i%GP.length];
   const k=(S.cvTab&&S.cvTab[i])||'book';
@@ -4859,17 +4871,46 @@ async function shqPhoto(h,file){
     let k=.82;img=c.toDataURL('image/jpeg',k);while(img.length>220000&&k>.4){k-=.1;img=c.toDataURL('image/jpeg',k)}}
   catch(e){toast('사진을 열지 못했어요. 다른 사진으로 해 주세요.');return}
   const lim=S.sample?await S.sample.limits().catch(()=>null):null;const canRead=!!(lim&&lim.images);
-  S.shqImg={h,img,busy:canRead};render();
-  if(!canRead)return;
-  try{const blob=full||await (await fetch(img)).blob();
-    const {text}=await S.sample('사진은 책의 한 쪽이거나 손으로 옮겨 쓴 글이다. 밑줄·형광펜·동그라미로 표시한 문장이 있으면 그 문장만, 없으면 사진 속 글 가운데 가장 인상적인 한두 문장을 한국어 그대로 옮겨 적어라. 쪽 번호·머리글·설명은 빼고 옮긴 글만 출력한다.',{images:[blob],modelTier:'quick',cache:false});
-    if(!S.shqImg||S.shqImg.img!==img)return;
-    const D=S.shqDraft&&S.shqDraft.h===h?S.shqDraft:(S.shqDraft={h,t:'',p:'',r:''});shqKeep(h);
-    if(!String(S.shqDraft.t||'').trim())S.shqDraft.t=String(text||'').trim().slice(0,300);
-    toast('사진 속 글을 칸에 채웠어요. 틀린 곳이 있으면 고쳐 주세요.');
-  }catch(e){toast('사진 속 글은 읽지 못했어요. 직접 적거나 사진만 저장해도 돼요.')}
-  if(S.shqImg&&S.shqImg.img===img){S.shqImg.busy=false;render()}
+  S.shqImg={h,img,base:img,strokes:[],busy:false,can:canRead};render();
+  if(canRead)shqRead(h,false);
 }
+/* 11-29 사용자 지시: 올린 사진 위에 손가락으로 형광펜을 칠하고, 칠한 문장만 읽어 칸에 채운다.
+   사진에 이미 형광펜·밑줄이 있으면 그 문장을 읽는다. 읽지 못하면 이유를 그대로 알려 준다 */
+const HLC='#8FD3F4';
+function hlPaint(){const cv=document.getElementById('hl-cv'),P=S.shqImg;if(!cv||!P)return;const im=cv.previousElementSibling;
+  const go=()=>{if(!im.naturalWidth)return;cv.width=im.naturalWidth;cv.height=im.naturalHeight;hlDraw(cv.getContext('2d'),cv.width,cv.height,P.strokes)};
+  if(im.complete)go();else im.addEventListener('load',go,{once:true})}
+function hlDraw(cx,w,h,strokes){cx.clearRect(0,0,w,h);cx.strokeStyle=HLC;cx.fillStyle=HLC;cx.lineCap='round';cx.lineJoin='round';cx.lineWidth=Math.max(10,w*.045);
+  (strokes||[]).forEach(st=>{if(!st.length)return;cx.beginPath();cx.moveTo(st[0][0]*w,st[0][1]*h);if(st.length<2)cx.lineTo(st[0][0]*w+.1,st[0][1]*h);st.slice(1).forEach(q=>cx.lineTo(q[0]*w,q[1]*h));cx.stroke()})}
+async function hlCompose(P){if(!P.strokes||!P.strokes.length)return P.base;
+  const im=await new Promise((ok,no)=>{const x=new Image();x.onload=()=>ok(x);x.onerror=no;x.src=P.base});
+  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const cx=c.getContext('2d');cx.drawImage(im,0,0);
+  const o=document.createElement('canvas');o.width=c.width;o.height=c.height;hlDraw(o.getContext('2d'),o.width,o.height,P.strokes);
+  cx.globalCompositeOperation='multiply';cx.drawImage(o,0,0);cx.globalCompositeOperation='source-over';
+  let k=.82,d=c.toDataURL('image/jpeg',k);while(d.length>220000&&k>.4){k-=.1;d=c.toDataURL('image/jpeg',k)}return d}
+(()=>{let cur=null,cvs=null;const pt=e=>{const r=cvs.getBoundingClientRect();return [Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
+  document.addEventListener('pointerdown',e=>{const c=e.target&&e.target.id==='hl-cv'?e.target:null;const P=S.shqImg;if(!c||!P||P.busy)return;e.preventDefault();cvs=c;try{c.setPointerCapture(e.pointerId)}catch(x){}
+    cur=[pt(e)];P.strokes.push(cur);hlDraw(c.getContext('2d'),c.width,c.height,P.strokes)});
+  document.addEventListener('pointermove',e=>{if(!cur||!cvs)return;e.preventDefault();cur.push(pt(e));hlDraw(cvs.getContext('2d'),cvs.width,cvs.height,S.shqImg?S.shqImg.strokes:[])},{passive:false});
+  const end=()=>{if(!cur)return;cur=null;cvs=null;const P=S.shqImg;if(P&&P.strokes.length===1){shqKeep(P.h);render()}};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
+async function shqRead(h,marked){const P=S.shqImg;if(!P||P.h!==h||P.busy)return;
+  if(!P.can){toast('이 화면에서는 사진 읽기를 쓸 수 없어요.');return}
+  shqKeep(h);P.busy=true;render();const tag=P.base;
+  const ask=marked?'사진은 책의 한 쪽이다. 하늘색 형광펜으로 칠한 문장만 한국어 그대로 옮겨 적어라. 문장의 일부만 칠해져 있어도 그 문장 전체를 옮긴다. 칠하지 않은 문장, 쪽 번호, 머리글, 설명은 빼고 옮긴 글만 출력한다.'
+    :'사진은 책의 한 쪽이거나 손으로 옮겨 쓴 글이다. 형광펜·밑줄·동그라미로 표시한 문장이 있으면 그 문장만, 없으면 사진 속 글 가운데 가장 인상적인 한두 문장을 한국어 그대로 옮겨 적어라. 쪽 번호·머리글·설명은 빼고 옮긴 글만 출력한다.';
+  let text='',err=null;
+  try{const blob=await (await fetch(await hlCompose(P))).blob();
+    for(const tier of ['quick','default']){try{text=String((await S.sample(ask,{images:[blob],modelTier:tier,cache:false})).text||'').trim();err=null;if(text)break}catch(e){err=e;if(e&&(e.code==='rate_limited'||e.code==='network'))break}}
+  }catch(e){err=e}
+  if(!S.shqImg||S.shqImg.base!==tag)return;
+  S.shqImg.busy=false;shqKeep(h);
+  if(text){const D=S.shqDraft&&S.shqDraft.h===h?S.shqDraft:(S.shqDraft={h,t:'',p:'',r:''});if(marked||!String(D.t||'').trim())D.t=text.slice(0,300);
+    toast(marked?'형광펜으로 칠한 문장을 칸에 채웠어요. 틀린 곳이 있으면 고쳐 주세요.':'사진 속 글을 칸에 채웠어요. 틀린 곳이 있으면 고쳐 주세요.')}
+  else{const why=err&&err.code==='rate_limited'?err.message:err&&err.code==='network'?'인터넷 연결을 확인해 주세요.':err?'AI가 사진을 읽지 못했어요'+(err.message?'('+String(err.message).slice(0,60)+')':'')+'.':'사진에서 글을 찾지 못했어요.';
+    try{if(err)errReport('사진 읽기 실패: '+(err.code||'')+' '+(err.message||''),'shqRead')}catch(x){}
+    toast(why+' 직접 적거나 사진만 저장해도 돼요.')}
+  render()}
 /* 서가의 책을 누르면 맨 위에 보이는 인상적인 문구 */
 function shQuoteCards(h){
   const qs=shQuotes(h);
@@ -4895,10 +4936,12 @@ function shelfExtra(sel,h){
       ${(()=>{const D=S.shqDraft&&S.shqDraft.h===h?S.shqDraft:{};const P=S.shqImg&&S.shqImg.h===h?S.shqImg:null;
       return `<textarea id="sh-q" maxlength="300" placeholder="마음에 남은 문장을 그대로 옮겨 적어요">${esc(D.t||'')}</textarea>
       <div class="sxr"><input id="sh-qp" maxlength="8" inputmode="numeric" placeholder="쪽수" aria-label="쪽수" value="${esc(D.p||'')}"><input id="sh-qr" maxlength="120" placeholder="왜 마음에 남았나요? (선택)" aria-label="이유" value="${esc(D.r||'')}"></div>
-      ${P?`<div class="shqp"><img src="${P.img}" alt="올린 문구 사진"><div><p class="hint" role="status">${P.busy?'사진 속 글을 읽어 위 칸에 채우는 중이에요…':'사진과 함께 저장돼요. 글은 고쳐도 돼요.'}</p><button type="button" class="chip" data-act="shqimgx" data-h="${h}">사진 빼기</button></div></div>`:''}
+      ${P?`<div class="hlbox"><p class="hint" role="status">${P.busy?'사진 속 글을 읽어 위 칸에 채우는 중이에요…':'마음에 남은 문장을 손가락으로 문질러 형광펜을 칠해 보세요.'}</p>
+        <div class="hlw${P.busy?' busy':''}"><img src="${P.base}" alt="올린 문구 사진"><canvas id="hl-cv" aria-label="형광펜 칠하기"></canvas></div>
+        <div class="hlb"><button type="button" class="btn small" data-act="hlread" data-h="${h}" ${P.busy||!P.strokes.length?'disabled':''}>칠한 문장 읽기</button><button type="button" class="chip" data-act="hlundo" data-h="${h}" ${P.busy||!P.strokes.length?'disabled':''}>한 줄 지우기</button><button type="button" class="chip" data-act="hlclear" data-h="${h}" ${P.busy||!P.strokes.length?'disabled':''}>모두 지우기</button><button type="button" class="chip" data-act="shqimgx" data-h="${h}">사진 빼기</button></div></div>`:''}
       <div class="sdb"><button type="button" class="btn small" data-act="shqadd" data-h="${h}" ${P&&P.busy?'disabled':''}>문구 저장</button>
         <label class="btn ghost small up">📷 ${P?'다시 찍기':'카메라로 찍기'}<input type="file" accept="image/*" capture="environment" data-shqimg="${h}"></label><label class="btn ghost small up">🖼 사진 첨부<input type="file" accept="${GALLERY}" data-shqimg="${h}"></label></div>
-      <p class="hint">책 쪽을 찍어 올리면 글을 읽어 칸에 채워 줘요. 사진만 저장해도 돼요. 모은 문구는 이 책을 누르면 맨 위에 보이고, 내 서재의 "모아 둔 문장과 장면"에도 모여요.</p>`})()}</div></div>`;
+      <p class="hint">책 쪽을 찍어 올리면 글을 읽어 칸에 채워 줘요. 사진 위에 형광펜을 칠하면 칠한 문장만 읽어요. 사진만 저장해도 돼요. 모은 문구는 이 책을 누르면 맨 위에 보이고, 내 서재의 "모아 둔 문장과 장면"에도 모여요.</p>`})()}</div></div>`;
 }
 async function loadShRv(h){
   S.shRv={h,mine:{stars:0,text:''},list:[]};const cur=S.shRv;
@@ -5842,6 +5885,7 @@ function render(){
   /* 사이트 정보(약관·개인정보처리방침·AI 고지·자료 출처·운영자)는 첫 화면인 독서(메인)에만 둔다 */
   {const lg=document.getElementById('legal');if(lg)lg.hidden=!(S.id&&S.view==='course')}
   renderLayers();updateBadges();seasonFx();if(S.id){loadBq();loadBud()}
+  try{hlPaint()}catch(e){}
 }
 /* 휴대폰 뒤로가기(11-27): 창(시트)·전체 화면·다른 메뉴가 열리면 기록을 하나씩 쌓고, 뒤로가기를 누르면 앱이 닫히지 않고 맨 위 창부터 닫는다 */
 let navDepth=0,navSkip=0;
@@ -6367,7 +6411,7 @@ async function ocr(kind,file){
     const {text}=await S.sample(ask,{images:[file],modelTier:'quick',cache:false});
     const k=nk(S.sheet.i);S.progress.notes[k]=Object.assign({},S.progress.notes[k],{[kind]:text.trim()});
     saveProgress();renderLayers();toast('칸에 채웠어요. 틀린 곳이 있으면 고쳐 주세요.');
-  }catch(e){toast('사진을 읽지 못했어요. 다른 사진으로 해 보거나 직접 적어 주세요.')}
+  }catch(e){try{errReport('사진 읽기 실패: '+(e&&e.code||'')+' '+(e&&e.message||''),'ocr')}catch(x){}toast((e&&e.code==='rate_limited'?e.message:e&&e.code==='network'?'인터넷 연결을 확인해 주세요.':'사진을 읽지 못했어요.')+' 다른 사진으로 해 보거나 직접 적어 주세요.')}
 }
 /* ---------- 원고지 첨삭 ---------- */
 const MN={cols:20,rows:20,cw:27,sh:16};
@@ -8290,10 +8334,13 @@ document.addEventListener('click',async e=>{
     case 'shqadd':{const h=d.h,g=id=>String((document.getElementById(id)||{}).value||'').trim();const t=g('sh-q');const P=S.shqImg&&S.shqImg.h===h&&!S.shqImg.busy?S.shqImg:null;
       if(!t&&!P){toast('문구를 적거나 사진을 올려 주세요.');break}
       const at=Date.now(),q={t:t.slice(0,300),p:g('sh-qp').replace(/[^0-9\-~]/g,'').slice(0,8),r:g('sh-qr').slice(0,120),at};
-      if(P){const id=S.id+'_'+h+'_'+at.toString(36);try{await S.db.doc('qimgs/'+id).set({uid:S.id,h,img:P.img,at});q.img=id;S.qimg[id]=P.img}catch(err){toast('사진을 저장하지 못했어요. 사진을 빼고 다시 해 주세요.');break}}
+      if(P){const id=S.id+'_'+h+'_'+at.toString(36);try{const im=await hlCompose(P);await S.db.doc('qimgs/'+id).set({uid:S.id,h,img:im,at});q.img=id;S.qimg[id]=im}catch(err){toast('사진을 저장하지 못했어요. 사진을 빼고 다시 해 주세요.');break}}
       S.progress.quotes=S.progress.quotes||{};S.progress.quotes[h]=[q].concat(S.progress.quotes[h]||[]).slice(0,30);
       S.shqImg=null;S.shqDraft=null;saveProgress();render();toast('문구를 저장했어요.');break}
     case 'shqimgx':S.shqImg=null;shqKeep(d.h);render();break;
+    case 'hlread':shqRead(d.h,true);break;
+    case 'hlundo':if(S.shqImg){S.shqImg.strokes.pop();shqKeep(d.h);render()}break;
+    case 'hlclear':if(S.shqImg){S.shqImg.strokes=[];shqKeep(d.h);render()}break;
     case 'shqdel':{const h=d.h,n=+d.n;const a=(S.progress.quotes&&S.progress.quotes[h])||[];if(!a[n])break;const im=a[n].img;a.splice(n,1);if(!a.length)delete S.progress.quotes[h];saveProgress();render();
       if(im){S.db.doc('qimgs/'+im).delete().catch(()=>{});delete S.qimg[im]}break}
     case 'shqtab':S.shqPop={h:d.h,n:+d.n||0};render();loadQImgs(d.h).then(()=>{if(S.shqPop)render()});break;
