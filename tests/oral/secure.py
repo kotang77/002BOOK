@@ -16,6 +16,8 @@ def mk(uid, grade='중1', birth='2010-01'):
 U = 'sec' + str(int(time.time()) % 100000)
 A = mk('kotang77', '부모', '1980-01'); S1 = mk(U + 'a'); S2 = mk(U + 'b')
 code = lambda r: (r.get('error') or {}).get('code')
+w = api('db.get', S1, path='alerts/' + U + 'a_welcome').get('result') or {}
+ok('가입하면 002BOOK 이야기 알림 한 건', '독서수업을' in (w.get('data') or {}).get('text', '') and '시간들이' in w['data']['text'], w)
 # 로그인 5회 잠금
 for _ in range(5): r = api('auth.login', id=U + 'b', pw='wrong-pass')
 ok('비밀번호 5번 틀림까지는 bad_password', code(r) == 'bad_password', r)

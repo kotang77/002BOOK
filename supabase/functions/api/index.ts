@@ -157,6 +157,15 @@ async function guardianMail(id: string, nick: string, gName: string, gEmail: str
      <p style="font-size:13px;color:#6F6155">동의하지 않으시면 이 메일을 무시해 주세요. 7일 뒤 신청이 자동으로 지워져요.</p>`));
 }
 
+const WELCOME = `한 권의 책과 두 편의 영화, 아이와 함께 읽는 시간
+
+시작 · 두 아들과 초등학교 4학년부터 고등학교 1학년까지 함께 독서 수업을 했습니다
+지금 · 그 두 아들이 이제 대학생이 되었습니다
+이유 · 막내딸이 중학생이 되며, 독서수업을 더 체계적이고 효율적으로 이어 가려고 만들었습니다
+함께 · 같은 책을 읽고 같은 영화를 보며 나눈 시간들이 아이에게는 훌륭한 밑거름, 부모에게는 아름다운 추억이 되기를
+기록 · 자라며 만난 좋은 책의 아름다운 구절을 모으고, 이어지는 영화로 생각의 힘을 차곡차곡 정리합니다
+
+행복한 사람으로 자라기를 바라며 · 영원이북 드림`;
 async function signup(req: Request, b: Record<string, unknown>) {
   const id = String(b.id ?? '').trim().toLowerCase();
   const pw = String(b.pw ?? '');
@@ -186,6 +195,8 @@ async function signup(req: Request, b: Record<string, unknown>) {
     marketing: !minor && !!b.agreeMarketing, aiNoticeAt: Date.now(), theme: b.theme === 'sky' ? 'sky' : 'cream',
   };
   await writeRow('members/' + id, member, id, null);
+  // 11-29 사용자 지시: 가입하면 '002BOOK 이야기'를 첫 알림으로 한 번 보낸다(앱 알림 창에 보임)
+  try { await writeRow('alerts/' + id + '_welcome', { to: id, from: '002book', fromNick: '영원이북', title: '002BOOK 이야기', text: WELCOME, at: Date.now() }, ADMIN_ID, null); } catch { /* 알림이 실패해도 가입은 그대로 */ }
   if (minor) {
     await guardianMail(id, member.nick, gName, gEmail);
     return { pending: 'guardian', member: null, session: null };
