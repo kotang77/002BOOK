@@ -8543,8 +8543,8 @@ try{
     if(u&&typeof u.can==='function'){try{S.canWrite=await u.can('data.write')}catch(e){}}
   }
 }catch(e){}
-/* 11-29: AI 무료 한도(하루 15회)가 5회 남았을 때부터 알린다 */
-window.addEventListener('ai-left',e=>{const d=e.detail||{};if(typeof d.left!=='number'||d.left>5||isAdmin())return;toast(d.left>0?`오늘 AI를 ${d.left}번 더 쓸 수 있어요. (하루 ${d.limit||15}번)`:`오늘 AI ${d.limit||15}번을 모두 썼어요. 내일 다시 쓸 수 있어요.`)});
+/* 11-29: AI 무료 한도(하루 25회)가 5회 남았을 때부터 알린다 */
+window.addEventListener('ai-left',e=>{const d=e.detail||{};if(typeof d.left!=='number'||d.left>5||isAdmin())return;toast(d.left>0?`오늘 AI를 ${d.left}번 더 쓸 수 있어요. (하루 ${d.limit||25}번)`:`오늘 AI ${d.limit||25}번을 모두 썼어요. 내일 다시 쓸 수 있어요.`)});
 /* 회귀 시험용 손잡이: 시험 스크립트가 미리 window.__002TEST를 둔 때만 넘긴다 */
 if(typeof window.__002TEST==='function')window.__002TEST({S,PX,evaluate,genQs,genQ1,TPL,items,nk,prepOf,rwLeft,rbScore,hexScores,hexBooks,radarSVG,lgSheetHTML,lgCur,lgKey,gdGet,orFill,orSpeed,hid,render,bkLookup,bkApply,hxSync,addMyBook,isbnOK,catOfItem,bCat});
 S.dbState=S.db?'ok':'none';
