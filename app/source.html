@@ -5606,7 +5606,7 @@ async function loadFriends(full){
   }catch(e){}
   if(full||!F.ms){
     try{const ms=await S.db.collection('members').get();const o={};
-      ms.docs.forEach(d=>{const v=d.data();if(v&&!blockedOf(d.id))o[d.id]={id:d.id,nick:v.nick||d.id,bio:v.bio||'',grade:v.grade||'',region:v.region||'',avatar:v.avatar,avatarImg:v.avatarImg}});F.ms=o}
+      ms.docs.forEach(d=>{const v=d.data();if(v&&!blockedOf(d.id))o[d.id]={id:d.id,nick:v.nick||d.id,bio:v.bio||'',grade:v.grade||'',region:v.region||'',adult:!!v.adult||isAdultG(v.grade),avatar:v.avatar,avatarImg:v.avatarImg}});F.ms=o}
     catch(e){F.ms=F.ms||{}}}
   await loadFamily();
   if(!S.id)return;F.loaded=true;frRefresh(full);
@@ -7860,7 +7860,7 @@ function famHTML(){
     h+=`<div class="sec" style="margin-top:14px"><h3>내 자녀 ${kids.length}명</h3>${kids.length?kids.map(id=>row(id,sub(id)||'가족',`<button class="btn small" data-act="famkid" data-id="${esc(id)}">진도·글쓰기 보기</button><button class="btn ghost small" data-act="famno" data-id="${esc(id)}">가족 끊기</button>`)).join(''):'<p class="hint">아직 가족을 맺은 자녀가 없어요. 아래에서 자녀를 찾아 가족 맺기를 눌러 주세요. 자녀가 수락하면 가족이 돼요.</p>'}
       ${kids.length?'<p class="hint">독서 화면에서 책이나 영화를 누른 뒤 "글쓰기 첨삭자료"를 누르면 자녀를 지도하는 안내서를 볼 수 있어요.</p>':''}</div>`;
     if(sent.length)h+=`<div class="sec" style="margin-top:14px"><h3>보낸 요청 ${sent.length}건</h3>${sent.map(id=>row(id,'자녀의 수락을 기다리고 있어요',`<button class="btn ghost small" data-act="famno" data-id="${esc(id)}">요청 취소</button>`)).join('')}</div>`;
-    const ms=Object.values((F&&F.ms)||{}).filter(m=>m.id!==S.id&&!isAdultG(m.grade)&&famRel(m.id)==='none').sort((a,b)=>String(a.nick).localeCompare(String(b.nick),'ko'));
+    const ms=Object.values((F&&F.ms)||{}).filter(m=>m.id!==S.id&&!m.adult&&!isAdultG(m.grade)&&famRel(m.id)==='none').sort((a,b)=>String(a.nick).localeCompare(String(b.nick),'ko'));
     h+=`<div class="sec" style="margin-top:14px"><h3>자녀 찾기</h3><label for="fr-q">자녀의 닉네임이나 아이디<input id="fr-q" placeholder="닉네임이나 아이디로 찾기" autocomplete="off"></label>
       ${ms.length?ms.slice(0,300).map(m=>row(m.id,[m.id,sub(m.id)].filter(Boolean).join(' · '),`${isAdmin()?`<button class="btn ghost small" data-act="famkid" data-id="${esc(m.id)}">진도·글쓰기 보기</button>`:''}<button class="btn small" data-act="famreq" data-id="${esc(m.id)}">자녀로 가족 맺기</button>`,(m.nick+' '+m.id).toLowerCase())).join(''):'<p class="hint">가족을 맺을 수 있는 회원이 아직 없어요. 자녀가 먼저 회원가입을 해야 해요.</p>'}</div>`;
   }else if(!recv.length&&!par.length)h+='<p class="hint">부모님이 회원가입에서 학교 학년을 \'부모\'로 고르고 가족 맺기를 요청하면 여기에 보여요. 수락하면 부모님이 내 진도와 글쓰기를 보고 도와줄 수 있어요.</p>';

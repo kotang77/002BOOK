@@ -128,6 +128,8 @@ export function redact(ctx: Ctx, row: Row): Row {
   const out: Record<string, unknown> = { id: row.id, nick: src.nick ?? row.id, pub: { bio: !!pub.bio, grade: !!pub.grade, region: !!pub.region, photo: !!pub.photo } };
   if (!photo) out.avatar = src.avatar ?? '';                 // 앱이 주는 그림 캐릭터는 개인정보가 아님
   if (photo && pub.photo) { out.avatar = 'custom'; out.avatarImg = src.avatarImg; }
+  // 11-29 밤: 학년은 숨겨도 '성인 회원인지'만은 알린다 — 자녀 찾기 목록에서 부모·선생님·독서회원을 빼기 위해(학년·직업은 알리지 않음)
+  if (['아빠', '엄마', '부모', '선생님', '독서회원'].includes(String(src.grade ?? ''))) out.adult = true;
   if (pub.bio) out.bio = src.bio;
   if (pub.grade) { out.grade = src.grade; if (src.gradeEtc) out.gradeEtc = src.gradeEtc; }
   if (pub.region) out.region = src.region;
