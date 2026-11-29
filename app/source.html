@@ -3369,10 +3369,14 @@ function vbGradeNo(){const m=String((S.me&&S.me.grade)||'').match(/^(초|중|고
 function vbStage(y){const g0=vbGradeNo();if(!g0||!y)return '';const g=g0+(y-new Date().getFullYear());if(g<1)return '';if(g<=6)return '초'+g;if(g<=9)return '중'+(g-6);if(g<=12)return '고'+(g-9);if(g<=16)return '대'+(g-12);return (g+6)+'살'}
 function vbWhenOpts(sel){const y0=new Date().getFullYear();let o='<option value="">🎯 언제 이뤄요?</option>';for(let y=y0;y<=y0+30;y++){const st=vbStage(y);o+=`<option value="${y}" ${String(sel)===String(y)?'selected':''}>${y}년${st?' · '+st:''}</option>`}return o}
 function vbItem(v,k){const b=v&&v.board;return b&&Array.isArray(b.items)?b.items.find(x=>x&&x.k===k):null}
+/* 비전보드 기본 사진(2026-11-29 사용자 지시): 공개 사진을 못 가져오거나 깨질 때를 대비해 Figma(AI 이미지)로 만든 실사풍 사진.
+   꿈 문장에 낱말이 있으면 올린 사진 다음 순서로 쓴다. 파일은 web/art/vb/ */
+const VBART=[[/세바시|강연|강의|연설|스피치|무대|토크쇼|발표|TED/i,'art/vb/stage-talk.jpg?v=1'],[/다운로드|스토어|앱\s*순위|순위\s*1|1위|인기\s*앱|차트/,'art/vb/app-rank1.jpg?v=1']];
+const vbArt=t=>{t=String(t||'');const m=VBART.find(([re])=>re.test(t));return m?m[1]:''};
 function vbList(v){
   if(!v)return [];const a=v.a||{},no=v.none||{},wh=v.when||{},im=v.img||{};
-  const L=vbQ().filter(([k])=>!no[k]&&String(a[k]||'').trim()).map(([k,sec,e,tag,q,,c1,c2])=>({k,sec,e,tag,q,c1,c2,text:String(a[k]).trim(),when:wh[k]||'',img:im[k]||((v.pub||{})[k]||{}).u||'',pub:!im[k]&&!!((v.pub||{})[k]||{}).u,ar:im[k]?vbAR(v,k):4/3}));
-  (Array.isArray(v.cus)?v.cus:[]).forEach(c=>{if(c&&c.text)L.push({k:c.id,sec:VSEC.some(x=>x[0]===c.sec)?c.sec:'big',e:c.e||'✨',tag:'MY DREAM',q:c.q||'나만의 꿈',c1:'#E7C66B',c2:'#FBF2D5',text:c.text,when:c.when||'',img:im[c.id]||'',ar:vbAR(v,c.id),cus:true})});
+  const L=vbQ().filter(([k])=>!no[k]&&String(a[k]||'').trim()).map(([k,sec,e,tag,q,,c1,c2])=>({k,sec,e,tag,q,c1,c2,text:String(a[k]).trim(),when:wh[k]||'',img:im[k]||vbArt(a[k])||((v.pub||{})[k]||{}).u||'',art:!im[k]&&!!vbArt(a[k]),pub:!im[k]&&!vbArt(a[k])&&!!((v.pub||{})[k]||{}).u,ar:im[k]?vbAR(v,k):4/3}));
+  (Array.isArray(v.cus)?v.cus:[]).forEach(c=>{if(c&&c.text)L.push({k:c.id,sec:VSEC.some(x=>x[0]===c.sec)?c.sec:'big',e:c.e||'✨',tag:'MY DREAM',q:c.q||'나만의 꿈',c1:'#E7C66B',c2:'#FBF2D5',text:c.text,when:c.when||'',img:im[c.id]||vbArt(c.text)||'',art:!im[c.id]&&!!vbArt(c.text),ar:vbAR(v,c.id),cus:true})});
   return L;
 }
 function vbRich(v){return vbList(v).map(it=>{const b=vbItem(v,it.k)||{};return Object.assign(it,{head:String(b.head||it.text),line:String(b.line||''),step:String(b.step||''),emoji:b.emoji||it.e})})}
@@ -3537,7 +3541,7 @@ function vbBoardHTML(v){
     <div class="vdg">${secs}</div>${tlh}
     ${pledge?`<div class="vpl" style="clip-path:${vbTorn(9,2.2)}"><small>나의 다짐</small><p>${esc(pledge)}</p>${v.a&&v.a.word&&b.pledge?`<p class="vps">P.S. ${esc(v.a.word)}</p>`:''}
       <div class="vsig"><span>${vbDate(v.at)}</span><span>다짐한 사람 <b>${esc(nick)}</b><i class="vseal">${esc(String(nick).slice(0,3))}</i></span></div></div>`:''}
-    ${(()=>{const P=Object.entries(v.pub||{}).filter(([k,p])=>p&&p.u&&!(v.img||{})[k]);return P.length?`<p class="vcred">공개 사진: ${P.map(([,p])=>`${p.src?`<a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.by)}</a>`:esc(p.by)} (${esc(p.lic)})`).join(' · ')} · Openverse</p>`:''})()}
+    ${(()=>{const AK=new Set(vbList(v).filter(x=>x.art).map(x=>x.k));const P=Object.entries(v.pub||{}).filter(([k,p])=>p&&p.u&&!(v.img||{})[k]&&!AK.has(k));return P.length?`<p class="vcred">공개 사진: ${P.map(([,p])=>`${p.src?`<a href="${esc(p.src)}" target="_blank" rel="noopener">${esc(p.by)}</a>`:esc(p.by)} (${esc(p.lic)})`).join(' · ')} · Openverse</p>`:''})()}
     <div class="vbf">002BOOK · 꿈이 이루어지는 곳이 천국이다</div></div></details></div>`;
 }
 /* 꿈 인터뷰용 작은 사진 버튼(2026-11-26): 설명 없이 '📷 사진'만, 올리면 작은 미리보기 + 빼기 */
@@ -3711,9 +3715,9 @@ async function vbMake(){
 /* 학생 사진이 없는 칸에 공개 사진(CC 라이선스, 서버 media.pics) 붙이기. 실패해도 그림 칸으로 남는다 */
 const VBEN={skill:'art supplies desk',me:'sunrise mountain top',dream:'gold trophy',job:'office desk laptop',univ:'university campus',want:'travel backpack road',give:'gift box hands',place:'city skyline night',big:'night sky stars',word:'open book light'};
 async function vbPubPics(v){const SV=window.__002&&window.__002.server;if(!SV||!v||!v.board)return 0;v.pub=v.pub||{};const im=v.img||{};let got=0;
-  const todo=(v.board.items||[]).filter(x=>x&&!['obst','plan'].includes(x.k)&&!im[x.k]&&!(v.pub[x.k]&&v.pub[x.k].u)).slice(0,10);
+  const A=v.a||{};const todo=(v.board.items||[]).filter(x=>x&&!['obst','plan'].includes(x.k)&&!im[x.k]&&!vbArt(A[x.k])&&!(v.pub[x.k]&&v.pub[x.k].u)).slice(0,10);
   await Promise.all(todo.map(async x=>{for(const q of [x.en,VBEN[x.k]||VBEN.big]){if(!q)continue;
-    try{const r=await SV.call('media.pics',{q});const p=r&&Array.isArray(r.pics)?r.pics[0]:null;if(p&&p.u){v.pub[x.k]=p;got++;return}}catch(e){if(e&&e.code==='rate_limited')return}}}));return got}
+    try{const bad=((v.pub[x.k]||{}).bad)||[];const r=await SV.call('media.pics',{q});const p=r&&Array.isArray(r.pics)?r.pics.find(z=>z&&z.u&&!bad.includes(z.u)):null;if(p){v.pub[x.k]=Object.assign({},p,bad.length?{bad}:{});got++;return}}catch(e){if(e&&e.code==='rate_limited')return}}}));return got}
 /* 예전에 만든 보드나 사진 찾기가 실패했던 보드: 비전보드를 열 때 한 번 다시 찾아 붙인다 */
 /* 비전보드를 누르면 휴대폰 화면에 꼭 맞춰 전체 보기(다시 누르면 닫힘). 오른쪽 아래 내려받기 아이콘 = 바탕화면용 이미지 저장 */
 /* 11-29 밤: 비전보드 띠의 요약 문장. AI가 바쁠 때 만든 보드는 문장(statement)이 비어 띠가 빈 줄로 보였다.
@@ -3733,6 +3737,11 @@ document.addEventListener('click',e=>{const t=e.target;if(!t||!t.closest)return;
   if(f){const b=t.closest('[data-vbf]');if(b&&b.dataset.vbf==='dl'){vbSave(true);return}f.remove();navSync();return}
   if(S.id&&S.view==='vision'&&t.closest('main .vphw')&&!t.closest('button,a,label,input,[data-act]'))vbFullOpen()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const f=document.getElementById('vbfull');if(f){f.remove();navSync()}}});
+/* 깨진 공개 사진: 그 자리에서 그림 칸으로 바꾸고, 주소를 bad로 적어 다음에 다른 사진을 찾는다 */
+document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG'||t.dataset.vbfb||!t.closest||!t.closest('.vban2,.vb,#vbfull,.vpage,.vpw'))return;t.dataset.vbfb='1';
+  const v=vbOf(),src=t.getAttribute('src')||'';const ent=v&&v.pub?Object.entries(v.pub).find(([,p])=>p&&p.u===src):null;
+  if(ent){const [k,p]=ent;v.pub[k]={u:'',bad:[...(p.bad||[]),src].slice(-6)};S.vbPubTried=false;clearTimeout(S.vbBadT);S.vbBadT=setTimeout(()=>{saveProgress();vbPubRetry()},800)}
+  const d=document.createElement('div');d.className='vill';d.style.cssText='--c1:#F2C5A8;--c2:#FBF2D5;width:100%;height:100%';d.innerHTML='<i>✨</i>';t.replaceWith(d)},true);
 async function vbPubRetry(){if(S.vbPubTried||S.vbBusy)return;const v=vbOf();if(!v||!v.board)return;S.vbPubTried=true;
   const n=await vbPubPics(v);if(n){saveProgress();if(S.view==='vision'||S.view==='course')render()}}
 async function vbShot(el,sc){sc=sc||2;
@@ -4314,7 +4323,7 @@ function hexMeHTML(){
   return `<div class="sec" style="margin-top:16px"><h3>육각형 독서 <small class="hint hxlab">${esc(h.lab)}</small></h3>
     <details class="hxdef"><summary><b>육각형 독서란?</b><span>읽은 책의 분야와 깊이를 보여 줘요</span></summary><p>능력이나 인성 점수가 아니에요. 책 한 권은 그 분야에 1점, 인상 깊은 문장을 남기면 1.5점, 그 책으로 글쓰기나 말하기까지 하면 2점이에요. ${h.yr?'1년 동안':'학년마다'} 분야별 목표를 채우면 꼭짓점이 가득 차요.${hxWho()==='adult'?' 성인은 한 달 3권꼴(1년 36점)로, 문학보다 인문·사회 비중을 조금 높게 잡았어요.':''}</p>
       <ul class="hxax">${AX.map((a,k)=>`<li><b>${a[1]}</b>${a[2]}<small>${h.p[k]} / ${h.t[k]}</small></li>`).join('')}</ul></details>
-    <div class="hxme"><button class="hxb" data-act="mybooks" aria-label="육각형 독서 자세히 보기">${radarSVG(h.p,240,true,h.t)}</button>
+    <div class="hxme"><div class="hxb">${radarSVG(h.p,240,true,h.t)}</div>
       <div>${h.n?`<p><b style="color:var(--rose-ink);font-weight:500">고른 읽기 ${h.even}/6</b></p><p>${esc(hexEvenTxt(h))}</p>`:'<p class="hint">읽은 책을 넣으면 육각형이 자라요.</p>'}</div></div></div>`;
 }
 /* 11-28 사용자 지시: 내 서재 블록 순서 = 모아 둔 문장과 장면 → 추천 도서 → 육각형 독서(작게) */
@@ -5024,17 +5033,11 @@ function shelfHTML(inSheet){
   return `${inSheet?'':shqPopHTML()}<div class="bshf"><div class="bcase"><span class="spl3" aria-hidden="true"><img src="shelf/plant.webp" alt="" width="360" height="406"></span>${rows}<span class="bplate" aria-label="Jacob, built for greatness, since 2008. 10.24"><b>Jacob</b><span class="bpr"><i>built for greatness</i><small>since 2008. 10.24</small></span></span></div>${det}${nReal?'':'<p class="shnote">읽은 책을 추가하거나 코스에서 책을 완료하면 서재에 한 권씩 꽂혀요.</p>'}</div>`;
 }
 function myBooksHTML(){
-  const h=hexScores(),ha=hexScores('all');const p=h.p,n=h.all;const bs=hexBooks();
-  const sum=!n?'아직 읽은 책이 없어요. 코스에서 책을 완료하거나 아래에서 읽은 책을 추가해 보세요.'
-    :`지금까지 ${n}권을 읽었어요(${h.g} ${h.n}권). ${hexEvenTxt(h)}${h.un?` 분야를 정하지 못한 책 ${h.un}권은 세지 않았어요.`:''}`;
+  /* 11-29 사용자 지시: 육각형 독서(그래프·분야 막대·점수 설명)는 내 서재에 있어 이 창에서는 뺀다 */
+  const n=hexScores().all;const bs=hexBooks();
   const tag=b=>`<span class="tg">${AX[b.main]?AX[b.main][1]:'분야 미정'}</span>${b.src==='nl'||b.kdc?`<span class="tg sub" title="국립중앙도서관 서지">도서관 분류${b.kdc?' '+esc(b.kdc):''}</span>`:b.src==='ai'?'<span class="tg sub">AI 추정</span>':''}${b.nc?`<span class="tg sub">${esc(b.ncw||'')} 세지 않음</span>`:''}${Number.isInteger(b.sub)&&AX[b.sub]&&b.sub!==b.main?`<span class="tg sub">${AX[b.sub][1]}</span>`:''}`;
-  return `<div class="panel"><div class="ph"><h2>내가 읽은 책<small>읽은 책의 분야와 깊이로 독서를 돌아봐요</small></h2><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>
+  return `<div class="panel"><div class="ph"><h2>내가 읽은 책<small>읽은 책을 서재에 꽂아요</small></h2><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>
   <div class="sec" style="margin-top:0"><h3>꿈을 그리는 서재</h3>${shelfHTML(true)}</div>
-  <div style="display:flex;justify-content:center">${radarSVG(p,300,true,h.t)}</div>
-  <p>${esc(sum)}</p>
-  <div class="sec"><h4 style="margin:0 0 6px"><small class="hint">${esc(h.lab)}</small></h4>${AX.map((a,k)=>`<div class="axr"><span>${a[1]}</span><div class="bar"><i style="width:${Math.min(100,h.r[k]*100)}%"></i></div><small>${p[k]} / ${h.t[k]} · ${hexLevel(h.r[k])}</small></div>`).join('')}
-    ${h.yr?`<p class="hint">고른 읽기 ${h.even}/6</p>`:`<p class="hint">3년 누적 ${ha.p.reduce((x,y)=>x+y,0).toFixed(1)}점 / 90점 · 고른 읽기 ${ha.even}/6</p>`}
-    <p class="hint">책 한 권은 그 분야에 1점(역사 소설처럼 형식과 주제가 다르면 0.7점과 0.3점으로 나눠요). 인상 깊은 문장을 남기면 1.5점, 글쓰기나 말하기까지 하면 2점이에요. 분야는 국립중앙도서관 분류(KDC)를 먼저 쓰고, 서지를 찾지 못한 책만 AI가 정해요. 만화·학습참고서·잡지는 서재에만 꽂고 세지 않아요. 이 표는 읽은 책을 보여 줄 뿐 능력이나 인성 점수가 아니에요.</p></div>
   ${bkReviewHTML()}${bkPhotoHTML()}
   <div class="note2"><h3>읽은 책 추가하기</h3>
     <form data-form="mybook"><label for="mb-title">책 제목<input id="mb-title" name="title" maxlength="80" placeholder="제목을 적으면 분야를 알아서 정해요"></label>
