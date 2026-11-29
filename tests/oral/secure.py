@@ -45,6 +45,9 @@ good = dict(g); good['errs'] = [1]
 ok('점수 밖의 기록은 덧붙일 수 있음', 'result' in api('db.set', S1, path='evals/' + U + 'a_b0', data=good))
 ro = dict(g); ro['scores'] = dict(reversed(list(g['scores'].items()))); ro['levels'] = dict(reversed(list(g['levels'].items())))
 ok('점수 칸 순서만 달라도 받아 줌(실서버 DB는 키 순서를 바꿈)', 'result' in api('db.set', S1, path='evals/' + U + 'a_b0', data=ro))
+EVH = dict(EV); EVH['scores'] = {'작품 이해와 활용': 3.5, '주장과 근거': 2.5, '구성': 3, '표현': 2, '어문 규범': 4, '생각의 깊이': 2.5}
+rh = ((api('ai.sample', S1, messages=[{'role': 'user', 'content': 'x'}], grade={'key': 'b3', 'round': 1, 'meta': {}}, fakeText=json.dumps(EVH, ensure_ascii=False)).get('result') or {}).get('graded') or {})
+ok('수준 0.5 단위: 사이 점수(62·77)와 가중 총점(69)', rh.get('levels', {}).get('주장과 근거') == 2.5 and rh.get('scores', {}).get('주장과 근거') == 62 and rh['scores'].get('작품 이해와 활용') == 77 and rh.get('total') == 69, (rh.get('scores'), rh.get('total')))
 # 독서모임
 cid = U + 'a_c1'
 ok('바로 승인 상태로는 못 만듦', code(api('db.set', S1, path='clubs/' + cid, data={'name': 'n', 'owner': U + 'a', 'status': 'approved'})) == 'permission_denied')
