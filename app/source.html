@@ -1573,6 +1573,7 @@ html[data-theme="sky"]{--st1:#E3EEC4;--st2:#C3DE85;--st3:#A4CC4A;--st4:#4F7A1E;-
 .msteps li.s-nx:not(.s-dn) button{font-weight:700}
 .msteps button[aria-pressed=true]{color:var(--ink);font-weight:700}
 .msteps button[aria-pressed=true] .mn{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--sc)}
+.mguide .btn{flex:none;white-space:nowrap}
 .mguide{display:flex;align-items:center;gap:10px;justify-content:space-between;background:var(--soft);border-radius:12px;padding:9px 12px;font-size:13px;line-height:1.5}
 .mguide b{color:var(--ink)}
 .mguide.all{background:#EEF8F6;color:#0F6E63}
@@ -4451,7 +4452,7 @@ function wkRowHTML(i,k,cur){
 /* 월 화면 맨 아래 큰 버튼 하나. 지금 단계에서 할 일을 그대로 한 번 더 */
 function mactHTML(i){
   const tab=S.sheetTab||'work';const st=stepsOf(i);const nx=stepNext(i);const pos=st.findIndex(x=>x.k===tab);
-  const it=items()[i];const go=(x,lab)=>`<button class="btn mact-b" data-act="stab" data-v="${x.k}">${lab||`${st.indexOf(x)+1}단계 · ${esc(x.t)}로 가기`}</button>`;
+  const it=items()[i];const go=(x,lab)=>`<button class="btn mact-b" data-act="stab" data-v="${x.k}">${lab||`${st.findIndex(y=>y.k===x.k)+1}단계 · ${esc(x.t)}로 가기`}</button>`;
   let hint='',b='';
   /* 11-27 밤: 1단계 아래 큰 버튼은 작품 버튼과 같은 일이라 빼고, 그 자리에 '책 읽기 전 생각하기'(예전 교육자료 칩 자리 이동). Figma 03 '07 1단계' */
   if(tab==='work'&&nx&&nx.k==='work'){b=`<button class="btn mact-b mact-think" data-act="stab" data-v="edu">책 읽기 전 생각하기</button>`}
@@ -4505,6 +4506,7 @@ function monthHTML(i){
   const later=pos>=0&&st[pos].done?st.slice(pos+1).find(x=>!x.done):null;
   const guide=!nx?(tab==='work'?mdoneHTML(i):'<div class="mguide all"><span><b>이번 달 과정을 모두 마쳤어요.</b> 다음 달로 넘어가요.</span></div>')
     :tab===nx.k?`<h3 class="mhead">${esc(STEP_H[nx.k])}</h3>`
+    :tab==='work'?`<div class="mguide"><span>주제와 눈여겨볼 점을 먼저 보면 책과 영화가 더 깊이 읽혀요.</span><button class="btn small" data-act="stab" data-v="edu">책 읽기 전 생각하기</button></div>`
     :tab!=='edu'?`<div class="mguide"><span>다음 할 일은 <b>${esc(nx.t)}</b>${yeyo(nx.t)}.</span><button class="btn small" data-act="stab" data-v="${nx.k}">${esc(nx.t)}로 가기</button></div>`:'';
   const cov=!S.covers[hid(it.book)]&&!coverOf(it.book)&&tab==='work'?`<div class="mcov"><label class="btn ghost small up">${coverOf(it.book)?'표지 바꾸기':'표지 올리기'}<input type="file" accept="image/*" data-cover="${hid(it.book)}"></label><span>${coverOf(it.book)?'자동으로 찾은 표지예요. 가진 책과 다르면 찍어서 바꿔요.':'책 표지를 찍어 올리면 내 화면에 보여요.'}</span></div>`:'';
   const body=tab==='work'?work+cov:tab==='essay'?essay:tab==='oral'?oralHTML(i):tab==='edu'?preHTML(i):note;

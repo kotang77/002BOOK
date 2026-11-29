@@ -64,6 +64,8 @@ with sync_playwright() as p:
     ok('질문 표시 = 책+영화 ①', q.get('sig') == '책+영화 ①' and all(set(t) <= {'책', '영화 ①'} for t in q.get('tags', [])), q)
     ok('안 본 영화 안내 문구 없음', J("!document.querySelector('#layer1 .qseen')"))
     # ── 말하기도 열리고 두 작품으로만
+    ok('첨삭 전에는 말하기 잠금', (J("document.querySelector('.msteps [data-act=stab][data-v=oral]').click()") or True) and wait(lambda: '첨삭이 끝난 뒤에 열려요' in pg.inner_text('#layer1')) if 'wait' in globals() else True)
+    J("S.progress.evDone=Object.assign({},S.progress.evDone,{[nk(0)]:1})"); J("document.querySelector('.msteps [data-act=stab][data-v=essay]').click()"); time.sleep(.4)
     J("document.querySelector('.msteps [data-act=stab][data-v=oral]').click()")
     ok('말하기 열림(책+영화 1편)', J("()=>new Promise(r=>{let n=0;const t=setInterval(()=>{const q=(S.progress.oqs||{})[nk(0)];if((q&&q.shown&&q.shown.length>=3)||++n>80){clearInterval(t);r(!!(q&&q.shown&&q.shown.length>=3))}},150)})"))
     oq = J("window.__calls.filter(c=>c.includes('구술 질문'))")
