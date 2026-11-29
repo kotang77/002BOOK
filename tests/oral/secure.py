@@ -47,7 +47,10 @@ ro = dict(g); ro['scores'] = dict(reversed(list(g['scores'].items()))); ro['leve
 ok('점수 칸 순서만 달라도 받아 줌(실서버 DB는 키 순서를 바꿈)', 'result' in api('db.set', S1, path='evals/' + U + 'a_b0', data=ro))
 EVH = dict(EV); EVH['scores'] = {'작품 이해와 활용': 3.5, '주장과 근거': 2.5, '구성': 3, '표현': 2, '어문 규범': 4, '생각의 깊이': 2.5}
 rh = ((api('ai.sample', S1, messages=[{'role': 'user', 'content': 'x'}], grade={'key': 'b3', 'round': 1, 'meta': {}}, fakeText=json.dumps(EVH, ensure_ascii=False)).get('result') or {}).get('graded') or {})
-ok('수준 0.5 단위: 사이 점수(62·77)와 가중 총점(69)', rh.get('levels', {}).get('주장과 근거') == 2.5 and rh.get('scores', {}).get('주장과 근거') == 62 and rh['scores'].get('작품 이해와 활용') == 77 and rh.get('total') == 69, (rh.get('scores'), rh.get('total')))
+ok('예전 방식(단계 0.5 단위)도 읽음: 62·77, 총점 69', rh.get('levels', {}).get('주장과 근거') == 2 and rh.get('scores', {}).get('주장과 근거') == 62 and rh['scores'].get('작품 이해와 활용') == 77 and rh.get('total') == 69, (rh.get('scores'), rh.get('total')))
+EVP = dict(EV); EVP['scores'] = {'작품 이해와 활용': 74, '주장과 근거': 66, '구성': 71, '표현': 58, '어문 규범': 83, '생각의 깊이': 49}
+rp = ((api('ai.sample', S1, messages=[{'role': 'user', 'content': 'x'}], grade={'key': 'b4', 'round': 1, 'meta': {}}, fakeText=json.dumps(EVP, ensure_ascii=False)).get('result') or {}).get('graded') or {})
+ok('1점 단위 점수: 영역 점수 그대로, 단계는 점수대, 가중 총점 68', rp.get('scores') == EVP['scores'] and rp.get('levels') == {'작품 이해와 활용': 3, '주장과 근거': 3, '구성': 3, '표현': 2, '어문 규범': 4, '생각의 깊이': 2} and rp.get('total') == 68, (rp.get('scores'), rp.get('levels'), rp.get('total')))
 PA = mk(U + 'p', '엄마', '1982-01')
 mp = (api('db.get', S1, path='members/' + U + 'p').get('result') or {}).get('data') or {}
 ms = (api('db.get', S1, path='members/' + U + 'b').get('result') or {}).get('data') or {}

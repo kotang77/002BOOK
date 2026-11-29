@@ -679,6 +679,10 @@ function rbLv(v: unknown) { if (v == null || v === '' || v === '보류') return 
    비슷한 글의 총점이 한두 점 차이로 몰렸다(65·65·67). 환산은 그대로 직선(25 + 15×수준): 1→40, 2→55, 2.5→62.5, 3→70 … 5→100.
    영역 점수 표시는 내림(62) → 이름은 아래 단계(발전)로 읽힌다 */
 function rbLvH(v: unknown) { if (v == null || v === '' || v === '보류') return 0; const x = Number(v); if (!isFinite(x) || x <= 0) return 0; if (x <= 5) return Math.max(1, Math.min(5, Math.round(x * 2) / 2)); return rbLv(v); }
+/* 11-29 밤(사용자 지시: 1점 단위로 정밀하게): AI가 영역 점수를 40~100 정수로 준다. 단계는 점수대(48·63·78·93 경계)로 정한다.
+   예전 방식(단계 1~5, 0.5 단위)으로 온 값은 25+15×단계로 읽는다 */
+function rbPt(v: unknown) { if (v == null || v === '' || v === '보류') return 0; let x = Number(v); if (!isFinite(x) || x <= 0) return 0; if (x <= 5) return 25 + 15 * Math.max(1, Math.min(5, Math.round(x * 2) / 2)); if (x <= 10) x *= 10; return Math.max(40, Math.min(100, Math.round(x))); }
+const rbLvOf = (p: number) => p >= 93 ? 5 : p >= 78 ? 4 : p >= 63 ? 3 : p >= 48 ? 2 : 1;
 function stripFence(t: string) { t = String(t || '').trim(); const m = t.match(/```(?:json)?\s*([\s\S]*?)```/i); if (m) t = m[1].trim(); const a = t.search(/[\[{]/); if (a > 0) t = t.slice(a); const z = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']')); if (z >= 0) t = t.slice(0, z + 1); return t; }
 async function gradeEssay(uid: string, g: Record<string, unknown>, r: { text: string; truncated: boolean; model: string; left?: number; limit?: number }) {
   const key = String(g.key ?? ''); const r2 = Number(g.round) === 2;
@@ -691,7 +695,7 @@ async function gradeEssay(uid: string, g: Record<string, unknown>, r: { text: st
   const cfg = await readRow('config/rubric'); const ce = cfg?.data?.essay as { k: string; w: number }[] | undefined;
   const dom: [string, number][] = Array.isArray(ce) && ce.length === 6 && ce.reduce((a, x) => a + (Number(x.w) || 0), 0) === 100 ? ce.map((x) => [String(x.k), Number(x.w)]) : RB_ES0;
   const scores: Record<string, number> = {}, levels: Record<string, number> = {}; let s = 0, w = 0;
-  for (const [k, wt] of dom) { const l = rbLvH((ev!.scores as Record<string, unknown>)[k]); if (!l) { console.error('grade: 영역 점수 없음', k, JSON.stringify(ev!.scores)); fail('bad_json_score', 'AI 응답에 영역 점수가 빠졌어요(' + k + '). 다시 시도해 주세요.', 502); } levels[k] = l; const pt = 25 + 15 * l; scores[k] = Math.floor(pt); s += wt * pt; w += wt; }
+  for (const [k, wt] of dom) { const pt = rbPt((ev!.scores as Record<string, unknown>)[k]); const l = pt ? rbLvOf(Math.floor(pt)) : 0; if (!l) { console.error('grade: 영역 점수 없음', k, JSON.stringify(ev!.scores)); fail('bad_json_score', 'AI 응답에 영역 점수가 빠졌어요(' + k + '). 다시 시도해 주세요.', 502); } levels[k] = l; scores[k] = Math.floor(pt); s += wt * pt; w += wt; }
   const total = w ? Math.round(s / w) : 0; const at = Date.now();
   const meta = isObj(g.meta) ? g.meta as Record<string, unknown> : {}; const keep: Record<string, unknown> = {};
   for (const k of ['question', 'fmt', 'title', 'g', 'm', 'writeSec', 'asked', 'road']) if (meta[k] !== undefined) keep[k] = meta[k];

@@ -59,14 +59,22 @@ export function lvl(v: unknown) {
   if (x <= 10) x *= 10;
   return x >= 93 ? 5 : x >= 78 ? 4 : x >= 63 ? 3 : x >= 48 ? 2 : 1;
 }
+/** 11-29 밤: 영역 점수를 40~100 정수(1점 단위)로 받는다. 단계 1~5(0.5 단위)로 온 예전 값은 25+15×단계 */
+export function pt(v: unknown) {
+  if (v == null || v === '' || v === '보류') return 0;
+  let x = Number(v); if (!Number.isFinite(x) || x <= 0) return 0;
+  if (x <= 5) return 25 + 15 * Math.max(1, Math.min(5, Math.round(x * 2) / 2));
+  if (x <= 10) x *= 10;
+  return Math.max(40, Math.min(100, Math.round(x)));
+}
 /** 영역 점수(환산 %)·수준·채점 보류·가중 총점 */
 export function rubric(sc: Record<string, unknown>, items: RbItem[] = RB_DEF) {
   const scores: Record<string, number> = {}, levels: Record<string, number> = {}, held: string[] = [];
   let s = 0, w = 0;
   items.forEach(({ k, w: wt, h }) => {
-    const l = lvl(sc[k]);
-    if (!l) { if (h) { held.push(k); return; } fail('bad_ai', '평가 점수가 비어 있어요.', 422); }
-    levels[k] = l; scores[k] = LP[l]; s += wt * LP[l]; w += wt;
+    const p = pt(sc[k]);
+    if (!p) { if (h) { held.push(k); return; } fail('bad_ai', '평가 점수가 비어 있어요.', 422); }
+    const f = Math.floor(p); levels[k] = f >= 93 ? 5 : f >= 78 ? 4 : f >= 63 ? 3 : f >= 48 ? 2 : 1; scores[k] = f; s += wt * p; w += wt;
   });
   return { scores, levels, held, total: w ? Math.round(s / w) : 0 };
 }
