@@ -3009,7 +3009,9 @@ const MORD=['12월','1월','2월','3월','4월','5월','6월','7월','8월','9�
 mFix(DEFAULT);
 /* 11-29 사용자 지시: 독서는 회원이 가입한 달부터 36개월. 계획표의 달 이름(mo)은 그대로 두고, 화면에 보이는 달(m)과 시기 안내만 회원마다 바꾼다.
    학년 안 k번째 달 → (가입한 달 + k). 관리자는 계획표 그대로 본다(고치고 저장할 때 섞이지 않게) */
-function coursePersonal(){const m0=S.me&&S.me.at&&!isAdmin()?new Date(S.me.at).getMonth()+1:0;
+/* 11-29: 가입일이 15일까지면 가입한 달부터, 16일부터면 다음 달부터 시작(한국 시간 기준) */
+const startMonth=at=>{const d=new Date(at+9*3600e3);const m=d.getUTCMonth()+1;return d.getUTCDate()<=15?m:m%12+1};
+function coursePersonal(){const m0=S.me&&S.me.at&&!isAdmin()?startMonth(S.me.at):0;
   [S.course,S.custom&&S.custom.items].forEach(a=>{if(!Array.isArray(a))return;const pos={};
     a.forEach(x=>{if(!x)return;if(!x.mo)x.mo=x.m;if(x.so===undefined)x.so=x.season||'';const k=pos[x.g]=(pos[x.g]===undefined?0:pos[x.g]+1);
       if(!m0||!MORD.includes(String(x.mo))){x.m=x.mo;x.season=x.so;return}
