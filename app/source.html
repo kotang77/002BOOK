@@ -11,6 +11,14 @@ html body .lgnbtn.on{background:#1F4637;color:#FFF8EA}
 
 /* 독서모임 */
 .clw{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}.clh{margin:8px 0 0;font:800 15px var(--f-display);color:#1F4637}.clc{background:#FFFDF8;border:1px solid #E6DCCB;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:5px;color:#2B2622}.clc p{margin:0;font-size:13.5px;line-height:1.5}.clt{display:flex;justify-content:space-between;align-items:center;gap:8px}.clt b{font-size:15px}.clreq{display:flex;align-items:center;gap:6px;font-size:13px}.clreq span{flex:1}.clform{display:flex;flex-direction:column;gap:8px}.clform textarea{min-height:84px}.clc .chip{align-self:flex-start}.clc .btnrow,.clform .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+
+/* 11-29 사용자 지시: 서재에서 고른 책의 표지·제목·문구·별점·서평을 한 묶음(카드 하나)으로 */
+.sdcard{margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink)}
+.sdcard .sdt,.sdcard .sdx{background:none;border:0;padding:0;margin-top:0;border-radius:0}
+.sdcard .shqtop,.sdcard .sdx,.sdcard>.sxs{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.sdcard .shqtop h4,.sdcard .sxs h4{color:var(--ink)}.sdcard .shqs.empty{border-color:var(--line)}.sdcard .shqs.empty .hint{color:var(--muted)}
+.sdbk{color:#1F4637}
+html body .sdcard .btn:not(.ghost):not([disabled]){background:#1F4637;border-color:#1F4637;color:#FFF8EA;border-radius:999px}html body .sdcard .btn.ghost{background:#FFFFFF;border:1.5px solid #1F4637;color:#1F4637;border-radius:999px}
 </style></head><body>
 <title>002BOOK</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1978,7 +1986,7 @@ body:has(.wrap.shopin) #legal a{color:inherit}
 .cso-sv .sec{margin-top:16px}.cso-sv .sec h3{font-size:14.5px}
 .cso-src{margin:16px 0 0;font-size:11.5px;line-height:1.55;color:#7A6E60}
 .shopin .ghead{align-items:center!important;flex-wrap:nowrap}.shopin .ghead>div:first-child{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;position:relative}.shopin .ghead>div:first-child h2{margin:0;text-align:center;white-space:nowrap}.shopin .ghead>div:first-child .bar{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%)}
-.mysh>h3{position:relative;transform:translateY(40px)}@media (min-width:721px){.mysh>h3{transform:translateY(48px)}}
+.mysh>h3{position:relative;z-index:6;transform:translateY(40px)}@media (min-width:721px){.mysh>h3{transform:translateY(48px)}}
 .vbmore summary{list-style:none;display:flex;justify-content:center;padding:14px 0 16px!important;cursor:pointer}.vbmore summary::-webkit-details-marker{display:none}.vbmore summary::marker{content:""}
 .vbm-b{position:relative;display:inline-flex;align-items:center;gap:8px;padding:9px 20px 9px 24px;background:#FBF6EA;color:#2A2118;font-family:var(--f-display);font-size:16px;font-weight:700;letter-spacing:.06em;transform:rotate(-1.5deg);box-shadow:0 3px 8px rgba(60,40,20,.28);clip-path:none}
 .vbm-b::before{content:"";position:absolute;left:50%;top:-9px;width:54px;height:17px;margin-left:-27px;background:rgba(244,182,200,.85);transform:rotate(2deg);box-shadow:0 1px 2px rgba(0,0,0,.15)}
@@ -4860,7 +4868,7 @@ function shelfExtra(sel,h){
   const rated=list.filter(x=>x.stars);const avg=rated.length?(rated.reduce((a,x)=>a+x.stars,0)/rated.length).toFixed(1):null;
   const qs=shQuotes(h);
   return `<div class="sdx">
-    <div class="sxs"><h4>내 별점 ${avg?`<small>전체 평균 ★ ${avg} (${rated.length}명)</small>`:''}</h4>
+    <div class="sxs"><h4><span class="sdbk">「${esc(bTitle(sel.title))}」</span> 내 별점 ${avg?`<small>전체 평균 ★ ${avg} (${rated.length}명)</small>`:''}</h4>
       <div class="stars" role="group" aria-label="별점">${[1,2,3,4,5].map(v=>`<button type="button" data-act="shstar" data-h="${h}" data-v="${v}" class="${mine.stars>=v?'on':''}" aria-label="${v}점">★</button>`).join('')}</div></div>
     <div class="sxs"><h4>서평</h4>
       <textarea id="sh-rv" maxlength="800" placeholder="이 책을 읽고 든 생각을 자유롭게 적어요">${esc(mine.text||'')}</textarea>
@@ -4926,14 +4934,14 @@ function shelfHTML(inSheet){
   let det='';
   if(sel){
     const smp=sel.src==='sample',h=hid(sel.title),selImg=smp?((S.covers&&S.covers[h])||smpCover()):artOf(sel.title,'book'),has=!!selImg,c=KYC[sel.c2]||KYC['기타'];
-    det=`<div class="sdt"><span class="cvimg big" style="--a:${c[0]};--b:${c[1]}">${has?`<img src="${selImg}" alt="${esc(bTitle(sel.title))} 표지">`:`<span class="phd">${BOOKG}<span>${esc(sel.c2)}</span></span>`}</span>
+    det=`<div class="sdcard"><div class="sdt"><span class="cvimg big" style="--a:${c[0]};--b:${c[1]}">${has?`<img src="${selImg}" alt="${esc(bTitle(sel.title))} 표지">`:`<span class="phd">${BOOKG}<span>${esc(sel.c2)}</span></span>`}</span>
       <div class="cvside">${smp?'<span class="smpb">샘플책</span>':''}<b>${esc(bTitle(sel.title))}</b>${(sel.author||bAuthor(sel.title))?`<span class="hint"> ${esc(sel.author||bAuthor(sel.title))}</span>`:''}
       ${sel.why?`<p class="hint">${esc(sel.why)}</p>`:''}
       <label class="sdl">서점 분류<select data-bcat="${h}">${KY.map(k=>`<option${k===sel.c2?' selected':''}>${k}</option>`).join('')}</select></label>
       <div class="sdb">${has?'':`<label class="btn ghost small up">표지 올리기<input type="file" accept="image/*" data-cover="${h}"></label>`}${sel.src==='mine'?`<button class="chip" data-act="mbdel" data-id="${esc(sel.id)}">서재에서 빼기</button>`:''}${smp?'<button class="chip" data-act="smpdel">샘플책 서재에서 빼기</button>':''}</div>
       <p class="hint">${smp?'서재가 어떻게 쓰이는지 보여 주는 샘플책이에요. 읽고 나면 별점·서평·문구를 남겨 보세요.':has?'올려 둔 표지예요. 더 잘 나온 사진으로 바꿀 수 있어요.':'책 표지를 찍거나 서점 화면을 캡처해서 올리면 서재에 표지가 보여요.'}</p></div></div>
       <div class="sxs shqtop"><h4>인상적인 문구 <small>${shQuotes(h).length}개</small></h4>${shQuoteCards(h)}</div>
-      ${sel.src==='mine'?`<div class="sxs"><h4>내 평가 <small class="sdrate">${esc(rateLine(sel.rate))}</small></h4>${rateBox('shelf',sel.id,sel.rate)}</div>`:''}${shelfExtra(sel,h)}`;
+      ${sel.src==='mine'?`<div class="sxs"><h4>내 평가 <small class="sdrate">${esc(rateLine(sel.rate))}</small></h4>${rateBox('shelf',sel.id,sel.rate)}</div>`:''}${shelfExtra(sel,h)}</div>`;
   }
   return `${inSheet?'':shqPopHTML()}<div class="bshf"><div class="bcase"><span class="spl3" aria-hidden="true"><img src="shelf/plant.webp" alt="" width="360" height="406"></span>${rows}<span class="bplate" aria-label="Jacob, built for greatness, since 2008. 10.24"><b>Jacob</b><span class="bpr"><i>built for greatness</i><small>since 2008. 10.24</small></span></span></div>${det}${nReal?'':'<p class="shnote">읽은 책을 추가하거나 코스에서 책을 완료하면 서재에 한 권씩 꽂혀요.</p>'}</div>`;
 }
