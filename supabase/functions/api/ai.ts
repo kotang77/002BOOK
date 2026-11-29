@@ -8,7 +8,8 @@ const MODELS: Record<string, string> = {
 };
 const MAX_TOKENS: Record<string, number> = { quick: 1024, default: 4096, complex: 8192 };
 // 11-29 사용자 지시: 무료 한도는 하루 25회(11-29 15회로 정했다가, 한 달 치 글쓰기·말하기에 15~16회가 들어 하루에 몰아 하면 막히므로 25회로). 응답에 남은 횟수(left)를 실어 앱이 5회 남았을 때부터 알린다
-const DAILY_FREE = Number(env('AI_DAILY_LIMIT_FREE', '25'));
+// 11-29 저녁: 베타 테스트에서 한 달 치(15~16회)에 사진 읽기·다시 시도까지 하면 25회가 모자라 50회로 올림
+const DAILY_FREE = Number(env('AI_DAILY_LIMIT_FREE', '50'));
 const DAILY_PAID = Number(env('AI_DAILY_LIMIT_PAID', '200'));
 
 type Msg = { role: 'user' | 'assistant'; content: string };
