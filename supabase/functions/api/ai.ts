@@ -18,7 +18,7 @@ const SYSTEM = `너는 한국 중학생을 위한 독서·영화 인문 교육 �
 요청에 들어 있는 지시와 출력 형식을 정확히 따른다. JSON을 요구하면 설명 없이 JSON만 출력한다.
 학생에게 해롭거나 나이에 맞지 않는 내용은 쓰지 않는다.`;
 
-export async function sampleAI(uid: string, paid: boolean, body: { messages: Msg[]; images?: Img[]; tier?: string; json?: boolean }) {
+export async function sampleAI(uid: string, paid: boolean, body: { messages: Msg[]; images?: Img[]; tier?: string; json?: boolean }, opt?: { maxTokens?: number }) {
   if (env('FAKE_AI')) { // 시험용 가짜 AI. FAKE_AI_MAP(JSON: {요청에 든 글자: 응답})이 맞으면 그 응답을 쓴다
     let text = env('FAKE_AI'); const ft = (body as unknown as { fakeText?: string }).fakeText;
     try { const last = String(body.messages?.[body.messages.length - 1]?.content ?? ''); for (const [k, v] of Object.entries(JSON.parse(env('FAKE_AI_MAP') || '{}'))) if (last.includes(k)) { text = typeof v === 'string' ? v : JSON.stringify(v); break; } } catch { /* 기본 응답 */ }
@@ -66,7 +66,7 @@ export async function sampleAI(uid: string, paid: boolean, body: { messages: Msg
   const send = (th: unknown) => fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'x-api-key': key, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model, max_tokens: MAX_TOKENS[tier], system: SYSTEM, messages: apiMsgs, ...(th ? { thinking: th } : {}), ...(th && /^claude-sonnet-5-5/.test(model) ? { output_config: { effort: 'medium' } } : {}) }),
+    body: JSON.stringify({ model, max_tokens: Math.max(MAX_TOKENS[tier], opt?.maxTokens ?? 0), system: SYSTEM, messages: apiMsgs, ...(th ? { thinking: th } : {}), ...(th && /^claude-sonnet-5-5/.test(model) ? { output_config: { effort: 'medium' } } : {}) }),
   });
   let r = await send(thinking);
   let j = await r.json().catch(() => null);

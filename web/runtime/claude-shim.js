@@ -192,7 +192,7 @@
   }
   sample.json = async function (input, opts) {
     var r = await sample(input, Object.assign({}, opts, { __json: true }));
-    if (opts && opts.grade) { if (r.graded) return r.graded; throw ApiError('bad_json', 'AI 응답을 읽지 못했어요. 다시 시도해 주세요.', { text: r.text }); }
+    if (opts && opts.grade) { if (r.graded) return r.graded; throw ApiError('bad_json_nograde', '서버가 채점 결과를 돌려주지 않았어요. 새로고침 뒤 다시 해 주세요.', { text: r.text }); }
     try { return JSON.parse(stripFence(r.text)); }
     catch (e) { throw ApiError('bad_json', 'AI 응답을 읽지 못했어요. 다시 시도해 주세요.', { text: r.text }); }
   };

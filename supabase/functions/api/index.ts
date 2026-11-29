@@ -647,7 +647,8 @@ async function handle(req: Request, b: Record<string, unknown>) {
     /* ---- AI ---- */
     case 'ai.sample': {
       const uid = need(ctx);
-      const r = await sampleAI(uid, ctx.admin || await isPaid(uid), b as never);
+      // 11-29: 첨삭 답은 옮겨 적은 글·문장 첨삭·모범 답안 2개가 들어가 4,096토큰을 넘겨 중간에 끊겼다(bad_json). 첨삭 요청은 넉넉히 준다
+      const r = await sampleAI(uid, ctx.admin || await isPaid(uid), b as never, isObj(b.grade) ? { maxTokens: 12000 } : undefined);
       return isObj(b.grade) ? gradeEssay(uid, b.grade as Record<string, unknown>, r) : r;
     }
 
@@ -679,14 +680,14 @@ async function gradeEssay(uid: string, g: Record<string, unknown>, r: { text: st
   const key = String(g.key ?? ''); const r2 = Number(g.round) === 2;
   if (!/^[bc]\d{1,3}$/.test(key)) fail('bad_request', '어느 달 글인지 알 수 없어요.');
   let ev: Record<string, unknown>;
-  try { ev = JSON.parse(stripFence(r.text)); } catch { fail('bad_json', 'AI 응답을 읽지 못했어요. 다시 시도해 주세요.', 502); }
+  try { ev = JSON.parse(stripFence(r.text)); } catch { console.error('grade: JSON 읽기 실패', r.truncated ? '(끊김)' : '', String(r.text).length, String(r.text).slice(-120)); fail(r.truncated ? 'ai_truncated' : 'bad_json', r.truncated ? '첨삭 답이 길어 중간에 끊겼어요. 한 번 더 눌러 주세요.' : 'AI 응답을 읽지 못했어요. 다시 시도해 주세요.', 502); }
   if (!isObj(ev!)) fail('bad_json', 'AI 응답을 읽지 못했어요. 다시 시도해 주세요.', 502);
   if (ev!.offTopic === true) return { ...r, graded: ev };
-  if (!isObj(ev!.scores) || typeof ev!.transcript !== 'string') fail('bad_json', 'AI 응답을 읽지 못했어요. 다시 시도해 주세요.', 502);
+  if (!isObj(ev!.scores) || typeof ev!.transcript !== 'string') { console.error('grade: 필수 칸 없음', Object.keys(ev!).join(',')); fail('bad_json_shape', 'AI 응답에 점수나 글이 빠졌어요. 다시 시도해 주세요.', 502); }
   const cfg = await readRow('config/rubric'); const ce = cfg?.data?.essay as { k: string; w: number }[] | undefined;
   const dom: [string, number][] = Array.isArray(ce) && ce.length === 6 && ce.reduce((a, x) => a + (Number(x.w) || 0), 0) === 100 ? ce.map((x) => [String(x.k), Number(x.w)]) : RB_ES0;
   const scores: Record<string, number> = {}, levels: Record<string, number> = {}; let s = 0, w = 0;
-  for (const [k, wt] of dom) { const l = rbLv((ev!.scores as Record<string, unknown>)[k]); if (!l) fail('bad_json', 'AI 응답을 읽지 못했어요. 다시 시도해 주세요.', 502); levels[k] = l; scores[k] = RB_P[l]; s += wt * RB_P[l]; w += wt; }
+  for (const [k, wt] of dom) { const l = rbLv((ev!.scores as Record<string, unknown>)[k]); if (!l) { console.error('grade: 영역 점수 없음', k, JSON.stringify(ev!.scores)); fail('bad_json_score', 'AI 응답에 영역 점수가 빠졌어요(' + k + '). 다시 시도해 주세요.', 502); } levels[k] = l; scores[k] = RB_P[l]; s += wt * RB_P[l]; w += wt; }
   const total = w ? Math.round(s / w) : 0; const at = Date.now();
   const meta = isObj(g.meta) ? g.meta as Record<string, unknown> : {}; const keep: Record<string, unknown> = {};
   for (const k of ['question', 'fmt', 'title', 'g', 'm', 'writeSec', 'asked', 'road']) if (meta[k] !== undefined) keep[k] = meta[k];

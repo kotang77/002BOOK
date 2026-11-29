@@ -6397,7 +6397,7 @@ async function evaluate(i,round){
   }catch(e){
     S.essayBusy='';
     const c=e&&e.code;try{errReport('첨삭 실패: '+(c||'')+' '+(e&&e.message||''),'evaluate')}catch(x){}
-    toast(c==='rate_limited'?'요청이 많아요. 조금 뒤에 다시 눌러 주세요.':c==='images_unavailable'||c==='image_rejected'?'사진을 읽지 못했어요. 다른 사진으로 다시 해 주세요.':c==='invalid_json'?'첨삭 결과가 중간에 끊겼어요. 한 번 더 눌러 주세요.':c==='cancelled'?'취소했어요.':/^ai_/.test(c||'')&&e.message?'첨삭하지 못했어요. '+e.message:'첨삭하지 못했어요. 잠시 뒤 다시 눌러 주세요.'+(c?' ('+c+')':''));
+    toast(c==='rate_limited'?'요청이 많아요. 조금 뒤에 다시 눌러 주세요.':c==='images_unavailable'||c==='image_rejected'?'사진을 읽지 못했어요. 다른 사진으로 다시 해 주세요.':c==='invalid_json'?'첨삭 결과가 중간에 끊겼어요. 한 번 더 눌러 주세요.':c==='cancelled'?'취소했어요.':/^(ai_|bad_json)/.test(c||'')&&e.message?'첨삭하지 못했어요. '+e.message:'첨삭하지 못했어요. 잠시 뒤 다시 눌러 주세요.'+(c?' ('+c+')':''));
     renderLayers();
   }
 }
