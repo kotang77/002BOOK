@@ -5036,9 +5036,9 @@ function myBooksHTML(){
   /* 11-29·30 사용자 지시: 육각형 독서와 책장(제목·꿈을 그리는 서재)은 내 서재에 있어 이 창에서는 뺀다. 창은 '사진으로 책 추가하기'부터 시작 */
   const n=hexScores().all;const bs=hexBooks();
   const tag=b=>`<span class="tg">${AX[b.main]?AX[b.main][1]:'분야 미정'}</span>${b.src==='nl'||b.kdc?`<span class="tg sub" title="국립중앙도서관 서지">도서관 분류${b.kdc?' '+esc(b.kdc):''}</span>`:b.src==='ai'?'<span class="tg sub">AI 추정</span>':''}${b.nc?`<span class="tg sub">${esc(b.ncw||'')} 세지 않음</span>`:''}${Number.isInteger(b.sub)&&AX[b.sub]&&b.sub!==b.main?`<span class="tg sub">${AX[b.sub][1]}</span>`:''}`;
-  return `<div class="panel"><div class="ph" style="justify-content:flex-end;margin-bottom:6px"><h2 class="sr">읽은 책 추가하기</h2><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>
+  return `<div class="panel"><div class="ph"><h2>읽은 책 추가하기</h2><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>
   ${bkReviewHTML()}${bkPhotoHTML()}
-  <div class="note2"><h3>읽은 책 추가하기</h3>
+  <div class="note2"><h3>제목으로 책 추가하기</h3>
     <form data-form="mybook"><label for="mb-title">책 제목<input id="mb-title" name="title" maxlength="80" placeholder="제목을 적으면 분야를 알아서 정해요"></label>
       <label for="mb-author">저자<input id="mb-author" name="author" maxlength="40" placeholder="몰라도 괜찮아요"></label>
       <label for="mb-ax">분야<select id="mb-ax" name="ax"><option value="auto">자동: 제목과 내용으로 정하기</option>${AX.map((a,k)=>`<option value="${k}">${a[1]}</option>`).join('')}</select></label>
