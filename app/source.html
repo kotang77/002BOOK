@@ -3520,7 +3520,7 @@ function vbPhoneHTML(v){
 (()=>{let q=0;const f=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;vbFit()})};try{new MutationObserver(f).observe(document.body,{childList:true,subtree:true})}catch(e){}addEventListener('resize',f)})();
 function visionBanner(){
   const v=vbOf(),b=v&&v.board;
-  if(b){const n=vbList(v).length;return `<div class="vban2" data-act="vbopen" role="button" tabindex="0" aria-label="나의 비전보드 열기">${vbCollageHTML(v)}${vbCollageHTML(v,2133)}${vbCollageHTML(v,1000)}<div class="vbcap"><div class="vbct">${b.statement?`<p><span>${esc(b.statement)}</span></p>`:''}</div>${v.dday?`<em>${vbDday(v)}</em>`:''}<span class="mbtn" aria-hidden="true">더보기<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></span></div></div>`}
+  if(b){const n=vbList(v).length;return `<div class="vban2" data-act="vbopen" role="button" tabindex="0" aria-label="나의 비전보드 열기">${vbCollageHTML(v)}${vbCollageHTML(v,2133)}${vbCollageHTML(v,1000)}<div class="vbcap"><div class="vbct">${vbSay(v)?`<p><span>${esc(vbSay(v))}</span></p>`:''}</div>${v.dday?`<em>${vbDday(v)}</em>`:''}<span class="mbtn" aria-hidden="true">더보기<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></span></div></div>`}
   return `<div class="vban2 empty" data-act="vbopen" role="button" tabindex="0">${vbCollageHTML(null)}${vbCollageHTML(null,2133)}${vbCollageHTML(null,1000)}<div class="vbcap"><div class="vbct"><small>MY VISION BOARD</small><b>나의 비전보드 만들기</b><p>꿈을 이룬 미래의 나를 상상해 적으면, 코르크 보드에 꿈을 꽂아 드려요.</p></div><span class="mbtn" aria-hidden="true">더보기<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></span></div></div>`;
 }
 function vbBoardHTML(v){
@@ -3716,6 +3716,15 @@ async function vbPubPics(v){const SV=window.__002&&window.__002.server;if(!SV||!
     try{const r=await SV.call('media.pics',{q});const p=r&&Array.isArray(r.pics)?r.pics[0]:null;if(p&&p.u){v.pub[x.k]=p;got++;return}}catch(e){if(e&&e.code==='rate_limited')return}}}));return got}
 /* 예전에 만든 보드나 사진 찾기가 실패했던 보드: 비전보드를 열 때 한 번 다시 찾아 붙인다 */
 /* 비전보드를 누르면 휴대폰 화면에 꼭 맞춰 전체 보기(다시 누르면 닫힘). 오른쪽 아래 내려받기 아이콘 = 바탕화면용 이미지 저장 */
+/* 11-29 밤: 비전보드 띠의 요약 문장. AI가 바쁠 때 만든 보드는 문장(statement)이 비어 띠가 빈 줄로 보였다.
+   비어 있으면 다짐의 첫 문장이나 꿈 제목으로 대신 보여 주고, 들어올 때 한 번 AI로 문장을 다시 받아 저장한다 */
+function vbSay(v){const b=v&&v.board;if(!b)return '';if(b.statement)return b.statement;
+  const p=(String(b.pledge||'').match(/^[^.!?。]*[.!?。]?/)||[''])[0].trim();if(p)return p.slice(0,50);
+  const h=(b.items||[]).map(x=>x&&(x.head||x.line)).filter(Boolean).slice(0,2).join(', ');return h?h.slice(0,44)+'을(를) 이룬 나':''}
+async function vbFixSay(){const v=vbOf();if(!v||!v.board||v.board.statement||!S.sample||S.vbSayTry)return;S.vbSayTry=1;
+  const it=(v.board.items||[]).map(x=>x&&[x.head,x.line].filter(Boolean).join(': ')).filter(Boolean).slice(0,8).join(' / ');if(!it)return;
+  try{const {text}=await S.sample(`아래는 한 사람이 비전보드에 적은 꿈이다. 꿈을 모두 이룬 미래의 그 사람을 한 문장으로 그려라. 30자 안팎, "~하는 나"처럼 명사로 끝내고, 따옴표·설명 없이 문장만 출력한다.\n꿈: ${it}`,{modelTier:'quick',cache:false});
+    const t=String(text||'').replace(/["“”'\n]/g,'').trim().slice(0,50);if(t&&vbOf()===v&&v.board){v.board.statement=t;saveProgress();render()}}catch(e){}}
 function vbFullOpen(){const v=vbOf();if(!v||!v.board||document.getElementById('vbfull'))return;
   const d=document.createElement('div');d.id='vbfull';d.setAttribute('role','dialog');d.setAttribute('aria-label','비전보드 전체 보기');
   d.innerHTML=vbPhoneHTML(v).replace('id="vbphone"','')+`<button type="button" class="vbf-x" data-vbf="x" aria-label="닫기">${IC.x}</button><button type="button" class="vbf-dl" data-vbf="dl" aria-label="바탕화면용 이미지 저장" ${S.downloads?'':'disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg></button>`;
@@ -5937,7 +5946,7 @@ async function enter(id,member){
   S.progress=Object.assign({done:{},notes:{},qs:{},evalLog:[],drafts:{},picks:{}},p.exists?clone(p.data()):{});S.evals={};S.evals2={};S.essays={};S.evalView=null;S.orals={};S.orals2={};S.odoc={};S.oLoad={};S.oBusy={};S.oaud={};S.oralView=null;S.oralOff=null;S.oralHist=null;S.orSend=null;S.pushSt=null;
   S.custom=c.exists?clone(c.data()):null;if(S.custom)mFix(S.custom.items);
   S.mode=(S.me.mode==='custom'&&S.custom&&isPaid())?'custom':'base';
-  S.grade=GR.includes(S.me.grade)?S.me.grade:'중1';S.view='course';S.sheet=null;S.info=null;coursePersonal();fillAuto();setTimeout(()=>{cheerSend().catch(()=>{})},4000);try{if(actMark())saveProgress()}catch(e){}
+  S.grade=GR.includes(S.me.grade)?S.me.grade:'중1';S.view='course';S.sheet=null;S.info=null;coursePersonal();fillAuto();setTimeout(()=>{cheerSend().catch(()=>{})},4000);setTimeout(()=>{vbFixSay().catch(()=>{})},6000);try{if(actMark())saveProgress()}catch(e){}
   S.adm={sec:null,sub:null,members:null,prog:{},open:null,to:'all',resets:[],tmp:{},adminIds:[]};
   S.fr=frNew();S.fam=famNew();S.gd={};S.askDraft='';S.askBusy=false;S.roadOpen=-1;frLast='';
   render();loadCovers();loadFriends(false);loadVideos();loadSbook();
