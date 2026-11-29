@@ -73,8 +73,15 @@ export async function sampleAI(uid: string, paid: boolean, body: { messages: Msg
   let fb = false;
   // 모델이 이 thinking 값을 받지 않으면(400) thinking 필드 없이 한 번 더
   if (thinking && r.status === 400 && /thinking/i.test(JSON.stringify(j ?? ''))) { fb = true; r = await send(null); j = await r.json().catch(() => null); }
+  // 11-29: AI 쪽이 잠깐 바쁠 때(429·529)는 회원에게 알리지 않고 서버가 기다렸다 다시 요청한다(최대 2번, 합쳐 40초 안)
+  for (let n = 0; n < 2 && (r.status === 429 || r.status === 529); n++) {
+    const ra = Number(r.headers.get('retry-after')); const waitMs = Math.min(20000, Math.max(3000, (isFinite(ra) && ra > 0 ? ra : 8 * (n + 1)) * 1000));
+    console.warn('ai: 바쁨', r.status, '→', waitMs, 'ms 뒤 다시', model);
+    await new Promise((ok) => setTimeout(ok, waitMs));
+    r = await send(fb ? null : thinking); j = await r.json().catch(() => null);
+  }
   if (!r.ok || !j) {
-    if (r.status === 429 || r.status === 529) fail('rate_limited', 'AI가 지금 바빠요. 잠시 뒤 다시 시도해 주세요.', 429);
+    if (r.status === 429 || r.status === 529) fail('ai_busy', 'AI가 지금 바빠요. 1분쯤 뒤에 다시 눌러 주세요.', 503);
     // 11-29: 원인을 화면에서 바로 알 수 있게 나눠 알린다(키·잔액·모델 문제는 회원이 다시 눌러도 해결되지 않는다)
     const em = String(j?.error?.message ?? ''); const et = String(j?.error?.type ?? '');
     console.error('ai: 실패', r.status, et, em.slice(0, 200), model);

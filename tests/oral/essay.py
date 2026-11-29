@@ -42,7 +42,7 @@ const __raw=async(p,o)=>{window.__calls.push(p);const it=items()[0];
     return EV(base)}
   return {}};
 /* 첨삭은 서버가 채점·저장한다: 가짜 AI 답을 서버에 실어 보내고 서버가 저장한 기록을 받는다 */
-S.sample.json=async(p,o)=>{const ev=await __raw(p,o);if(o&&o.grade){const r=await window.__002.server.call('ai.sample',{messages:[{role:'user',content:p}],grade:o.grade,fakeText:JSON.stringify(ev)});return r.graded}return ev};0
+S.sample.json=async(p,o)=>{const ev=await __raw(p,o);if(o&&o.grade){const r=await window.__002.server.call('ai.sample',{messages:[{role:'user',content:p}],grade:o.grade,fakeText:JSON.stringify(ev)});if(window.__drop){window.__drop=0;window.__dropped=1;throw {code:'network'}}return r.graded}return ev};0
 """
 T1 = '나는 어른이 됬다고 생각한다. 주인공은 가족을 도와 줄수있다. 그래서 가족은 중요하다 왜냐하면 가족이 없으면 힘들기 때문에 가족은 소중하다.'
 PAD = ' 이 책을 읽고 나는 가족과 이웃이 서로를 지키는 마음이 얼마나 큰 힘이 되는지 다시 생각하게 되었다. 영화 속 아버지도 아들을 위해 끝까지 웃음을 잃지 않았다. 두 작품은 모두 가족이 함께 견디는 힘을 보여 준다. 나도 내 가족과 이웃을 먼저 돌보는 사람이 되고 싶다. 작은 실천이 쌓이면 공동체가 단단해진다고 믿는다. 물론 가족이 늘 옳은 것은 아니어서 서로 부딪칠 때도 있다. 그럴 때일수록 먼저 이야기를 듣고 마음을 헤아리는 태도가 필요하다. 그래서 나는 앞으로 일주일에 한 번 가족과 저녁을 먹으며 서로의 하루를 나누겠다.'
@@ -101,8 +101,9 @@ with sync_playwright() as p:
     # ── 2차 첨삭: 문장 정렬·이중 판정·재질의·해소 상태
     J("(t)=>{const k=nk(0);const e=S.evals[k];e.at-=80*3600e3;e.firstAt=e.at;S.progress.drafts2=Object.assign({},S.progress.drafts2,{[k]:t})}", T2)
     ok('다시 쓰기 잠금 풀림(시험용)', J("rwLeft(S.evals[nk(0)])===0"))
-    n1 = len(J("window.__calls")); J("evaluate(0,2)")
-    ok('2차 첨삭 완료', wait(lambda: J("!!S.evals2[nk(0)]&&!S.essayBusy"), 80), J("S.essayBusy"))
+    # 11-29: 사파리처럼 답을 받기 전에 연결이 끊겨도(서버는 채점·저장을 끝냄) 저장된 기록을 받아 와 끝낸다
+    n1 = len(J("window.__calls")); J("window.__drop=1"); J("evaluate(0,2)")
+    ok('2차 첨삭 완료(연결이 끊겨도 저장본으로)', wait(lambda: J("!!S.evals2[nk(0)]&&!S.essayBusy"), 120) and J("window.__dropped===1"), J("S.essayBusy"))
     c2 = J("window.__calls")[n1:]
     ok('2차 지시에 오류 식별자와 대응 문장', any('[1차 오류 해소 판정]' in c and '2차 대응 문장' in c and 'id:e1' in c for c in c2))
     ok('빠진 식별자만 재질의', sum('검증에 실패' in c for c in c2) == 1)
