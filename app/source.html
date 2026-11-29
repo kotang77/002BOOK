@@ -7260,9 +7260,14 @@ async function orParallel(pMain,pParts,label){
   const tot=1+pParts.length;let done=0;
   const msg=()=>{const t=`${label} (${done}/${tot} 완료)`;S.oralMsg=t;const el=$('#or-msg');if(el)el.textContent=t};
   const one=p=>S.sample.json(p,{cache:false,modelTier:'complex'});
-  const go=p=>one(p).catch(e=>{if(e&&e.code==='rate_limited')throw e;return one(p)}).then(r=>{done++;msg();return r});
+  /* 11-29 밤: 학생 여럿이 한꺼번에 평가를 받으면 요청 4개×학생 수가 동시에 몰려 AI가 '바쁨'으로 거절했다.
+     한 학생의 요청은 둘씩만 보내고, 실패한 조각은 6초·15초 쉬었다가 최대 세 번까지 다시 보낸다(하루 한도 초과는 바로 알림) */
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const go=async p=>{let err;for(let n=0;n<3;n++){try{const r=await one(p);done++;msg();return r}catch(e){err=e;if(e&&(e.code==='rate_limited'||e.code==='ai_credit'||e.code==='ai_key'||e.code==='ai_model'))throw e;await wait(n?15000:6000)}}throw err};
   msg();
-  const [main,...parts]=await Promise.all([go(pMain),...pParts.map(go)]);
+  const all=[pMain,...pParts],out=new Array(all.length);let nx=0;
+  await Promise.all([0,1].map(async()=>{while(nx<all.length){const k=nx++;out[k]=await go(all[k])}}));
+  const [main,...parts]=out;
   if(main&&typeof main==='object')main.parts=parts;
   return main}
 /* 조각 응답이 {answers:[...]} 모양으로 와도 해당 답변을 꺼낸다 */
@@ -7321,7 +7326,7 @@ const orUp=(s1,s2)=>Object.keys(s2||{}).filter(k=>s1&&s1[k]!=null&&rbLv(s2[k])>r
 const orDown=(s1,s2)=>Object.keys(s2||{}).filter(k=>s1&&s1[k]!=null&&rbLv(s2[k])<rbLv(s1[k])).length;
 const orPrevText=prev=>prev.length?prev.map(x=>`- ${x.m} 「${x.title}」 1차 ${x.t1??x.total}점${x.t2!=null?` → 2차 ${x.t2}점(${sgn(x.t2-(x.t1??x.total))})`:''}, 약점: ${(x.tags||[]).join(', ')}, 개선 과제: ${(x.improve||[]).join(' / ')}`).join('\n'):'없음 (첫 말하기 테스트)';
 function orScore(sc){return rbScore(sc,RB_OR,RB_HOLD)}
-function orErr(e,msg){const c=e&&e.code;toast(c==='ai_not_configured'?'AI 연결이 아직 설정되지 않아 평가할 수 없어요. 관리자에게 알려 주세요.':c==='rate_limited'?'요청이 많아요. 조금 뒤에 다시 눌러 주세요.':c==='invalid_json'||c==='bad_json'?'평가 결과가 중간에 끊겼어요. 한 번 더 눌러 주세요.':msg);renderLayers()}
+function orErr(e,msg){const c=e&&e.code;toast(c==='ai_not_configured'?'AI 연결이 아직 설정되지 않아 평가할 수 없어요. 관리자에게 알려 주세요.':c==='rate_limited'?(e.message||'요청이 많아요. 조금 뒤에 다시 눌러 주세요.'):c==='invalid_json'||c==='bad_json'?'평가 결과가 중간에 끊겼어요. 한 번 더 눌러 주세요.':/^ai_/.test(c||'')&&e.message?e.message:msg+(c?' ('+c+')':''));try{errReport('말하기 평가 실패: '+(c||'')+' '+(e&&e.message||''),'oral')}catch(x){}renderLayers()}
 /* ---------- 2차 평가: 1차와 비교, 대답 성장 점수 ---------- */
 async function oralEval2(i){
   const key=nk(i);const it=items()[i];const ev=S.orals[key];const D=orD(i);
