@@ -114,6 +114,10 @@ with sync_playwright() as p:
     ok('결과 화면에 해소 요약', wait(lambda: '1차에서 짚은 오류 3개' in pg.inner_text('body')), '')
     # ── 다음 달 첨삭: 지속 오류 주입·재발 판정·재질의
     J("document.querySelector('[data-act=closesheet]')&&document.querySelector('[data-act=closesheet]').click()"); time.sleep(.3)
+    # 11-29: 첨삭 전에는 말하기가 잠긴다
+    pg.evaluate("(document.querySelector('#layer2 [data-act=close2]')||{click(){}}).click();document.querySelector('[data-act=month][data-i=\"1\"]').click()"); time.sleep(.6); pg.evaluate("document.querySelector('#layer1 [data-act=stab][data-v=oral]').click()"); time.sleep(.8)
+    ok('첨삭 전 말하기 잠금', '첨삭이 끝난 뒤에 열려요' in pg.inner_text('#layer1') and pg.locator('#layer1 [data-act=orrec]').count() == 0, pg.inner_text('#layer1')[:120])
+    pg.evaluate("document.querySelector('#layer1 [data-act=close1]').click()"); time.sleep(.4)
     J("(t)=>{S.evalView=null;const k=nk(1);S.progress.qs[k]={shown:['가족의 의미를 논하시오. (800자 내외)','b','c'],tags:[[],[],[]],ai:true,v:3};const P=prepOf(1);P.qDone=true;P.roadDone=true;S.essayDraft={i:1,q:0,text:t,files:[]}}", '주인공은 가족에게 갈수있다고 믿는다. 가족의 의미는 서로 돕는 데 있다고 생각한다.'+PAD)
     n2 = len(J("window.__calls")); J("evaluate(1)")
     ok('다음 달 첨삭 완료', wait(lambda: J("!!S.evals[nk(1)]&&!S.essayBusy"), 80), J("S.essayBusy"))

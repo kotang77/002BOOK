@@ -19,7 +19,7 @@ def mk(uid):
     return api('auth.signup', id=uid, pw='testpass1234', email=uid + '@ex.com', agreeTerms=True, agreePrivacy=True, birth='2010-01', grade='중1', nick=uid, gender='여')['result']['session']
 s = mk('smoke01'); tok = s['token']
 sv = {k: {'fun': 4, 'diff': 3, 'again': 4} for k in ['b0:book', 'b0:m1', 'b0:m2']}
-api('db.set', tok, path='progress/smoke01', data={'done': {k: 1 for k in sv}, 'survey': sv, 'notes': {}, 'qs': {}, 'evalLog': [], 'drafts': {}, 'picks': {}})
+api('db.set', tok, path='progress/smoke01', data={'done': {k: 1 for k in sv}, 'survey': sv, 'evDone': {'b0': 1, 'b1': 1}, 'notes': {}, 'qs': {}, 'evalLog': [], 'drafts': {}, 'picks': {}})
 T = '저는 순례주택의 주인공이 어른스러운 선택을 했다고 생각합니다.\n왜냐하면 가족을 먼저 생각했기 때문입니다. 그리고 이웃과 함께 사는 법을 배웠습니다.\n그래서 저도 이웃을 돕는 사람이 되고 싶습니다.'
 W = {'plus': ['좋아요'], 'minus': ['더 구체적으로']}
 EV = {'offTopic': False, 'praise': '주장이 분명해요.', 'progress': '', 'transcript': T, 'unreadable': [],

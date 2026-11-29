@@ -25,7 +25,7 @@ def mk(uid):
 
 s = mk('dropkid'); tok = s['token']
 sv = {k: {'fun': 4, 'diff': 3, 'again': 4} for k in ['b0:book', 'b0:m1', 'b0:m2']}
-api('db.set', tok, path='progress/dropkid', data={'done': {k: 1 for k in sv}, 'survey': sv, 'notes': {}, 'qs': {}, 'evalLog': [], 'drafts': {}, 'picks': {}})
+api('db.set', tok, path='progress/dropkid', data={'done': {k: 1 for k in sv}, 'survey': sv, 'evDone': {'b0': 1, 'b1': 1}, 'notes': {}, 'qs': {}, 'evalLog': [], 'drafts': {}, 'picks': {}})
 
 TTS = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'flow.py'),encoding='utf-8').read().split("TTS='''")[1].split("'''")[0]
 # 다음 녹음 N번은 0.3초 만에 마이크가 저절로 끊긴 것처럼 만든다

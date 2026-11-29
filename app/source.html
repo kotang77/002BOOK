@@ -6923,7 +6923,10 @@ function orSRText(R){
   segs.forEach(t=>{t=String(t||'').trim();if(!t)return;const p=out[out.length-1];
     if(p&&t.startsWith(p))out[out.length-1]=t;else if(p&&p.startsWith(t))return;else out.push(t)});
   return out.join(' ').replace(/\s+/g,' ').trim()}
+const esDone=i=>{const k=nk(i);return !!((S.evals&&S.evals[k])||(S.progress.evDone||{})[k]||(S.progress.evalLog||[]).some(x=>x&&x.key===k))};
+const orBegun=i=>{const k=nk(i);return !!((S.orals&&S.orals[k])||(S.progress.orDone||{})[k]||(S.progress.oralLog||[]).some(x=>x&&x.key===k))};
 async function orStart(i,n,mode,retry){
+  if(!esDone(i)&&!orBegun(i)){toast('말하기는 글쓰기 첨삭이 끝난 뒤에 할 수 있어요.');return}
   mode=mode==='s'?'s':+mode===2?2:1;retry=+retry||0;
   if(OREC){toast('녹음 중인 것을 먼저 완료해 주세요.');return}
   const key=nk(i);const q=orQ(i);const E1=S.orals[key];if(mode===1&&(!q||!q.shown[n]))return;if(mode!==1&&!(E1&&(E1.answers||[])[n]))return;
@@ -7037,6 +7040,8 @@ function orTickOn(){if(!ORTICK)ORTICK=setInterval(orTick,1000);setTimeout(orTick
 /* 구술 탭 (2026-11-21 재디자인): 맨 위 4단계 진행 줄 → 지금 할 일 → 평가 바. 녹음·판정·잠금·평가 로직은 그대로 */
 const orThinkL=()=>orThinkR();
 function oralHTML(i){
+  /* 11-29 사용자 지시: 말하기는 글쓰기 첨삭이 끝난 뒤에만 연다(첨삭 중에도 잠금). 이미 말하기를 시작했거나 끝낸 달은 그대로 둔다 */
+  if(svReady(i)&&!esDone(i)&&!orBegun(i))return `<div class="note2"><h3>말하기는 글쓰기 첨삭이 끝난 뒤에 열려요</h3><p class="hint">${S.essayBusy===nk(i)?'지금 선생님이 첨삭하고 있어요. 첨삭이 끝나면 말하기를 시작할 수 있어요.':'먼저 글을 써서 첨삭을 받아 주세요. 첨삭 결과를 본 다음 말하기로 넘어와요.'}</p><button class="btn small" data-act="stab" data-v="essay">글쓰기로 가기</button></div>`;
   if(!svReady(i))return svLockHTML(i).replace(/<h3>[^<]*<\/h3><p class="hint">[^<]*<\/p>/,'<h3>말하기는 책과 영화 한 편을 끝낸 뒤에 열려요</h3><p class="hint">말하기 질문은 끝낸 작품에서만 나와요. 끝낸 작품마다 별점 세 개를 남겨 주세요.</p>');
   const key=nk(i);
   if(!S.odoc[key]){setTimeout(()=>orLoad(i),0);return '<div class="sk"></div><div class="sk"></div>'}

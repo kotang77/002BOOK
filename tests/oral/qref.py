@@ -15,7 +15,7 @@ r = api('auth.login', id='qref01', pw='testpass1234')
 if 'result' in r: api('auth.withdraw', r['result']['session']['token'], pw='testpass1234')
 s = api('auth.signup', id='qref01', pw='testpass1234', email='qref01@ex.com', agreeTerms=True, agreePrivacy=True, birth='2010-01', grade='중1', nick='qref01', gender='여')['result']['session']
 sv = {k: {'fun': 4, 'diff': 3, 'again': 4} for k in ['b0:book', 'b0:m1', 'b0:m2']}
-api('db.set', s['token'], path='progress/qref01', data={'done': {k: 1 for k in sv}, 'survey': sv, 'notes': {}, 'qs': {}, 'evalLog': [], 'drafts': {}, 'picks': {}})
+api('db.set', s['token'], path='progress/qref01', data={'done': {k: 1 for k in sv}, 'survey': sv, 'evDone': {'b0': 1, 'b1': 1}, 'notes': {}, 'qs': {}, 'evalLog': [], 'drafts': {}, 'picks': {}})
 def prog(): return api('db.get', s['token'], path='progress/qref01')['result']['data']
 def wait(f, n=40):
     for _ in range(n):

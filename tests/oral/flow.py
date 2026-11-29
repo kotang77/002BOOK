@@ -22,7 +22,7 @@ def mk(uid,birth='2010-01',grade='중1'):
     return r['result']['session']
 s=mk('oralkid'); tok=s['token']; ps=mk('mom01','1982-05','엄마'); pt=ps['token']; fr=mk('friend01')['token']
 sv={k:{'fun':4,'diff':3,'again':4} for k in ['b0:book','b0:m1','b0:m2']}
-api('db.set',tok,path='progress/oralkid',data={'done':{k:1 for k in sv},'survey':sv,'notes':{},'qs':{},'evalLog':[],'drafts':{},'picks':{}})
+api('db.set',tok,path='progress/oralkid',data={'done':{k:1 for k in sv},'survey':sv,'evDone':{'b0':1,'b1':1},'notes':{},'qs':{},'evalLog':[],'drafts':{},'picks':{}})
 r=api('db.set',pt,path='family/mom01_oralkid',data={'parent':'mom01','child':'oralkid','status':'pending','at':1}); ok('가족 요청',('result' in r),r)
 r=api('db.update',tok,path='family/mom01_oralkid',data={'status':'accepted'}); ok('가족 수락',('result' in r),r)
 r=api('push.key',pt); ok('푸시 공개키',len(r.get('result',{}).get('pub',''))>80,r)
