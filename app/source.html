@@ -5033,11 +5033,10 @@ function shelfHTML(inSheet){
   return `${inSheet?'':shqPopHTML()}<div class="bshf"><div class="bcase"><span class="spl3" aria-hidden="true"><img src="shelf/plant.webp" alt="" width="360" height="406"></span>${rows}<span class="bplate" aria-label="Jacob, built for greatness, since 2008. 10.24"><b>Jacob</b><span class="bpr"><i>built for greatness</i><small>since 2008. 10.24</small></span></span></div>${det}${nReal?'':'<p class="shnote">읽은 책을 추가하거나 코스에서 책을 완료하면 서재에 한 권씩 꽂혀요.</p>'}</div>`;
 }
 function myBooksHTML(){
-  /* 11-29 사용자 지시: 육각형 독서(그래프·분야 막대·점수 설명)는 내 서재에 있어 이 창에서는 뺀다 */
+  /* 11-29·30 사용자 지시: 육각형 독서와 책장(제목·꿈을 그리는 서재)은 내 서재에 있어 이 창에서는 뺀다. 창은 '사진으로 책 추가하기'부터 시작 */
   const n=hexScores().all;const bs=hexBooks();
   const tag=b=>`<span class="tg">${AX[b.main]?AX[b.main][1]:'분야 미정'}</span>${b.src==='nl'||b.kdc?`<span class="tg sub" title="국립중앙도서관 서지">도서관 분류${b.kdc?' '+esc(b.kdc):''}</span>`:b.src==='ai'?'<span class="tg sub">AI 추정</span>':''}${b.nc?`<span class="tg sub">${esc(b.ncw||'')} 세지 않음</span>`:''}${Number.isInteger(b.sub)&&AX[b.sub]&&b.sub!==b.main?`<span class="tg sub">${AX[b.sub][1]}</span>`:''}`;
-  return `<div class="panel"><div class="ph"><h2>내가 읽은 책<small>읽은 책을 서재에 꽂아요</small></h2><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>
-  <div class="sec" style="margin-top:0"><h3>꿈을 그리는 서재</h3>${shelfHTML(true)}</div>
+  return `<div class="panel"><div class="ph" style="justify-content:flex-end;margin-bottom:6px"><h2 class="sr">읽은 책 추가하기</h2><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>
   ${bkReviewHTML()}${bkPhotoHTML()}
   <div class="note2"><h3>읽은 책 추가하기</h3>
     <form data-form="mybook"><label for="mb-title">책 제목<input id="mb-title" name="title" maxlength="80" placeholder="제목을 적으면 분야를 알아서 정해요"></label>
@@ -5130,7 +5129,7 @@ function bkReviewHTML(){
 }
 function bkPhotoHTML(){
   const rv=S.bkRev,busy=rv&&rv.busy;
-  return `<div class="note2"><h3>사진으로 추가하기</h3>
+  return `<div class="note2"><h3>사진으로 책 추가하기</h3>
     <p class="hint">책 표지가 보이게 찍으면 Claude가 제목과 저자를 읽어요. 여러 권을 한 장에 찍거나 여러 장을 한 번에 골라도 돼요. 서재에 꽂기 전에 꼭 확인할 수 있어요.</p>
     ${S.sample?`<div class="sdb"><label class="btn small up">사진 찍기<input type="file" accept="image/*" capture="environment" data-bkphoto></label>
       <label class="btn ghost small up">사진 고르기 (여러 장)<input type="file" accept="image/*" multiple data-bkphoto></label></div>`:'<p class="hint">이 화면에서는 사진 읽기를 쓸 수 없어요. 아래에서 직접 입력해 주세요.</p>'}

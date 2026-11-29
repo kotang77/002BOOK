@@ -51,6 +51,7 @@ with sync_playwright() as p:
     t = pg.evaluate("document.querySelector('form[data-form=mybook]').closest('.panel').innerText")
     ok('읽은 책 창: 육각형 독서 없음', not pg.evaluate("!!document.querySelector('form[data-form=mybook]').closest('.panel').querySelector('.axr')") and '고른 읽기' not in t and '국립중앙도서관 분류(KDC)를 먼저' not in t, t[:300])
     ok('읽은 책 창: 추가 양식 그대로', '읽은 책 추가하기' in t)
+    ok('읽은 책 창: 책장 없이 사진으로 책 추가하기부터', '꿈을 그리는 서재' not in t and t.strip().replace('읽은 책 추가하기','',1).strip().startswith('사진으로 책 추가하기'), t[:80])
     pg.screenshot(path='/tmp/vbphoto_books.png')
     pg.evaluate("document.querySelector('[data-act=close1]').click()"); pg.wait_for_timeout(500)
     ok('내 서재 육각형은 그대로', pg.evaluate("!!document.querySelector('.hxme .hxb svg')"))
