@@ -658,7 +658,7 @@ div.vban2 .vbct small,div.vban2.empty .vbct p{display:none}div.vban2 .vbct b{fon
 .dtip{border:1px solid var(--line);background:#EEF5EC;border-left:4px solid #557257;border-radius:10px;padding:10px 14px;margin-bottom:14px}.dtip b{color:#3F5C41}.dtip ul{margin:6px 0 8px;padding-left:18px;font-size:14px;line-height:1.7}
 .wrc.cur{box-shadow:inset 2px 0 0 var(--rose);animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{box-shadow:none}}
-.wrta{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;outline:0;resize:none;background:transparent;color:transparent;caret-color:transparent;font-size:16px;z-index:2;overflow:hidden;border-radius:0}
+.wrta{position:absolute;left:0;top:0;width:100%;height:24px;white-space:pre;overflow-wrap:normal;pointer-events:none;margin:0;padding:0;border:0;outline:0;resize:none;background:transparent;color:transparent;caret-color:transparent;font-size:16px;z-index:2;overflow:hidden;border-radius:0}
 .wrprev{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-family:'Nanum Myeongjo','Batang','바탕',serif;font-size:14px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:hidden}
 @media (prefers-reduced-motion:reduce){.wrc.cur{animation:none}}
 /* 원고지 첨삭 장 */
@@ -7672,7 +7672,7 @@ function wrDraw(){
   const t=ta.value;const cols=wrCols();const {rows,pos}=wrLayout(t,cols);
   const caret=pos[Math.min(ta.selectionStart==null?t.length:ta.selectionStart,t.length)]||pos[t.length];
   const dir=wrPref().dir;const total=Math.max(20,Math.ceil((rows.length+1)/10)*10);
-  const cell=(r,k)=>{const row=rows[r]||[];return `<i class="wrc${caret&&caret[0]===r&&caret[1]===k?' cur':''}">${row[k]&&row[k].ch?esc(row[k].ch):''}</i>`};
+  const cell=(r,k)=>{const row=rows[r]||[];return `<i class="wrc${caret&&caret[0]===r&&caret[1]===k?' cur':''}" data-r="${r}"${row[k]?` data-ci="${row[k].i}"`:''}>${row[k]&&row[k].ch?esc(row[k].ch):''}</i>`};
   let h='';
   for(let pg=0;pg<total/10;pg++){
     h+=`<div class="wrpg"><div class="wrno">NO. ${pg+1}</div>`;
@@ -7681,11 +7681,13 @@ function wrDraw(){
     h+=`<div class="wrft">${cols}×10</div></div>`;
   }
   $('#wr-rows').innerHTML=h;
-  ta.style.height=$('#wr-rows').offsetHeight+'px';
   const n=t.replace(/\n/g,'').length;
   $('#wr-cnt').innerHTML=wrChip(n,wrTarget(S.wr.i));
   // 커서가 보이게 스크롤
   const cur=$('#wr-rows .cur');const body=$('#wr-body');
+  /* 11-29: 입력 칸(투명 textarea)을 커서가 있는 칸 자리에 한 줄 높이로 둔다. 전에는 원고지 전체를 덮어, 글자를 칠 때마다
+     브라우저가 보이지 않는 글 커서 쪽으로 화면을 옮기고 앱이 다시 되돌려 화면이 위아래로 흔들렸다 */
+  if(cur){const g=$('#wr-grid').getBoundingClientRect(),c0=cur.getBoundingClientRect();ta.style.top=Math.max(0,Math.round(c0.top-g.top))+'px';ta.style.height=Math.max(16,Math.round(c0.height))+'px'}
   if(cur&&body){const cr=cur.getBoundingClientRect(),br=body.getBoundingClientRect();
     if(cr.bottom>br.bottom-30)body.scrollTop+=cr.bottom-br.bottom+60;else if(cr.top<br.top)body.scrollTop-=br.top-cr.top+30}
 }
@@ -7706,7 +7708,13 @@ window.addEventListener('resize',wrFit);
 if(window.visualViewport){window.visualViewport.addEventListener('resize',wrFit);window.visualViewport.addEventListener('scroll',wrFit)}
 document.addEventListener('input',e=>{if(e.target.id==='wr-ta'){wrDraw();clearTimeout(wrT);wrT=setTimeout(()=>wrSave(),900)}});
 document.addEventListener('keyup',e=>{if(e.target.id==='wr-ta')wrDraw()});
-document.addEventListener('pointerup',e=>{const ta=e.target;if(ta&&ta.id==='wr-ta'){setTimeout(()=>{ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);wrDraw()},0)}});
+document.addEventListener('click',e=>{const ta=S.wr&&e.target&&e.target.closest&&e.target.closest('#wr-body')?$('#wr-ta'):null;if(ta){try{ta.focus({preventScroll:true})}catch(x){ta.focus()}
+  /* 11-29: 누른 칸으로 커서를 옮긴다(글자 왼쪽 절반은 그 글자 앞, 오른쪽 절반은 뒤). 줄 끝 빈칸은 그 줄 마지막 글자 뒤, 글 밖 빈칸은 맨 끝 */
+  let at=ta.value.length;const c=e.target.closest('.wrc');
+  if(c){const row=[...document.querySelectorAll('#wr-rows .wrc[data-r="'+c.dataset.r+'"][data-ci]')].filter(x=>+x.dataset.ci>=0);
+    if(c.dataset.ci!=null&&+c.dataset.ci>=0){const b=c.getBoundingClientRect();const vert=wrPref().dir!==0;const half=vert?(e.clientY-b.top)/b.height:(e.clientX-b.left)/b.width;at=+c.dataset.ci+(half>.5?1:0)}
+    else if(row.length)at=c.dataset.ci!=null?+row[0].dataset.ci:+row[row.length-1].dataset.ci+1}
+  at=Math.max(0,Math.min(ta.value.length,at));setTimeout(()=>{ta.setSelectionRange(at,at);wrDraw()},0)}});
 document.addEventListener('compositionupdate',e=>{if(e.target.id==='wr-ta')setTimeout(wrDraw,0)});
 
 /* ---------- 성적 리포트 (대시보드 › 전체보기) ---------- */
