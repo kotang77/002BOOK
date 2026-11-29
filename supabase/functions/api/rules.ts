@@ -170,7 +170,7 @@ export async function canWrite(ctx: Ctx, kind: WriteKind, path: string, existing
       if (!mineByPrefix(id, me)) return false;
       if (kind === 'delete') return true;
       if (!existing || od.srv !== 1) return false;
-      return ['scores', 'levels', 'total', 'round', 'firstTotal', 'firstAt', 'rb', 'rbAt', 'srv', 'at', 'uid', 'transcript'].every((k) => JSON.stringify(nd[k]) === JSON.stringify(od[k]));
+      return ['scores', 'levels', 'total', 'round', 'firstTotal', 'firstAt', 'rb', 'rbAt', 'srv', 'at', 'uid', 'transcript'].every((k) => canon(nd[k]) === canon(od[k]));
     }
     case 'orauds': case 'qimgs':
       return mineByPrefix(id, me) || (ctx.admin && kind === 'delete');
@@ -255,3 +255,11 @@ export function sanitize(ctx: Ctx, path: string, data: Record<string, unknown>):
 }
 
 export const isAdminId = (id: string | null) => id === ADMIN_ID;
+
+/* 값 비교용: 객체의 키 순서를 무시한다. Postgres jsonb는 저장하면서 키 순서를 바꾸므로, 회원 화면이 서버에서 받은 채점 기록을
+   그대로 다시 보내도 JSON.stringify로는 '바뀐 것'으로 보였다(11-29 첨삭 실패의 원인) */
+function canon(v: unknown): string {
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (v && typeof v === 'object') return '{' + Object.keys(v as Record<string, unknown>).sort().map((k) => JSON.stringify(k) + ':' + canon((v as Record<string, unknown>)[k])).join(',') + '}';
+  return JSON.stringify(v) ?? 'null';
+}

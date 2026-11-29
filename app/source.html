@@ -6378,7 +6378,7 @@ async function evaluate(i,round){
     if(r2){
       const rec={...ev};
       if(S.progress.wtime){delete S.progress.wtime['r2:'+key];saveProgress()}
-      await S.db.doc('evals/'+S.id+'_'+key+'_r2').set(clone(rec));
+      try{await S.db.doc('evals/'+S.id+'_'+key+'_r2').set(clone(rec))}catch(e){try{errReport('첨삭 기록 덧쓰기 실패(2차): '+(e&&e.code||'')+' '+(e&&e.message||''),'evaluate')}catch(x){}}
       S.evals2[key]=rec;S.essayBusy='';
       S.evalView={key,i,r:2};renderLayers();
       toast('2차 첨삭이 끝났어요.');
@@ -6386,8 +6386,8 @@ async function evaluate(i,round){
     }
     const rec={...ev};
     if(S.progress.wtime)delete S.progress.wtime[key];
-    await S.db.doc('evals/'+S.id+'_'+key).set(clone(rec));
-    await S.db.doc('essays/'+hid(it.book)+'_'+S.id).set({hid:hid(it.book),book:it.book,g:it.g,m:it.m,nick:S.me.nick,uid:S.id,question,text:String(ev.transcript).slice(0,6000),at});
+    try{await S.db.doc('evals/'+S.id+'_'+key).set(clone(rec))}catch(e){try{errReport('첨삭 기록 덧쓰기 실패: '+(e&&e.code||'')+' '+(e&&e.message||''),'evaluate')}catch(x){}}
+    try{await S.db.doc('essays/'+hid(it.book)+'_'+S.id).set({hid:hid(it.book),book:it.book,g:it.g,m:it.m,nick:S.me.nick,uid:S.id,question,text:String(ev.transcript).slice(0,6000),at})}catch(e){}
     S.progress.evalN=(S.progress.evalN||(S.progress.evalLog||[]).length)+1;
     S.progress.evalLog=[...(S.progress.evalLog||[]),{at,key,title:it.book,m:it.g+' '+it.m,total,tags:(ev.tags||[]).map(String).slice(0,4),improve:(ev.improvements||[]).map(String).slice(0,3)}].slice(-10);
     S.progress.evDone=Object.assign({},S.progress.evDone,{[key]:1});S.evals[key]=rec;saveProgress();S.essayBusy='';
@@ -6396,8 +6396,8 @@ async function evaluate(i,round){
     toast('첨삭이 끝났어요.');
   }catch(e){
     S.essayBusy='';
-    const c=e&&e.code;
-    toast(c==='rate_limited'?'요청이 많아요. 조금 뒤에 다시 눌러 주세요.':c==='images_unavailable'||c==='image_rejected'?'사진을 읽지 못했어요. 다른 사진으로 다시 해 주세요.':c==='invalid_json'?'첨삭 결과가 중간에 끊겼어요. 한 번 더 눌러 주세요.':c==='cancelled'?'취소했어요.':'첨삭하지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+    const c=e&&e.code;try{errReport('첨삭 실패: '+(c||'')+' '+(e&&e.message||''),'evaluate')}catch(x){}
+    toast(c==='rate_limited'?'요청이 많아요. 조금 뒤에 다시 눌러 주세요.':c==='images_unavailable'||c==='image_rejected'?'사진을 읽지 못했어요. 다른 사진으로 다시 해 주세요.':c==='invalid_json'?'첨삭 결과가 중간에 끊겼어요. 한 번 더 눌러 주세요.':c==='cancelled'?'취소했어요.':'첨삭하지 못했어요. 잠시 뒤 다시 눌러 주세요.'+(c?' ('+c+')':''));
     renderLayers();
   }
 }

@@ -43,6 +43,8 @@ bad = dict(g); bad['total'] = 100
 ok('점수를 고쳐 쓰면 거절', code(api('db.set', S1, path='evals/' + U + 'a_b0', data=bad)) == 'permission_denied')
 good = dict(g); good['errs'] = [1]
 ok('점수 밖의 기록은 덧붙일 수 있음', 'result' in api('db.set', S1, path='evals/' + U + 'a_b0', data=good))
+ro = dict(g); ro['scores'] = dict(reversed(list(g['scores'].items()))); ro['levels'] = dict(reversed(list(g['levels'].items())))
+ok('점수 칸 순서만 달라도 받아 줌(실서버 DB는 키 순서를 바꿈)', 'result' in api('db.set', S1, path='evals/' + U + 'a_b0', data=ro))
 # 독서모임
 cid = U + 'a_c1'
 ok('바로 승인 상태로는 못 만듦', code(api('db.set', S1, path='clubs/' + cid, data={'name': 'n', 'owner': U + 'a', 'status': 'approved'})) == 'permission_denied')
