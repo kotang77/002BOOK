@@ -34,6 +34,7 @@ jobs:
       - name: 시험 도구 (playwright·Pillow·PDF 라이브러리)
         run: |
           pip install --quiet playwright pillow
+          sudo apt-get install -y -qq poppler-utils fonts-noto-cjk > /dev/null
           npm i --silent --prefix /tmp/pdflib html2canvas jspdf
           which google-chrome
       - name: 회귀 시험
