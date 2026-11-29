@@ -296,6 +296,8 @@ main{padding:16px 0 40px}
 .sec h3,.note2 h3{font-size:15.5px;padding-bottom:5px;border-bottom:1px solid var(--line)}
 .note2{display:flex;flex-direction:column;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px}
 .edu .note2{gap:6px;margin-bottom:10px}.edu .note2 small{color:var(--muted);font-size:12.5px}.edu .note2 h4{margin:0;font-family:var(--f-display);font-size:16.5px;font-weight:700}.edu .note2 p{margin:0;line-height:1.65}.edu .em{color:var(--primary-ink,var(--primary));font-weight:500}.edu .lk{display:flex;flex-direction:column;gap:8px;margin:8px 0 0;padding:0;list-style:none}.edu .lk li{border-left:3px solid var(--latte);padding:2px 0 2px 10px;line-height:1.6}.edu .lk b{display:block;font-size:13px;color:var(--primary-ink,var(--primary))}
+.dfr{display:flex;align-items:center;gap:10px;margin:0 0 10px}.dfr small{color:var(--muted);font-size:12.5px}
+.cheer{display:flex;flex-direction:column;gap:2px;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#FBF1DC;border:1px solid var(--gold);font-size:13.5px;line-height:1.5}.cheer b{color:var(--gold-ink);font-size:14.5px}
 .note{border-left:2px solid var(--gold);padding:2px 10px;color:var(--gold-ink);font-size:13.5px}
 /* 비전보드: 코르크 보드, 오려 붙인 글자, 메모지, 폴라로이드 */
 .vcork{background-color:#C99A66;background-image:radial-gradient(rgba(92,52,20,.38) 1px,transparent 1.6px),radial-gradient(rgba(255,232,196,.38) 1px,transparent 1.8px),radial-gradient(rgba(122,72,30,.22) 2px,transparent 2.8px),linear-gradient(135deg,#D6A874,#C28C57 55%,#BB8350);background-size:7px 7px,11px 11px,17px 17px,100% 100%;background-position:0 0,3px 5px,8px 2px,0 0}
@@ -2988,7 +2990,7 @@ const admOf=id=>id===ADMIN||((S.adm&&S.adm.adminIds)||[]).includes(id);
 const paidOf=id=>admOf(id)||!!((S.plans.paid||{})[id]);
 const blockedOf=id=>id!==ADMIN&&!!((S.plans.blocked||{})[id]);
 const isPaid=()=>!!(window.__002CFG&&window.__002CFG.free)||paidOf(S.id);
-const myNotices=()=>(S.notices||[]).filter(n=>n.to==='all'||n.to===S.id||(n.to==='paid'&&isPaid())||(n.to==='free'&&!isPaid())).concat((S.alerts||[]).map(a=>({title:(a.title||'알림')+' · '+(a.fromNick||a.from),text:a.text,at:a.at,to:S.id}))).sort((a,b)=>b.at-a.at);
+const myNotices=()=>(cheerAt()?[{title:'응원 알림 · 영원이북',text:CHEER_TXT,at:cheerAt(),to:S.id}]:[]).concat(S.notices||[]).filter(n=>n.to==='all'||n.to===S.id||(n.to==='paid'&&isPaid())||(n.to==='free'&&!isPaid())).concat((S.alerts||[]).map(a=>({title:(a.title||'알림')+' · '+(a.fromNick||a.from),text:a.text,at:a.at,to:S.id}))).sort((a,b)=>b.at-a.at);
 const SVQ=[['fun','재미','얼마나 재미있었나요?'],['diff','난이도','얼마나 어려웠나요? (별이 많을수록 어려움)'],['again','다시 보기','어른이 되어서도 다시 @고 싶나요?']];
 const svOf=(i,k)=>(S.progress.survey||{})[ik(i,k)];
 const svOK=(i,k)=>{const s=svOf(i,k);return !!(s&&s.fun&&s.diff&&s.again)};
@@ -3011,11 +3013,23 @@ mFix(DEFAULT);
    학년 안 k번째 달 → (가입한 달 + k). 관리자는 계획표 그대로 본다(고치고 저장할 때 섞이지 않게) */
 /* 11-29: 가입일이 15일까지면 가입한 달부터, 16일부터면 다음 달부터 시작(한국 시간 기준) */
 const startMonth=at=>{const d=new Date(at+9*3600e3);const m=d.getUTCMonth()+1;return d.getUTCDate()<=15?m:m%12+1};
-function coursePersonal(){const m0=S.me&&S.me.at&&!isAdmin()?startMonth(S.me.at):0;
+/* 11-29: '다음 달에 할게요' — 누르면 남은 달 이름이 한 달씩 뒤로 간다. 시험(글쓰기·말하기)을 보지 않고 연달아 두 번까지.
+   두 달(60일) 동안 시험을 보지 않으면 응원 표시와 응원 알림 */
+const DEFER_MAX=2,CHEER_MS=60*864e5;
+const lastTest=()=>Math.max(0,...(S.progress.evalLog||[]).map(x=>x&&x.at||0),...(S.progress.oralLog||[]).map(x=>x&&x.at||0));
+const deferRun=()=>{const t=lastTest();return (S.progress.deferLog||[]).filter(x=>x>t).length};
+const deferOK=i=>!!(S.me&&!isAdmin()&&i===homeIdx()&&!wkOf(i).some(k=>S.progress.done[ik(i,k)]||(S.progress.started||{})[ik(i,k)])&&deferRun()<DEFER_MAX);
+const cheerAt=()=>{if(!S.me||!S.me.at||isAdmin()||isAdultG(S.me.grade))return 0;const t=Math.max(lastTest(),S.me.at)+CHEER_MS;return t<=Date.now()?t:0};
+const CHEER_TXT='두 달 동안 글쓰기와 말하기를 쉬었어요. 괜찮아요, 이번 달 책 한 권부터 다시 시작해 봐요. 영원이북이 응원할게요!';
+async function cheerSend(){const t=cheerAt();if(!t||!S.db||(S.progress.cheerSent||0)>=t)return;S.progress.cheerSent=t;saveProgress();
+  const to=[...new Set(famParents())].filter(x=>x&&x!==S.id);const at=Date.now();
+  await Promise.all(to.map(id=>S.db.doc('alerts/'+id+'_'+S.id+'_'+at+'_cheer').set({to:id,from:S.id,fromNick:S.me.nick,title:'응원 알림',text:`${S.me.nick}님이 두 달 동안 글쓰기와 말하기를 쉬었어요. 응원 한마디를 건네 주세요.`,at}).catch(()=>{})))}
+function coursePersonal(){const m0=S.me&&S.me.at&&!isAdmin()?startMonth(S.me.at):0;const df=S.progress&&S.progress.defer||null;
   [S.course,S.custom&&S.custom.items].forEach(a=>{if(!Array.isArray(a))return;const pos={};
-    a.forEach(x=>{if(!x)return;if(!x.mo)x.mo=x.m;if(x.so===undefined)x.so=x.season||'';const k=pos[x.g]=(pos[x.g]===undefined?0:pos[x.g]+1);
+    a.forEach((x,idx)=>{if(!x)return;if(!x.mo)x.mo=x.m;if(x.so===undefined)x.so=x.season||'';const k=pos[x.g]=(pos[x.g]===undefined?0:pos[x.g]+1);
       if(!m0||!MORD.includes(String(x.mo))){x.m=x.mo;x.season=x.so;return}
-      x.m=((m0-1+k)%12+1)+'월';x.season=SEAS[x.m]||''})})}
+      const sh=df?(df.list||[]).filter(j=>j<=idx).length:0;
+      x.m=((m0-1+k+sh)%12+1)+'월';x.season=SEAS[x.m]||''})})}
 const ordM=(m,it)=>{const n=MORD.indexOf(String(it&&it.mo||m));return n<0?String(m):`${MORDN[n]} 달 (권장 ${m})`};
 /* 11-27: 계획표에서 작품 칸을 비워 둘 수 있음(예: 중3 4월 영화①). 빈 칸은 없는 작품으로 보고 완료·잠금 계산에서 뺀다 */
 const wkHas=(i,k)=>{const it=items()[i];return !!(it&&String((k==='book'?it.book:it[k])||'').trim())};
@@ -4194,7 +4208,7 @@ function todoHTML(pct,ct){
   else if(nx.k==='note'){title='마음에 남은 문장 하나,<br>장면 하나를 적어요';sub='한두 문장이면 돼요';btn='기록하러 가기'}
   else if(nx.k==='essay'){const ev=S.evals&&S.evals[nk(i)];title=nx.part?'쓰던 글을 이어서 써요':'질문 하나를 골라<br>글 한 편을 써요';sub=ev?'첨삭 결과가 나왔어요':'다 쓰면 AI 선생님이 첨삭해요';btn=nx.part?'이어서 쓰기':'글쓰기'}
   else{title='질문을 듣고<br>말로 답해요';sub=nx.part?'2차 답변이 남았어요':'모범 답안을 따라 읽고 다시 답해요';btn='말하기'}
-  return `<section class="todo" aria-label="지금 할 일">
+  return `<section class="todo" aria-label="지금 할 일">${cheerAt()?`<p class="cheer" role="status"><b>응원해요!</b><span>${esc(CHEER_TXT)}</span></p>`:''}
     <div class="todo-m">${wkThumb(it,i,nx.k==='work'?k:'book','todo-th')}<div class="todo-x"><b class="todo-t">${title}</b><small>${sub}</small></div><button class="btn todo-b" ${act}>${btn}</button></div>
     <div class="todo-p"><span class="todo-g">${esc(it.g)} ${esc(ordM(it.m,it).replace(/ \(.*\)$/,''))}${kw?' · '+esc(kw):''}</span><div class="todo-bar" aria-hidden="true">${st.map(x=>`<i class="${x.done?'dn':x.k===nx.k?'nx':''}"></i>`).join('')}</div><span class="todo-n" aria-label="4단계 중 ${dn}단계 완료"><b>${dn}</b>/4</span></div>
     ${sx}
@@ -4456,7 +4470,7 @@ function monthHTML(i){
       <button class="nm" data-act="info" data-i="${i}" data-k="${k}"><small>${t}${info?' · '+info:''}</small><strong>${esc(name)}</strong><em>정보와 후기 ›</em></button>
       ${on&&!svOK(i,k)?`<button class="rb sv" data-act="svopen" data-i="${i}" data-k="${k}">설문</button>`:''}<div class="rdb"><button class="rb${st||on?' on':''}" data-act="start" data-i="${i}" data-k="${k}" aria-pressed="${!!(st||on)}" aria-label="${t} 시작" ${on?'disabled':''}>시작</button><button class="rb${on?' on':''}" data-act="done" data-i="${i}" data-k="${k}" aria-pressed="${on}" aria-label="${t} 완료">완료</button></div>${pg}</div>`};
   const wn=stepNext(i);const cw=wn&&wn.k==='work'?wkNext(i):null;
-  const work=`<p class="note">책 읽기를 시작하면 친구, 부모님에게 알림이 가요.</p>
+  const work=`${deferOK(i)?`<div class="dfr"><button class="chip" data-act="defer" data-i="${i}">다음 달에 할게요</button><small>${esc(it.m)} → ${esc((parseInt(it.m)%12+1)+'월')}</small></div>`:''}<p class="note">책 읽기를 시작하면 친구, 부모님에게 알림이 가요.</p>
     <div class="wks">${wkOf(i).map(k=>wkRowHTML(i,k,cw&&cw.k===k)).join('')}</div>
 `;
   const essay=svReady(i)?essayHTML(i):svLockHTML(i);
@@ -4482,7 +4496,7 @@ function monthHTML(i){
   if(tab==='edu')return `<div class="panel pk mpanel mpre"><div class="ph phx"><h2><span class="phd-k">읽기 전 준비 노트</span><span class="phd-t hl">책 읽기 전 생각하기</span></h2></div>
   ${body}
   ${mactHTML(i)}</div>`;
-  return `<div class="panel pk mpanel"><div class="ph"><h2>${esc(String(it.g))} ${esc(ordM(it.m,it).replace(/ \(.*\)$/,''))}${kwDisp(it)?' · '+esc(kwDisp(it)):''}<small>${MORD.includes(String(it.mo||it.m))?esc(it.m)+' · ':''}${esc((t=>t.includes(':')?t.split(':').slice(1).join(':').trim():t)(String(it.topic||'')))}</small></h2><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>
+  return `<div class="panel pk mpanel"><div class="ph"><h2>${esc(kwDisp(it)||String(it.g))}<small>${esc((t=>t.includes(':')?t.split(':').slice(1).join(':').trim():t)(String(it.topic||'')))}</small></h2><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>
   <ol class="msteps" aria-label="이달의 단계">${st.map((x,n)=>`<li class="${x.done?'s-dn':x.part?'s-pt':''}${nx&&nx.k===x.k?' s-nx':''}"><button data-act="stab" data-v="${x.k}" aria-pressed="${tab===x.k}" aria-label="${n+1}단계 ${x.t}${x.done?' 완료':''}"><span class="mn">${x.done?'✓':n+1}</span>${x.t}</button></li>`).join('')}</ol>
   ${guide}
   ${body}
@@ -5870,7 +5884,7 @@ async function enter(id,member){
   S.progress=Object.assign({done:{},notes:{},qs:{},evalLog:[],drafts:{},picks:{}},p.exists?clone(p.data()):{});S.evals={};S.evals2={};S.essays={};S.evalView=null;S.orals={};S.orals2={};S.odoc={};S.oLoad={};S.oBusy={};S.oaud={};S.oralView=null;S.oralOff=null;S.oralHist=null;S.orSend=null;S.pushSt=null;
   S.custom=c.exists?clone(c.data()):null;if(S.custom)mFix(S.custom.items);
   S.mode=(S.me.mode==='custom'&&S.custom&&isPaid())?'custom':'base';
-  S.grade=GR.includes(S.me.grade)?S.me.grade:'중1';S.view='course';S.sheet=null;S.info=null;coursePersonal();fillAuto();try{if(actMark())saveProgress()}catch(e){}
+  S.grade=GR.includes(S.me.grade)?S.me.grade:'중1';S.view='course';S.sheet=null;S.info=null;coursePersonal();fillAuto();setTimeout(()=>{cheerSend().catch(()=>{})},4000);try{if(actMark())saveProgress()}catch(e){}
   S.adm={sec:null,sub:null,members:null,prog:{},open:null,to:'all',resets:[],tmp:{},adminIds:[]};
   S.fr=frNew();S.fam=famNew();S.gd={};S.askDraft='';S.askBusy=false;S.roadOpen=-1;frLast='';
   render();loadCovers();loadFriends(false);loadVideos();loadSbook();
@@ -8337,6 +8351,9 @@ document.addEventListener('click',async e=>{
       break;
     case 'custommode':S.sheet={type:'custom'};renderLayers();break;
     case 'story':S.sheet={type:'story'};renderLayers();break;
+    case 'defer':{const i=+d.i;if(!deferOK(i)){toast('연달아 두 달까지만 미룰 수 있어요.');break}
+      const df=S.progress.defer=S.progress.defer||{list:[]};df.list=[...(df.list||[]),i];S.progress.deferLog=[...(S.progress.deferLog||[]),Date.now()].slice(-40);
+      saveProgress();coursePersonal();render();toast(`이번 달은 쉬고 ${items()[i].m}에 시작해요.`);break}
     case 'cvtab':{const i=+d.i;S.cvTab=Object.assign({},S.cvTab,{[i]:d.k});repaintCard(i);cardFill(i,d.k);break}
     case 'month':{const i=+d.i;qFix(i);S.sheet={type:'month',i};S.sheetTab=['work','note','essay','oral'].includes(d.tab)?d.tab:'work';S.askDraft='';S.roadOpen=-1;S.essayDraft=draftOf(i);renderLayers();if(qStale(i))genQs(i);loadMonthData(i);break}
     case 'close1':if(S.wr){wrClose()}if(OREC)orStop();orSayStop();S.sheet=null;S.info=null;S.evalView=null;S.oralView=null;S.oralHist=null;S.admin=null;S.bulk=null;render();break;
