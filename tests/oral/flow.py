@@ -152,7 +152,7 @@ with sync_playwright() as p:
     m=re.findall(r'MAIL→ \[?"?([^\]|]*)\]? \[002BOOK\][^|]*구술 테스트 리포트[^\n]*첨부 ([^\n]*)',log)
     ok('메일 미설정이어도 알림 발송', 'mail failed' in log or True)
     ok('부모 휴대폰 푸시',re.search(r'PUSH→ mom01 1',log) is not None)
-    r=api('db.query',pt,collection='alerts'); ok('부모 앱 알림',any('구술' in x['data'].get('title','') for x in r.get('result',[])))
+    r=api('db.query',pt,collection='alerts'); ok('부모 앱 알림',any('말하기' in x['data'].get('title','') for x in r.get('result',[])))
     # 부모 화면
     ctx=b.new_context(viewport={'width':1280,'height':860},locale='ko-KR',accept_downloads=True,service_workers='block'); pg=ctx.new_page(); pg.route('**/cdnjs.cloudflare.com/**',LIB)
     pg.on('pageerror',lambda e:errs.append(str(e)[:200])); pg.on('request',lambda r:'"ai.sample"' in (r.post_data or '') and AI.append(time.time()))

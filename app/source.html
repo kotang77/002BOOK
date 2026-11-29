@@ -3098,7 +3098,18 @@ const draftOf=i=>{const k=nk(i);const pk=(S.progress.picks||{})[k];return {i,q:N
 
 /* ---------- 저장 ---------- */
 let pT=null,pBusy=false,pDirty=false;
-function saveProgress(){pDirty=true;clearTimeout(pT);pT=setTimeout(flush,700)}
+/* 11-29 사용 기록(베타 지표용): 들어온 날(최근 90일)과 첫 완료·첫 글쓰기·첫 말하기 시각을 진도 문서에 남긴다 */
+function actMark(){const P=S.progress;if(!P||!S.id)return false;const A=P.act=P.act||{d:[]};let ch=false;const t=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+  if(!Array.isArray(A.d))A.d=[];if(A.d[A.d.length-1]!==t){A.d=A.d.concat([t]).slice(-90);ch=true}
+  if(!A.fd&&Object.keys(P.done||{}).length){A.fd=Date.now();ch=true}
+  if(!A.fe&&Object.keys(P.evDone||{}).length){A.fe=Date.now();ch=true}
+  if(!A.fo&&((P.oralLog||[]).length||Object.keys(P.orDone||{}).length)){A.fo=Date.now();ch=true}return ch}
+/* 화면 오류를 서버에 남긴다(한 번 들어와서 3건까지). 관리자만 읽는다 */
+let errN=0;function errReport(msg,src,stack){try{if(!S.id||errN>=3||!S.db)return;errN++;const at=Date.now();
+  S.db.doc('errlog/'+S.id+'_'+at.toString(36)).set({uid:S.id,msg:String(msg||'').slice(0,300),src:String(src||'').slice(0,200),stack:String(stack||'').slice(0,800),view:String(S.view||''),sheet:String(S.sheet&&S.sheet.type||''),ua:navigator.userAgent.slice(0,160),at}).catch(()=>{})}catch(e){}}
+window.addEventListener('error',e=>errReport(e.message,(e.filename||'')+':'+(e.lineno||0),e.error&&e.error.stack));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&r.code)return;errReport(r&&r.message||String(r),'promise',r&&r.stack)});
+function saveProgress(){try{actMark()}catch(e){}pDirty=true;clearTimeout(pT);pT=setTimeout(flush,700)}
 async function flush(){
   if(pBusy){pT=setTimeout(flush,400);return}
   if(!pDirty||!S.db||!S.id)return;
@@ -5174,7 +5185,7 @@ function admNoticesHTML(){const A=S.adm;const ms=A.members||[];let body;
   return body}
 /* ---------- 관리자 대시보드 (2026-11-24 개편: 포켓 스타일, 한눈에 보는 지표 + 펼치는 메뉴) ----------
    위에서 아래로: 지표 타일 → 분포 → 할 일·최근 가입 → 메뉴(누르면 그 메뉴만 펼쳐짐, 안쪽도 한 번에 하나만 펼쳐짐) */
-const ADM_SECS=[['members','회원 관리','정렬·필터 · 성적 · 시험 다시 열기 · 권한'],['rubric','평가 기준','글쓰기·말하기 영역과 배점'],['course','코스 (책·영화)','월별로 바꾸기 · 엑셀 · 영상 · 표지'],['pay','결제','신청·해지 요청, 결제 링크'],['notices','알림 보내기','전체·유료·무료·회원별'],['resets','비밀번호 요청','임시 비밀번호 만들기'],['sbook','샘플책','모든 회원 서재에 꽂아 둘 책과 인상적인 문구'],['clubs','독서모임','개설 신청 승인·반려'],['admins','관리자','관리자 추가·해제']];
+const ADM_SECS=[['members','회원 관리','정렬·필터 · 성적 · 시험 다시 열기 · 권한'],['rubric','평가 기준','글쓰기·말하기 영역과 배점'],['course','코스 (책·영화)','월별로 바꾸기 · 엑셀 · 영상 · 표지'],['pay','결제','신청·해지 요청, 결제 링크'],['notices','알림 보내기','전체·유료·무료·회원별'],['resets','비밀번호 요청','임시 비밀번호 만들기'],['sbook','샘플책','모든 회원 서재에 꽂아 둘 책과 인상적인 문구'],['clubs','독서모임','개설 신청 승인·반려'],['errs','오류 기록','회원 화면에서 난 오류 최근 50건'],['admins','관리자','관리자 추가·해제']];
 const admF=()=>{const A=S.adm;A.f=A.f||{kind:'all',gender:'all',grade:'all',plan:'all',sort:'join',q:''};return A.f};
 const CHEV='<svg class="ad-chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
@@ -5348,7 +5359,7 @@ async function loadArch(id){try{const q=await S.db.collection('archive').where('
 function adminViewHTML(){const A=S.adm;const ms=A.members;const sec=A.sec;
   if(!ms)return `<div class="lead"><div><h2>관리자 대시보드</h2></div></div><div class="sk"></div><div class="sk" style="margin-top:8px"></div>`;
   const T=admStats();const badge={members:ms.length,pay:T.req||'',resets:T.pw||'',admins:(A.admins||[]).length||'',rubric:'',course:S.course.length+'개월',notices:'',sbook:S.sbook&&S.sbook.title?'켜짐':''};
-  const bodyOf=k=>k==='members'?admMembersHTML():k==='rubric'?admRubricHTML():k==='course'?admCourseHTML():k==='pay'?payAdminHTML():k==='notices'?admNoticesHTML():k==='resets'?(admResetsHTML()||'<p class="hint">들어온 요청이 없어요.</p>'):k==='sbook'?admSbookHTML():k==='clubs'?admClubsHTML():admAdminsHTML();
+  const bodyOf=k=>k==='members'?admMembersHTML():k==='rubric'?admRubricHTML():k==='course'?admCourseHTML():k==='pay'?payAdminHTML():k==='notices'?admNoticesHTML():k==='resets'?(admResetsHTML()||'<p class="hint">들어온 요청이 없어요.</p>'):k==='sbook'?admSbookHTML():k==='clubs'?admClubsHTML():k==='errs'?admErrsHTML():admAdminsHTML();
   return `<div class="ad"><div class="ad-top"><h2>관리자 대시보드</h2><p class="hint">${isOwner()?'최고 관리자':'관리자'} ${esc(S.id)} · ${new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'})}</p></div>
   ${admDashHTML()}
   <div class="ad-menu">${ADM_SECS.map(([k,t,d])=>{const open=sec===k;return `<section class="ad-sec${open?' open':''}" id="ads-${k}"><button class="ad-sh" data-act="admsec" data-v="${k}" aria-expanded="${open}"><span><b>${t}</b><small>${d}</small></span>${badge[k]!==''&&badge[k]!=null?`<em class="ad-badge${(k==='pay'||k==='resets')&&badge[k]?' hot':''}">${badge[k]}</em>`:''}${CHEV}</button>${open?`<div class="ad-sb">${bodyOf(k)}</div>`:''}</section>`}).join('')}</div></div>`}
@@ -5484,6 +5495,8 @@ function clubsHTML(){const C=S.cl||{list:[],mem:[]};if(!C.ok&&!C.loading){C.load
       const b=m?(m.status==='member'?'<span class="tagk">멤버</span>':'<span class="hint">가입 신청함</span>'):full?'<span class="hint">모집 마감</span>':`<button class="btn small" data-act="cljoin" data-id="${esc(c.id)}">가입 신청</button>`;
       return `<div class="clc"><div class="clt"><b>${esc(c.name)}</b>${b}</div><p>${esc(c.topic||'')}</p><p class="hint">${esc(c.plan||'')}</p><small>모임 관리자 ${esc(c.ownerNick||c.owner)} · 멤버 ${Number(c.n)||0}/${Number(c.cap)||0}명</small></div>`}).join(''):'<p class="hint">아직 열린 독서모임이 없어요. 첫 모임을 신청해 보세요.</p>'}`;
   return `<div class="clw">${form}${mineH}${openH}</div>`}
+function admErrsHTML(){if(!S.adm.errs){if(!S.adm.errsL){S.adm.errsL=1;S.db.collection('errlog').get().then(q=>{S.adm.errs=q.docs.map(d=>d.data()).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,50);render()}).catch(()=>{S.adm.errs=[];render()})}return '<p class="hint">불러오는 중…</p>'}
+  return S.adm.errs.length?S.adm.errs.map(e=>`<div class="clc"><div class="clt"><b>${esc(e.msg||'')}</b><small>${fmtD(e.at)}</small></div><small>${esc(e.uid||'')} · ${esc(e.view||'')}${e.sheet?' / '+esc(e.sheet):''} · ${esc(e.src||'')}</small><small class="hint">${esc(String(e.stack||'').slice(0,240))}</small></div>`).join(''):'<p class="hint">남은 오류 기록이 없어요.</p>'}
 function admClubsHTML(){const C=S.cl||{list:[]};if(!C.ok&&!C.loading){C.loading=1;S.cl=C;loadClubs()}
   const row=c=>`<div class="clc"><div class="clt"><b>${esc(c.name)}</b><span class="tagk">${CL_ST[c.status]||''}</span></div><small>신청 ${esc(c.ownerNick||c.owner)} (${esc(c.owner)}) · 모집 ${Number(c.cap)||0}명 · ${fmtD(c.at)}</small><p><b>주제</b> ${esc(c.topic||'')}</p><p><b>활용 예정</b> ${esc(c.plan||'')}</p>
     <div class="btnrow">${c.status!=='approved'?`<button class="btn small" data-act="admclok" data-id="${esc(c.id)}">승인</button>`:''}${c.status==='pending'?`<button class="btn ghost small" data-act="admclno" data-id="${esc(c.id)}">반려</button>`:''}<button class="btn ghost small" data-act="cldel" data-id="${esc(c.id)}">지우기</button></div></div>`;
@@ -5847,7 +5860,7 @@ async function enter(id,member){
   S.progress=Object.assign({done:{},notes:{},qs:{},evalLog:[],drafts:{},picks:{}},p.exists?clone(p.data()):{});S.evals={};S.evals2={};S.essays={};S.evalView=null;S.orals={};S.orals2={};S.odoc={};S.oLoad={};S.oBusy={};S.oaud={};S.oralView=null;S.oralOff=null;S.oralHist=null;S.orSend=null;S.pushSt=null;
   S.custom=c.exists?clone(c.data()):null;if(S.custom)mFix(S.custom.items);
   S.mode=(S.me.mode==='custom'&&S.custom&&isPaid())?'custom':'base';
-  S.grade=GR.includes(S.me.grade)?S.me.grade:'중1';S.view='course';S.sheet=null;S.info=null;coursePersonal();fillAuto();
+  S.grade=GR.includes(S.me.grade)?S.me.grade:'중1';S.view='course';S.sheet=null;S.info=null;coursePersonal();fillAuto();try{if(actMark())saveProgress()}catch(e){}
   S.adm={sec:null,sub:null,members:null,prog:{},open:null,to:'all',resets:[],tmp:{},adminIds:[]};
   S.fr=frNew();S.fam=famNew();S.gd={};S.askDraft='';S.askBusy=false;S.roadOpen=-1;frLast='';
   render();loadCovers();loadFriends(false);loadVideos();loadSbook();
@@ -7804,7 +7817,7 @@ async function gdMake(key,prompt,ok){
 /* 11-29 사용자 지시: 작품 정보·학습 자료가 모두 채워질 때까지 관리자가 들어올 때마다 자동으로 이어서 채우고, 다 채워지면 멈춘다.
    계획표가 바뀌면(서명 변경) 다시 시작. AI 하루 한도에 걸리면 멈췄다가 다음에 이어서 */
 const fillSig=()=>hid((S.course||[]).map(it=>[it.book,it.m1,it.m2].join('|')).join('/'));
-function fillAuto(){if(!isAdmin()||!S.sample||S.lgBusy||window.__noFill)return;let done='';try{done=localStorage.getItem('yw.fill')||''}catch(e){}
+function fillAuto(){if(!isAdmin()||!S.sample||S.lgBusy||location.hostname==='localhost'||window.__noFill)return;let done='';try{done=localStorage.getItem('yw.fill')||''}catch(e){}
   if(done===fillSig())return;setTimeout(()=>{if(S.id&&isAdmin()&&!S.lgBusy)lgBatch(null,true)},8000)}
 async function lgBatch(only,quiet){
   if(!isAdmin()||!S.sample||S.lgBusy)return;const L=S.course||[];

@@ -47,7 +47,9 @@ export async function friendGradeOk(a: string, b: string): Promise<boolean> {
   return !(mid(ga) || mid(gb)) || ga === gb;
 }
 /** 가족(부모·자녀)으로 연결된 회원만 */
+const famCache = new Map<string, { at: number; set: Set<string> }>();   // 목록 조회 때 줄마다 DB를 다시 읽지 않게 5초 기억
 export async function familyOf(uid: string): Promise<Set<string>> {
+  const fc = famCache.get(uid); if (fc && Date.now() - fc.at < 5_000) return fc.set;
   const set = new Set<string>();
   const { data: fam } = await sb.from('docs').select('data').eq('parent', 'family')
     .or(`data->>parent.eq.${uid},data->>child.eq.${uid}`);
@@ -55,6 +57,7 @@ export async function familyOf(uid: string): Promise<Set<string>> {
     const d = r.data as Record<string, string>;
     if (d.status === 'accepted') set.add(d.parent === uid ? d.child : d.parent);
   }
+  famCache.set(uid, { at: Date.now(), set });
   return set;
 }
 
@@ -93,6 +96,8 @@ export async function canRead(ctx: Ctx, path: string, row: Row | null): Promise<
       // 라운지 엽서: 받는 사람(나에게 보낸 엽서 포함)은 배달 시각(deliverAt)이 지나야 읽는다. 보낸 사람은 남에게 보낸 엽서만 본다
       if (t === 'msgs' && d.kind === 'post') return d.to === me ? Date.now() >= Number(d.deliverAt ?? 0) : d.from === me;
       return d.from === me || d.to === me;
+    case 'errlog':                                       // 화면 오류 기록: 관리자만 읽음(위에서 허용)
+      return false;
     case 'clubs':                                        // 독서모임: 승인된 모임은 모든 회원, 심사 중·반려는 신청한 사람만 (관리자는 위에서 허용)
       return d.status === 'approved' || d.owner === me;
     case 'clubmem':                                      // 가입 신청·멤버: 본인과 모임 관리자만
@@ -189,6 +194,8 @@ export async function canWrite(ctx: Ctx, kind: WriteKind, path: string, existing
       if (kind === 'delete') return od.to === me || od.from === me || ctx.admin;
       if (!existing) return nd.from === me;
       return od.to === me || od.from === me;
+    case 'errlog':                                       // 회원은 자기 오류만 새로 남긴다
+      return ctx.admin || (!existing && kind !== 'delete' && mineByPrefix(id, me) && nd.uid === me);
     case 'clubs': {                                      // 개설 신청은 누구나(심사 중으로만), 승인·반려는 관리자만. 모임 관리자는 내용·인원 수만 고친다
       if (ctx.admin) return true;
       if (kind === 'delete') return od.owner === me;

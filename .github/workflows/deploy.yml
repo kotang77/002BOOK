@@ -18,10 +18,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 11-29: 배포 전에 회귀 시험을 돌린다. 하나라도 실패하면 서버·웹사이트 모두 배포하지 않는다.
+  # (급할 때만 저장소 변수 SKIP_TESTS=1 로 건너뜀. 매시간 묶음 갱신 때는 돌리지 않음)
+  test:
+    name: 회귀 시험
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name != 'schedule' && vars.SKIP_TESTS != '1' }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: denoland/setup-deno@v2
+      - name: 시험 도구 (playwright·Pillow·PDF 라이브러리)
+        run: |
+          pip install --quiet playwright pillow
+          npm i --silent --prefix /tmp/pdflib html2canvas jspdf
+          which google-chrome
+      - name: 회귀 시험
+        run: DENO="$(which deno)" PDFLIB=/tmp/pdflib/node_modules bash tests/oral/run.sh secure.py smoke.py essay.py "flow.py mobile" grades.py guide.py
+
   server:
     name: 서버(Supabase) 배포
     runs-on: ubuntu-latest
-    if: ${{ vars.SUPABASE_PROJECT_REF != '' && github.event_name != 'schedule' }}
+    needs: [test]
+    if: ${{ always() && (needs.test.result == 'success' || needs.test.result == 'skipped') && vars.SUPABASE_PROJECT_REF != '' && github.event_name != 'schedule' }}
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
@@ -70,6 +92,8 @@ jobs:
   web:
     name: 웹사이트 빌드
     runs-on: ubuntu-latest
+    needs: [test]
+    if: ${{ always() && (needs.test.result == 'success' || needs.test.result == 'skipped') }}
     outputs:
       changed: ${{ steps.bundle.outputs.changed }}
     steps:
@@ -100,7 +124,7 @@ jobs:
   pages:
     name: GitHub Pages 공개
     needs: [web]
-    if: ${{ needs.web.outputs.changed != 'false' }}
+    if: ${{ always() && needs.web.result == 'success' && needs.web.outputs.changed != 'false' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

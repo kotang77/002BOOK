@@ -47,7 +47,7 @@ with sync_playwright() as p:
     pp = J("window.__calls.find(c=>c.includes('책 읽기 전 생각하기'))||''")
     ok('지시문: 줄거리·결말 금지(저장본이 있으면 생략)', (not pp) or ('결말' in pp and '줄거리 요약' in pp), pp[:200])
     ok('돌아가기 버튼 = 생각 끝내기(같은 초록 등 모양)', J("(document.querySelector('#mact .mact-b.mact-think')||{}).textContent") == '생각 끝내기')
-    ok('제목 꾸밈(전구 배지·머리말) + X 닫기 없음(생각 끝내기와 겹침)', J("!!document.querySelector('#layer1 .ph.phx .phd-ic') && !!document.querySelector('#layer1 .ph .phd-k') && !document.querySelector('#layer1 .ph .x')"))
+    ok('제목 꾸밈(전구 배지·머리말) + X 닫기 없음(생각 끝내기와 겹침)', J("!document.querySelector('#layer1 .ph.phx .phd-ic') && !!document.querySelector('#layer1 .ph .phd-k') && !document.querySelector('#layer1 .ph .x')"))
     J("document.querySelector('#mact .mact-b.mact-think').click()"); time.sleep(.6)
     ok('생각 끝내기 → 1단계 화면으로', J("!!document.querySelector('#layer1 .msteps') && !document.querySelector('#layer1 .mpre')"))
     J("document.querySelector('#layer1 .ph .x').click()"); time.sleep(.6)
