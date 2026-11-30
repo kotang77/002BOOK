@@ -2026,6 +2026,21 @@ body:has(.wrap.shopin) #legal a{color:inherit}
 .cso-vic{display:block;inset:41px 30px 25px;z-index:3;
   background:linear-gradient(115deg,transparent 0 8%,rgba(255,255,255,.13) 8% 16%,rgba(255,255,255,.03) 16% 18%,transparent 18% 25%,rgba(255,255,255,.07) 25% 27%,transparent 27% 63%,rgba(255,255,255,.05) 63% 70%,transparent 70%)}
 .cso-vic b{display:none}
+/* 11-30 사용자 지시: 초록 바탕과 원목 창틀을 모두 없애고, 그 자리까지 유리로 넓힘. 창(시트) 전체가 서점 앞 유리이고 공지는 그 유리에 붙어 있다 */
+.panel.cso{background:
+    linear-gradient(115deg,transparent 0 6%,rgba(255,255,255,.16) 6% 14%,rgba(255,255,255,.04) 14% 16%,transparent 16% 24%,rgba(255,255,255,.09) 24% 26%,transparent 26% 64%,rgba(255,255,255,.06) 64% 71%,transparent 71%),
+    linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 18%,rgba(255,255,255,0) 85%,rgba(255,255,255,.06)),
+    linear-gradient(rgba(150,190,196,.12),rgba(110,150,160,.1)),
+    url(shelf/shop-view.webp) center 30%/cover no-repeat #3A2A1C!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.18)}
+.cso .ph h2{text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 12px rgba(0,0,0,.45)}
+.panel.cso .cso-glass{padding:34px 18px 40px;background:none;box-shadow:none}
+.panel.cso .cso-glass::before,.panel.cso .cso-glass::after{display:none}
+.panel.cso .cso-vic{inset:0}
+.ntc-story .cso-glass{padding:30px 18px 34px;box-shadow:none}
+.ntc-story .cso-glass::before{inset:0;filter:none}
+.ntc-story .cso-glass::after{inset:0;border:0;border-image:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.ntc-story .cso-vic{inset:0}
 .cso-glass>.cso-note{box-shadow:0 1px 1px rgba(0,0,0,.25),0 6px 10px rgba(0,0,0,.28),0 16px 24px -8px rgba(0,0,0,.35)}
 .cso-note,.cso-sv{position:relative;background:#FBF6EA;color:#2A2118;box-shadow:0 8px 18px rgba(0,0,0,.4)}
 .cso-note{padding:26px 18px 22px;margin:0 6px;transform:rotate(-1.1deg)}.cso-note>.cso-tp{position:absolute;bottom:-10px;width:66px;height:21px;background:rgba(236,220,160,.78);box-shadow:0 1px 2px rgba(0,0,0,.18)}.cso-tp.l{left:16px;transform:rotate(6deg)}.cso-tp.r{right:16px;transform:rotate(-7deg)}
