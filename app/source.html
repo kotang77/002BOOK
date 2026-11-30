@@ -844,6 +844,7 @@ ul{margin:0;padding-left:20px}
 .emdom{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 12px}.emdom .chip{padding:5px 11px;font-size:13px;min-height:32px}
 .ntc-story .cso-glass{margin-top:8px}.ntc-story>b::after{margin-left:6px}
 .ormic{margin:6px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}.orfail .btn{margin-top:8px}
+.adm-add-res{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.adm-add-res .chip{padding:5px 10px}.adm-add-res small{color:var(--muted)}
 .ntc.new>b::after{content:"새 알림";margin-left:6px;font-size:11px;color:var(--brick);font-weight:500}
 
 /* 로그인 */
@@ -1699,6 +1700,8 @@ html[data-month="2"] .top::after{background-image:url("data:image/svg+xml,%3Csvg
   box-shadow:3px 3px 6px -1px rgba(40,25,15,.38),10px -2px 16px -6px rgba(43,30,20,.30),0 7px 7px -4px rgba(43,30,20,.40)!important}
 .cvmain .cvimg>img{object-fit:cover!important;object-position:center!important;filter:none!important}
 .cvmain .cvimg.xr>img{object-fit:contain!important}
+/* 11-30 사용자 지시: 영화 포스터는 비율이 달라도 위아래 빈 여백 없이 틀을 꽉 채운다(가장자리만 조금 잘림) */
+.cvmain .cvimg.xr.mv>img{object-fit:cover!important}
 .cvmain .cvimg:has(>img)::before{content:none}
 .cvmain .cvimg:has(>img)::after{left:0;right:0;top:0;bottom:0;height:auto;border-radius:0;filter:none;z-index:1;
   background:linear-gradient(90deg,rgba(255,255,255,.20) 0,rgba(255,255,255,0) 5%,rgba(0,0,0,.16) 6%,rgba(0,0,0,0) 9%),linear-gradient(rgba(0,0,0,.14),rgba(0,0,0,0) 22%)}
@@ -4374,7 +4377,7 @@ function coverHTML(i){
   const done=!!S.progress.done[ik(i,k)];
   return `<div class="cv${d>=monthNeed(i)?' done':''}${nm?' next':''}" data-i="${i}">
     <div class="cvw"><button type="button" class="cvmain" data-act="month" data-i="${i}" aria-label="${esc(it.g)} ${esc(it.m)} ${esc(bTitle(title))}, ${d}/${monthNeed(i)} 완료">
-      <span class="cvimg" style="--a:${k==='book'?p[0]:GP[(i+3)%GP.length][0]};--b:${k==='book'?p[1]:GP[(i+3)%GP.length][1]}">${inner}${(()=>{const vu=evOK(i)?vidOf(it):'';return vu?`<a class="ytm" href="${esc(vu)}" target="_blank" rel="noopener noreferrer" data-act="ytopen" aria-label="${esc(kwDisp(it))} 영상 보기" title="영상 보기"></a>`:done?'<span class="stk"></span>':''})()}</span></button>
+      <span class="cvimg${k==='book'?'':' mv'}" style="--a:${k==='book'?p[0]:GP[(i+3)%GP.length][0]};--b:${k==='book'?p[1]:GP[(i+3)%GP.length][1]}">${inner}${(()=>{const vu=evOK(i)?vidOf(it):'';return vu?`<a class="ytm" href="${esc(vu)}" target="_blank" rel="noopener noreferrer" data-act="ytopen" aria-label="${esc(kwDisp(it))} 영상 보기" title="영상 보기"></a>`:done?'<span class="stk"></span>':''})()}</span></button>
       <div class="ctabs" role="group" aria-label="책과 영화 바꿔 보기">${(()=>{const ts=tabStyle(i,it);return ['book','m1','m2'].map((x,n)=>wkHas(i,x)?`<button type="button" class="ctab${x===k?' on':''}" style="${ts[n]}" data-act="cvtab" data-i="${i}" data-k="${x}" aria-pressed="${x===k}" aria-label="${CVK[x][1]} 보기"><span>${CVK[x][0]}</span></button>`:'').join('')})()}</div></div>
     <span class="shelf"></span>
     <button type="button" class="cvinfo" data-act="month" data-i="${i}">
@@ -5631,7 +5634,7 @@ function admAdminsHTML(){const A=S.adm;const L=A.admins;
   if(!L)return '<div class="sk"></div>';
   return `<p class="hint">관리자는 모든 회원의 개인정보와 학습 기록을 보고, 평가 기준·코스·시험을 바꿀 수 있어요. 꼭 필요한 성인(만 19세 이상)만 추가하고, 추가한 사람에게 비밀 유지와 개인정보 보호 의무를 알려 주세요.</p>
   <ul class="ad-ul ad-adm">${L.map(x=>`<li><span><b>${esc(x.nick)}</b> <small class="hint">${esc(x.id)}</small></span><span>${x.owner?'<span class="ad-tag a">최고 관리자</span>':`<span class="ad-tag a">관리자</span>${x.at?' <small class="hint">'+fmtD(x.at)+'</small>':''}${isOwner()?` <button class="btn ghost small ad-dan" data-act="admrm" data-id="${esc(x.id)}">${A.cf==='rm:'+x.id?'한 번 더 누르면 해제':'해제'}</button>`:''}`}</span></li>`).join('')}</ul>
-  ${isOwner()?`<form data-form="admadd" class="inl"><input name="id" placeholder="회원 아이디" autocapitalize="none" autocomplete="off" required aria-label="관리자로 추가할 회원 아이디"><button class="btn small" type="submit">관리자로 추가</button></form><p class="err" id="aderr"></p>`:'<p class="hint">관리자 추가·해제는 최고 관리자만 할 수 있어요.</p>'}`}
+  ${isOwner()?`<form data-form="admadd" class="inl"><input id="adm-add-q" name="id" placeholder="이름(닉네임)이나 아이디로 찾기" autocapitalize="none" autocomplete="off" required aria-label="관리자로 추가할 회원의 이름이나 아이디"><button class="btn small" type="submit">관리자로 추가</button></form><div id="adm-add-res" class="adm-add-res" aria-live="polite"></div><p class="err" id="aderr"></p>`:'<p class="hint">관리자 추가·해제는 최고 관리자만 할 수 있어요.</p>'}`}
 async function loadAdmins(){try{const r=await window.__002.server.call('admin.admins',{});S.adm.admins=r.admins||[];S.adm.adminIds=(r.admins||[]).map(x=>x.id)}catch(e){S.adm.admins=S.adm.admins||[]}if(S.view==='admin')render()}
 async function loadArch(id){try{const q=await S.db.collection('archive').where('uid','==',id).get();S.adm.arch=S.adm.arch||{};S.adm.arch[id]=q.docs.map(d=>d.data()).map(x=>({kind:x.kind,key:x.key,title:x.title,m:x.m,total:x.total,at:x.at})).sort((a,b)=>b.at-a.at)}catch(e){toast('불러오지 못했어요.')}render()}
 function adminViewHTML(){const A=S.adm;const ms=A.members;const sec=A.sec;
@@ -8541,13 +8544,22 @@ function prepText(i,r2){
 let swX=null,swY=0;
 document.addEventListener('touchstart',e=>{const c=e.target.closest&&e.target.closest('.qcar');if(!c||e.target.closest('button')){swX=null;return}swX=e.touches[0].clientX;swY=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchend',e=>{if(swX===null)return;const c=e.target.closest&&e.target.closest('.qcar');const t=e.changedTouches[0];const dx=t.clientX-swX,dy=t.clientY-swY;swX=null;if(c&&Math.abs(dx)>50&&Math.abs(dy)<40)shiftQ(+c.dataset.i,dx<0?1:-1)});
+/* 11-30 사용자 지시: 관리자 추가는 이름(닉네임·이름)으로도 찾기. 입력하면 맞는 회원을 아래에 보여 주고 눌러서 추가 */
+function admFind(q){q=String(q||'').trim().toLowerCase();if(!q)return [];const L=(S.adm&&S.adm.members)||[];
+  const key=m=>[m.id,m.nick,m.name,m.realName].filter(Boolean).map(x=>String(x).toLowerCase());
+  const ex=L.filter(m=>key(m).includes(q));if(ex.length)return ex;return L.filter(m=>key(m).some(x=>x.includes(q))).slice(0,8)}
+function admAddRes(){const r=$('#adm-add-res'),q=$('#adm-add-q');if(!r||!q)return;const L=q.value.trim()?admFind(q.value):[];
+  r.innerHTML=L.map(m=>`<button type="button" class="chip" data-act="admaddid" data-id="${esc(m.id)}"><b>${esc(m.nick||m.name||m.id)}</b> <small>${esc(m.id)}${m.grade?' · '+esc(m.grade):''}</small></button>`).join('')||(q.value.trim()&&S.adm&&S.adm.members?'<p class="hint">맞는 회원이 없어요.</p>':'')}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='adm-add-q')admAddRes()});
+async function admAddId(id){const er=m=>{const e=$('#aderr');if(e)e.textContent=m};
+  try{await window.__002.server.call('admin.adminAdd',{id});toast(id+' 님을 관리자로 추가했어요.');loadAdmins()}catch(err){er((err&&err.message)||'추가하지 못했어요.')}}
 document.addEventListener('submit',e=>{
   const f=e.target.closest('form');if(!f)return;e.preventDefault();
   const k=f.dataset.form;const fd=new FormData(f);
   if(k==='rubric'){if(isAdmin())admRubricSave(f);return}
   if(k==='admcourse'){if(isAdmin())admCourseSave(f);return}
-  if(k==='admadd'){if(isOwner())(async()=>{const id=String(fd.get('id')||'').trim().toLowerCase();const er=m=>{const e=$('#aderr');if(e)e.textContent=m};
-    try{await window.__002.server.call('admin.adminAdd',{id});toast(id+' 님을 관리자로 추가했어요.');loadAdmins()}catch(err){er((err&&err.message)||'추가하지 못했어요.')}})();return}
+  if(k==='admadd'){if(isOwner()){const q=String(fd.get('id')||'').trim();const L=admFind(q);const er=m=>{const e=$('#aderr');if(e)e.textContent=m};
+    if(L.length===1)admAddId(L[0].id);else if(L.length>1){admAddRes();er('같은 이름이 여러 명이에요. 아래에서 한 명을 골라 주세요.')}else admAddId(q.toLowerCase())}return}
   if(k==='login')doLogin(fd);
   else if(k==='find')doFind(fd);
   else if(k==='profile')saveProfile(fd);
@@ -8707,6 +8719,7 @@ document.addEventListener('click',async e=>{
       if(id){x.blur()}else{x.focus();try{x.setSelectionRange(0,0)}catch(e){}}
       document.querySelectorAll('.emdom .chip').forEach(b=>b.setAttribute('aria-pressed',b===t?'true':'false'));break}
     case 'orshskip':if(!OREC)orShSkip(+d.i,+d.n);break;
+    case 'admaddid':if(isOwner())admAddId(d.id);break;
     case 'close1':if(S.wr){wrClose()}if(OREC)orStop();orSayStop();S.sheet=null;S.info=null;S.evalView=null;S.oralView=null;S.oralHist=null;S.admin=null;S.bulk=null;render();break;
     case 'wropen':if(!svReady(+d.i)){toast('책과 영화 한 편을 끝내고 별점을 먼저 남겨 주세요.');break}wrOpen(+d.i);break;
     case 'svopen':S.survey={i:+d.i,k:d.k,v:Object.assign({},svOf(+d.i,d.k))};renderLayers();break;
