@@ -2952,6 +2952,9 @@ html body :is(.x:is([data-act=close1],[data-act=close2],[data-act=svclose],[data
   background:radial-gradient(circle at 50% 42%,#FFFFFB 0%,#FFF7DF 45%,#FFEDB8 78%,#FFE29A 100%)!important;color:#2E1F0C!important;border:0!important;
   box-shadow:0 0 14px 5px rgba(255,214,110,.55),0 0 38px 14px rgba(255,205,95,.28),inset 0 -2px 4px rgba(214,160,60,.25)!important}
 html body :is(.x:is([data-act=close1],[data-act=close2],[data-act=svclose],[data-act=gdclose],[data-act=esback]),.vbf-x) svg,html body :is(.layer,.panel,.cso) .ph .x svg{width:22px!important;height:22px!important;stroke-width:2.6;filter:none!important}
+/* 11-30 사용자 지시: 모든 닫기 버튼의 X는 라운지 '독서모임 개설 신청' 버튼과 같은 갈색(#5A4536) */
+html body :is(.x,.vbf-x,[data-act=shqpopx].x),html body :is(.layer,.panel,.cso,.shqpop) .x{color:#5A4536!important}
+html body :is(.x,.vbf-x) svg{color:#5A4536!important;stroke:currentColor}
 html body :is(.layer,.panel,.cso) .ph{display:flex}
 html body :is(.layer,.panel,.cso) .ph>.x{margin-left:auto!important;flex:none}
 html body .mact .mact-b.mact-think{background:#6BA84F!important;color:#fff!important;border:1px solid #4F8636!important;box-shadow:none!important;text-shadow:none!important}
