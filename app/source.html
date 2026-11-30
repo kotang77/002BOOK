@@ -464,10 +464,8 @@ div.vban2 .vbct small,div.vban2.empty .vbct p{display:none}div.vban2 .vbct b{fon
 .vcci{aspect-ratio:4/3;overflow:hidden;background:#eee}.vcci img{width:100%;height:100%;object-fit:cover;display:block}.vcci{container-type:inline-size;width:100%;align-self:stretch}.vcci .vill i{font-size:46cqw}
 .vcc b{display:block;height:26px;font:400 16px/26px 'Nanum Pen Script',cursive;color:#2B241F;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .vcc.hero b{height:34px;font-size:24px;line-height:34px}
-/* 11-30 사용자 지시: 사진 아래 글이 폴라로이드 아래 여백을 넘지 않게. 폭을 카드 안으로 묶고, 긴 문장은 글씨를 줄여 두 줄로 */
+/* 11-30 사용자 지시: 사진 아래 글은 폴라로이드 아래 여백 안에서 한 줄. 긴 문장은 줄이거나 키워드로(vbCap) */
 .vcc b{box-sizing:border-box;width:100%;max-width:100%}
-.vcc b.l2{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px;line-height:13px;padding:0 3px}
-.vcc.hero b.l2{font-size:19px;line-height:17px;padding:0 6px}
 .vcc em{position:absolute;right:-6px;bottom:22px;background:#E84A3A;color:#fff;font:700 12px 'Noto Sans KR',sans-serif;font-style:normal;padding:1px 6px;transform:rotate(-4deg);z-index:2}
 .vcc .vpin2{z-index:3}
 .vctape{position:absolute;left:50%;top:-9px;width:72px;height:20px;background:rgba(238,228,204,.86);box-shadow:0 1px 2px rgba(0,0,0,.15);z-index:3}
@@ -3595,7 +3593,7 @@ function vbCollageHTML(v,W){
     const free=Math.max(0,H-h-12);const y=Math.round(6+free/2+rr(-1,1)*free/2*(hero?.3:1));
     const rot=hero?rr(-2.5,2.5):rr(-7,7);const z=hero?20:zs[zi++%8];
     const pin=R()<.55?`<i class="vpin2 ${['','red','blue','gold'][Math.floor(R()*4)]}" style="left:${Math.round(wf/2+rr(-wf/5,wf/5))}px;top:5px"></i>`:`<em class="vctape" style="transform:translateX(-50%) rotate(${rr(-9,9).toFixed(1)}deg)"></em>`;
-    return `<div class="vcc${hero?' hero':''}" style="left:${Math.round(x)}px;top:${y}px;width:${Math.round(wf)}px;transform:rotate(${rot.toFixed(1)}deg);z-index:${z}">${pin}<div class="vcci" style="aspect-ratio:${ar.toFixed(3)}">${it.img?`<img src="${it.img}" alt="${esc(it.head)}">`:vbPic(it)}</div><b${String(it.head).length>(hero?15:11)?' class="l2"':''}>${esc(it.head)}</b>${it.when?`<em>${it.when}</em>`:''}</div>`};
+    return `<div class="vcc${hero?' hero':''}" style="left:${Math.round(x)}px;top:${y}px;width:${Math.round(wf)}px;transform:rotate(${rot.toFixed(1)}deg);z-index:${z}">${pin}<div class="vcci" style="aspect-ratio:${ar.toFixed(3)}">${it.img?`<img src="${it.img}" alt="${esc(it.head)}">`:vbPic(it)}</div><b>${esc(vbCap(v,it))}</b>${it.when?`<em>${it.when}</em>`:''}</div>`};
   let out='';
   /* 휴대폰 홈 띠(2026-11-26 사용자 지시): 사진을 크게 4장만, 모두 같은 크기의 가로형(4:3)으로 나란히 */
   if(strip){const q=ph.slice(0,3);const wf=322,gap=(W-8-wf*q.length)/Math.max(1,q.length-1);out=q.map((it,i)=>card(Object.assign({},it,{ar:4/3}),4+i*(wf+gap)+rr(-6,6),wf,true)).join('')}
@@ -3888,6 +3886,20 @@ async function vbPubPics(v){const SV=window.__002&&window.__002.server;if(!SV||!
 function vbSay(v){const b=v&&v.board;if(!b)return '';if(b.statement)return b.statement;
   const p=(String(b.pledge||'').match(/^[^.!?。]*[.!?。]?/)||[''])[0].trim();if(p)return p.slice(0,50);
   const h=(b.items||[]).map(x=>x&&(x.head||x.line)).filter(Boolean).slice(0,2).join(', ');return h?h.slice(0,44)+'을(를) 이룬 나':''}
+/* 11-30 사용자 지시: 비전보드 사진 아래 글은 한 줄. 길면 줄이거나 키워드로.
+   AI가 만든 짧은 말(board.items[].cap)이 있으면 그것, 없으면 쉼표·괄호 앞부분이나 앞 낱말 몇 개로 줄인다. 들어올 때 한 번 AI로 키워드를 받아 저장 */
+const VB_CAPN=13;
+function vbCapRule(t){t=String(t||'').replace(/\s+/g,' ').trim();if(t.length<=VB_CAPN)return t;
+  const p=t.split(/[,，·:;—(\[]/)[0].trim();if(p.length>=2&&p.length<=VB_CAPN)return p;
+  let o='';for(const w of t.split(' ')){if((o?o+' '+w:w).length>VB_CAPN)break;o=o?o+' '+w:w}
+  return o||t.slice(0,VB_CAPN)}
+function vbCap(v,it){const b=vbItem(v,it.k);const c=b&&String(b.cap||'').trim();return c&&c.length<=VB_CAPN?c:vbCapRule(it.head)}
+async function vbFixCap(){const v=vbOf();if(!v||!v.board||!S.sample||S.vbCapTry)return;
+  const L=(v.board.items||[]).filter(x=>x&&x.k&&String(x.head||'').trim().length>VB_CAPN&&!x.cap);if(!L.length)return;S.vbCapTry=1;
+  try{const {text}=await S.sample(`비전보드 사진 아래 한 줄 이름표에 넣을 짧은 말을 만들어라. 각 꿈 문장의 핵심을 살려 공백 포함 ${VB_CAPN-1}자 이내로 줄이거나 핵심 키워드 1~2개로 쓴다. 뜻을 바꾸지 않는다. JSON 배열로만 출력: [{"k":"번호","cap":"짧은 말"}]\n${L.map(x=>`${x.k}: ${x.head}`).join('\n')}`,{modelTier:'quick',cache:false});
+    const m=String(text||'').match(/\[[\s\S]*\]/);const a=m?JSON.parse(m[0]):[];let n=0;
+    a.forEach(r=>{const x=L.find(y=>String(y.k)===String(r&&r.k));const c=String(r&&r.cap||'').replace(/["“”'\n]/g,'').trim();if(x&&c&&c.length<=VB_CAPN){x.cap=c;n++}});
+    if(n&&vbOf()===v){saveProgress();render()}}catch(e){}}
 async function vbFixSay(){const v=vbOf();if(!v||!v.board||v.board.statement||!S.sample||S.vbSayTry)return;S.vbSayTry=1;
   const it=(v.board.items||[]).map(x=>x&&[x.head,x.line].filter(Boolean).join(': ')).filter(Boolean).slice(0,8).join(' / ');if(!it)return;
   try{const {text}=await S.sample(`아래는 한 사람이 비전보드에 적은 꿈이다. 꿈을 모두 이룬 미래의 그 사람을 한 문장으로 그려라. 30자 안팎, "~하는 나"처럼 명사로 끝내고, 따옴표·설명 없이 문장만 출력한다.\n꿈: ${it}`,{modelTier:'quick',cache:false});
@@ -6123,7 +6135,7 @@ async function enter(id,member){
   S.progress=Object.assign({done:{},notes:{},qs:{},evalLog:[],drafts:{},picks:{}},p.exists?clone(p.data()):{});S.evals={};S.evals2={};S.essays={};S.evalView=null;S.orals={};S.orals2={};S.odoc={};S.oLoad={};S.oBusy={};S.oaud={};S.oralView=null;S.oralOff=null;S.oralHist=null;S.orSend=null;S.pushSt=null;
   S.custom=c.exists?clone(c.data()):null;if(S.custom)mFix(S.custom.items);
   S.mode=(S.me.mode==='custom'&&S.custom&&isPaid())?'custom':'base';
-  S.grade=GR.includes(S.me.grade)?S.me.grade:'중1';S.view='course';S.sheet=null;S.info=null;coursePersonal();fillAuto();setTimeout(()=>{cheerSend().catch(()=>{})},4000);setTimeout(()=>{vbFixSay().catch(()=>{})},6000);try{if(actMark())saveProgress()}catch(e){}
+  S.grade=GR.includes(S.me.grade)?S.me.grade:'중1';S.view='course';S.sheet=null;S.info=null;coursePersonal();fillAuto();setTimeout(()=>{cheerSend().catch(()=>{})},4000);setTimeout(()=>{vbFixCap().catch(()=>{})},2500);setTimeout(()=>{vbFixSay().catch(()=>{})},6000);try{if(actMark())saveProgress()}catch(e){}
   S.adm={sec:null,sub:null,members:null,prog:{},open:null,to:'all',resets:[],tmp:{},adminIds:[]};
   S.fr=frNew();S.fam=famNew();S.gd={};S.askDraft='';S.askBusy=false;S.roadOpen=-1;frLast='';
   render();loadCovers();loadFriends(false);loadVideos();loadSbook();
