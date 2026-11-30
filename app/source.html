@@ -2076,7 +2076,12 @@ html body .cso-note>.cso-tp.r{right:-22px!important;bottom:-4px!important;left:a
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='80' preserveAspectRatio='none'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .22' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .55 0 0 0 0 .46 0 0 0 .9 -.52'/%3E%3C/filter%3E%3Crect width='240' height='80' filter='url(%23g)'/%3E%3C/svg%3E") 0 0/100% var(--csf) no-repeat,
     linear-gradient(180deg,rgba(255,255,255,.1),rgba(0,0,0,.28)) 0 0/100% var(--csf) no-repeat,
     url(shelf/walnut-h.webp) center 0/100% var(--csf) no-repeat,
-    linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.22) 30%,rgba(0,0,0,.08) 65%,rgba(0,0,0,0)) 0 var(--csf)/100% 26px no-repeat,
+    /* 11-30 사용자 지시: 원목이 유리보다 약 5cm 앞으로 튀어나옴 — 아래에서 올려다보이는 프레임 밑면(두께 12px, 안쪽으로 갈수록 어두움)과
+       그 밑면이 유리에 길게 드리우는 그림자(가까울수록 진하고 또렷, 멀수록 넓고 옅게) */
+    linear-gradient(180deg,rgba(255,214,160,.18) 0,rgba(255,214,160,0) 2px,rgba(14,7,2,.55) 3px,rgba(8,4,1,.82)) 0 var(--csf)/100% 12px no-repeat,
+    url(shelf/walnut-h.webp) center var(--csf)/100% 12px no-repeat,
+    linear-gradient(rgba(0,0,0,.72),rgba(0,0,0,.45) 12%,rgba(0,0,0,.22) 38%,rgba(0,0,0,.08) 70%,rgba(0,0,0,0)) 0 calc(var(--csf) + 12px)/100% 56px no-repeat,
+    linear-gradient(90deg,rgba(0,0,0,.35),rgba(0,0,0,0) 6%,rgba(0,0,0,0) 94%,rgba(0,0,0,.35)) 0 calc(var(--csf) + 12px)/100% 40px no-repeat,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.32'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/160px 160px,
     radial-gradient(60% 18% at 72% 88%,rgba(255,255,255,.07),transparent 70%),
     radial-gradient(40% 12% at 20% 70%,rgba(255,255,255,.05),transparent 70%),
