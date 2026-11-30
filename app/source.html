@@ -28,6 +28,7 @@ html body .sdcard .btn:not(.ghost):not([disabled]){background:#1F4637;border-col
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="002BOOK"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="002BOOK">
 <meta property="og:title" content="002BOOK — 꿈이 이루어지는 서재"><meta property="og:description" content="한 달에 책 한 권, 영화 두 편. 읽고 보고 쓰면서 중학교 3년을 채워 가는 나만의 서재">
@@ -3061,6 +3062,14 @@ html body .pc-stamp.pc-uk svg{display:block;width:100%!important;height:100%!imp
 html body .pc-sch .pc-stamp.pc-uk{display:block!important;position:relative!important;box-sizing:border-box!important;width:52px!important;height:62px!important;background:#FFFDF8!important;padding:3px!important;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.25);-webkit-mask:none!important;mask:none!important;overflow:hidden}
 html body .pc-sch .pc-stamp.pc-uk>span{width:100%!important;height:100%!important}
 html body .pc-sch .pc-stamp.pc-uk::before,html body .pc-sch .pc-stamp.pc-uk::after{display:none!important}
+/* 11-30 아이폰 '홈 화면에 추가'로 연 앱: 상태 표시줄(시계·배터리) 뒤를 머리띠와 같은 짙은 색으로 채워 흰 글자가 보이게 */
+@media (display-mode:standalone){body::before{background:#1B362A}html[data-theme="sky"] body::before{background:#7A9E30}}
+/* 아이폰 사파리에서 처음 열면 '홈 화면에 추가' 안내 띠(한 번 닫으면 다시 안 뜸) */
+.iosh{position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#FBF6EA;color:#2A2118;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:13.5px;line-height:1.45}
+.iosh img{width:40px;height:40px;border-radius:10px;flex:none}
+.iosh b{display:block;font-size:14px}
+.iosh svg{vertical-align:-3px}
+.iosh button{flex:none;margin-left:auto;border:0;background:none;color:#5A4536;font-size:20px;line-height:1;padding:4px 6px}
 /* 11-30 사용자 지시: 올리브 그린 색을 고르면 위·아래 메뉴바 전체를 올리브 그린으로. 글자는 짙은 풀색(대비 4.5:1 이상) */
 html[data-theme="sky"] .wrap .top.tnav,html[data-theme="sky"] .shopin .top{background:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.5px) 0 0/4px 4px,#7A9E30!important;box-shadow:0 3px 10px rgba(45,52,30,.3)!important;border-bottom-color:rgba(31,42,18,.25)!important}
 html[data-theme="sky"] body:has(.wrap.shopin) .nav{background:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.5px) 0 0/4px 4px,#7A9E30!important;border-top-color:rgba(31,42,18,.25)!important}
@@ -6127,6 +6136,16 @@ function renderLayers(){
 }
 
 /* ---------- 시작·로그인 ---------- */
+/* 11-30: 아이폰 사파리(카톡 등 앱 안 브라우저 제외)에서 아직 홈 화면 앱이 아니면 설치 안내를 한 번 보여 준다 */
+function iosHint(){try{const ua=navigator.userAgent||'';const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const sa=window.navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  if(!ios||sa||document.querySelector('.iosh')||localStorage.getItem('002iosh'))return;
+  const inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+  const d=document.createElement('div');d.className='iosh';d.setAttribute('role','note');
+  const share='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="공유"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  d.innerHTML=`<img src="/icons/apple-touch-icon.png" alt=""><span>${inapp?'<b>사파리에서 열어 주세요</b>오른쪽 아래 메뉴에서 [다른 브라우저로 열기 → Safari]를 고른 뒤 홈 화면에 추가할 수 있어요.':`<b>아이폰 앱처럼 쓰기</b>아래 ${share} 공유 → [홈 화면에 추가]를 누르면 앱처럼 열리고 알림도 받을 수 있어요.`}</span><button type="button" aria-label="안내 닫기">×</button>`;
+  d.querySelector('button').onclick=()=>{try{localStorage.setItem('002iosh','1')}catch(e){}d.remove()};
+  document.body.appendChild(d)}catch(e){}}
 async function enter(id,member){
   const [m,p,c]=await Promise.all([member?null:S.db.doc('members/'+id).get(),S.db.doc('progress/'+id).get(),S.db.doc('custom/'+id).get()]);
   if(!member){if(!m.exists)throw new Error('none');member=m.data()}
@@ -6135,7 +6154,7 @@ async function enter(id,member){
   S.progress=Object.assign({done:{},notes:{},qs:{},evalLog:[],drafts:{},picks:{}},p.exists?clone(p.data()):{});S.evals={};S.evals2={};S.essays={};S.evalView=null;S.orals={};S.orals2={};S.odoc={};S.oLoad={};S.oBusy={};S.oaud={};S.oralView=null;S.oralOff=null;S.oralHist=null;S.orSend=null;S.pushSt=null;
   S.custom=c.exists?clone(c.data()):null;if(S.custom)mFix(S.custom.items);
   S.mode=(S.me.mode==='custom'&&S.custom&&isPaid())?'custom':'base';
-  S.grade=GR.includes(S.me.grade)?S.me.grade:'중1';S.view='course';S.sheet=null;S.info=null;coursePersonal();fillAuto();setTimeout(()=>{cheerSend().catch(()=>{})},4000);setTimeout(()=>{vbFixCap().catch(()=>{})},2500);setTimeout(()=>{vbFixSay().catch(()=>{})},6000);try{if(actMark())saveProgress()}catch(e){}
+  S.grade=GR.includes(S.me.grade)?S.me.grade:'중1';S.view='course';S.sheet=null;S.info=null;coursePersonal();fillAuto();setTimeout(()=>{cheerSend().catch(()=>{})},4000);setTimeout(()=>{vbFixCap().catch(()=>{})},2500);setTimeout(iosHint,3000);setTimeout(()=>{vbFixSay().catch(()=>{})},6000);try{if(actMark())saveProgress()}catch(e){}
   S.adm={sec:null,sub:null,members:null,prog:{},open:null,to:'all',resets:[],tmp:{},adminIds:[]};
   S.fr=frNew();S.fam=famNew();S.gd={};S.askDraft='';S.askBusy=false;S.roadOpen=-1;frLast='';
   render();loadCovers();loadFriends(false);loadVideos();loadSbook();
