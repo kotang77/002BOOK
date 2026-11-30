@@ -2936,6 +2936,19 @@ html body .pc-stamp.pc-uk svg{display:block;width:100%!important;height:100%!imp
 html body .pc-sch .pc-stamp.pc-uk{display:block!important;position:relative!important;box-sizing:border-box!important;width:52px!important;height:62px!important;background:#FFFDF8!important;padding:3px!important;border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.25);-webkit-mask:none!important;mask:none!important;overflow:hidden}
 html body .pc-sch .pc-stamp.pc-uk>span{width:100%!important;height:100%!important}
 html body .pc-sch .pc-stamp.pc-uk::before,html body .pc-sch .pc-stamp.pc-uk::after{display:none!important}
+/* 11-30 사용자 지시: 올리브 그린 색을 고르면 위·아래 메뉴바 전체를 올리브 그린으로. 글자는 짙은 풀색(대비 4.5:1 이상) */
+html[data-theme="sky"] .wrap .top.tnav,html[data-theme="sky"] .shopin .top{background:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.5px) 0 0/4px 4px,#A4CC4A!important;box-shadow:0 3px 10px rgba(45,52,30,.3)!important;border-bottom-color:rgba(31,42,18,.25)!important}
+html[data-theme="sky"] body:has(.wrap.shopin) .nav{background:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1.5px) 0 0/4px 4px,#A4CC4A!important;border-top-color:rgba(31,42,18,.25)!important}
+html[data-theme="sky"] body:has(.wrap.shopin) .nav button{color:#33431A!important}
+html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true],html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true] svg{color:#1F2A12!important}
+html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true]{font-weight:700}
+html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true]::before{background:#1F2A12!important}
+html[data-theme="sky"] .top.tnav .brand span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#1F2A12}
+html[data-theme="sky"] .top.tnav .bdg,html[data-theme="sky"] .wrap .top.tnav .ti{color:#2A3815!important}
+html[data-theme="sky"] .wrap .top.tnav .seg{background:rgba(31,42,18,.12)!important;border-color:rgba(31,42,18,.3)!important}
+html[data-theme="sky"] .wrap .top.tnav .seg button{color:#2A3815!important}
+html[data-theme="sky"] .wrap .top.tnav .seg button[aria-pressed=true]{background:#FCFBF5!important;color:#1F2A12!important}
+html[data-theme="sky"] .top.tnav .tsep{background:rgba(31,42,18,.3)}
 </style>
 
 <div id="app"></div>
