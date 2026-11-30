@@ -1,0 +1,7 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><!-- Figma 「빅토리아풍 창틀 장식 (11-30)」 노드 155:3 -->
+<defs><radialGradient id="w" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#B07A48"/><stop offset=".6" stop-color="#7A4E2A"/><stop offset="1" stop-color="#4A2C14"/></radialGradient>
+<radialGradient id="c" cx="40%" cy="35%" r="65%"><stop offset="0" stop-color="#F3D48A"/><stop offset=".55" stop-color="#C79A4E"/><stop offset="1" stop-color="#7C5A22"/></radialGradient></defs>
+<rect x="1" y="1" width="38" height="38" rx="2" fill="url(#w)" stroke="#2E1A0B" stroke-width="1.2"/>
+<rect x="4" y="4" width="32" height="32" rx="1" stroke="#E8C79A" stroke-opacity=".35"/>
+<g transform="translate(20 20)" fill="#8A5A32" stroke="#2E1A0B" stroke-width=".6"><ellipse cx="0" cy="-9" rx="3.6" ry="6.2" transform="rotate(0)"/><ellipse cx="0" cy="-9" rx="3.6" ry="6.2" transform="rotate(45)"/><ellipse cx="0" cy="-9" rx="3.6" ry="6.2" transform="rotate(90)"/><ellipse cx="0" cy="-9" rx="3.6" ry="6.2" transform="rotate(135)"/><ellipse cx="0" cy="-9" rx="3.6" ry="6.2" transform="rotate(180)"/><ellipse cx="0" cy="-9" rx="3.6" ry="6.2" transform="rotate(225)"/><ellipse cx="0" cy="-9" rx="3.6" ry="6.2" transform="rotate(270)"/><ellipse cx="0" cy="-9" rx="3.6" ry="6.2" transform="rotate(315)"/>
+<circle r="5.4" fill="url(#c)" stroke="#5C3A12"/><circle r="2" cx="-1" cy="-1" fill="#F8E2A8" stroke="none" opacity=".7"/></g></svg>

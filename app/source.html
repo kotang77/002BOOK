@@ -2007,11 +2007,28 @@ body:has(.wrap.shopin) #legal a{color:inherit}
   background:linear-gradient(115deg,rgba(255,255,255,.16) 0 9%,transparent 9% 27%,rgba(255,255,255,.08) 27% 32%,transparent 32% 70%,rgba(159,196,200,.12));
   box-shadow:0 0 0 2px #3A2212,0 0 0 3px rgba(255,220,170,.22),inset 0 0 22px 8px rgba(0,0,0,.4)}
 .cso-glass>*{position:relative;z-index:1}
-/* 11-30 사용자 지시: 공지 종이를 15% 줄이고(글씨·여백까지 같은 비율), 둘레로 창 뒤 서재 안이 흐릿하게 더 잘 보이게 */
-.cso-glass>.cso-note{zoom:.85;margin:0 6px}
-.cso-glass{padding:46px calc(7.5% + 15px) 64px}
-.cso-glass::before{background:url(shelf/interview.webp) center 40%/cover no-repeat #3A2A1C;filter:blur(3.5px) brightness(.95) saturate(1.05)}
-.cso-glass::after{box-shadow:0 0 0 2px #3A2212,0 0 0 3px rgba(255,220,170,.22),inset 0 0 18px 4px rgba(0,0,0,.3)}
+/* 11-30 사용자 지시: 공지 종이(처음 크기의 약 90%)와 창 뒤 서재 안(흐릿하게).
+   창틀 = 1800년대 영국(빅토리아풍) 상점 창: 위 처마(코니스)와 덴틸(작은 이빨 모양 블록), 양옆 세로 홈을 판 기둥(플루팅),
+   네 모서리 로제트 블록, 아래 튀어나온 창턱과 그 밑 받침(코벨). 장식 그림은 Figma 「빅토리아풍 창틀 장식」(155:3 로제트, 155:25 코벨) */
+.cso-glass>.cso-note{zoom:.8925;margin:0 6px}
+.cso-glass{padding:72px calc(5.4% + 16px) 86px;border-radius:2px;box-shadow:0 14px 28px rgba(0,0,0,.55);
+  background:
+    linear-gradient(rgba(255,226,180,.35),rgba(255,226,180,0)) 0 14px/100% 1.5px no-repeat,
+    repeating-linear-gradient(90deg,#2E1A0B 0 3px,#8A5A32 3px 4px,#6B4322 4px 9px,#4A2C14 9px 10px) 0 15px/100% 9px no-repeat,
+    linear-gradient(#C89660,#8A5A32 35%,#5C3A1F 70%,#2E1A0B) 0 0/100% 14px no-repeat,
+    linear-gradient(#2E1A0B,#2E1A0B) 0 24px/100% 2px no-repeat,
+    repeating-linear-gradient(90deg,rgba(20,10,4,.45) 0 2px,rgba(255,220,170,.16) 2px 3px,rgba(0,0,0,0) 3px 6px) 5px 46px/15px calc(100% - 104px) no-repeat,
+    repeating-linear-gradient(90deg,rgba(20,10,4,.45) 0 2px,rgba(255,220,170,.16) 2px 3px,rgba(0,0,0,0) 3px 6px) calc(100% - 5px) 46px/15px calc(100% - 104px) no-repeat,
+    linear-gradient(rgba(255,230,190,.45),rgba(255,230,190,0)) 0 calc(100% - 34px)/100% 2px no-repeat,
+    linear-gradient(#C89660,#8A5A32 45%,#3A2212) 0 calc(100% - 22px)/100% 12px no-repeat,
+    linear-gradient(#10241B,#10241B) 0 100%/100% 22px no-repeat,
+    url(shelf/walnut.webp) center/cover #5C3A1F}
+.cso-glass::before{inset:48px 26px 60px;background:url(shelf/interview.webp) center 40%/cover no-repeat #3A2A1C;filter:blur(3.5px) brightness(.95) saturate(1.05)}
+.cso-glass::after{inset:48px 26px 60px;box-shadow:0 0 0 2px #2E1A0B,0 0 0 4px #8A5A32,0 0 0 5px rgba(255,220,170,.3),0 0 0 6px #2E1A0B,inset 0 0 18px 4px rgba(0,0,0,.3)}
+.cso-vic{position:absolute;inset:0;z-index:2;pointer-events:none}
+.cso-vic b{position:absolute;width:26px;height:26px;background:url(shelf/vic-rosette.svg) center/100% 100% no-repeat}
+.cso-vic .r1{left:0;top:26px}.cso-vic .r2{right:0;top:26px}.cso-vic .r3{left:0;bottom:34px}.cso-vic .r4{right:0;bottom:34px}
+.cso-vic .c1,.cso-vic .c2{width:17px;height:22px;bottom:0;background-image:url(shelf/vic-corbel.svg)}.cso-vic .c1{left:18%}.cso-vic .c2{right:18%}
 .cso-note,.cso-sv{position:relative;background:#FBF6EA;color:#2A2118;box-shadow:0 8px 18px rgba(0,0,0,.4)}
 .cso-note{padding:26px 18px 22px;margin:0 6px;transform:rotate(-1.1deg)}.cso-note>.cso-tp{position:absolute;bottom:-10px;width:66px;height:21px;background:rgba(236,220,160,.78);box-shadow:0 1px 2px rgba(0,0,0,.18)}.cso-tp.l{left:16px;transform:rotate(6deg)}.cso-tp.r{right:16px;transform:rotate(-7deg)}
 .cso-sv{padding:22px 16px 16px}
@@ -4722,7 +4739,7 @@ function storyNoteHTML(){
       <p class="cso-r"><i>기록</i><span>자라며 만난 좋은 책의 아름다운 구절을 모으고, 이어지는 영화로 <b>생각의 힘</b>을 차곡차곡 정리합니다</span></p>
     </div>
     <p class="cso-s">행복한 사람으로 자라기를 바라며 · 영원이북 드림</p><i class="cso-tp l" aria-hidden="true"></i><i class="cso-tp r" aria-hidden="true"></i>
-  </section></div>`;
+  </section><i class="cso-vic" aria-hidden="true"><b class="r1"></b><b class="r2"></b><b class="r3"></b><b class="r4"></b><b class="c1"></b><b class="c2"></b></i></div>`;
 }
 /* ---------- 맞춤형 설정 ---------- */
 const LV=['쉬움','보통','어려움'];const LEN=['얇게 (200쪽 이하)','보통','두껍게 (350쪽 이상)'];

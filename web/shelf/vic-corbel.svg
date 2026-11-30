@@ -1,0 +1,5 @@
+<svg width="26" height="34" viewBox="0 0 26 34" fill="none" xmlns="http://www.w3.org/2000/svg"><!-- Figma 노드 155:25 -->
+<defs><linearGradient id="k" x1="1" y1="0" x2="25" y2="0" gradientUnits="userSpaceOnUse"><stop stop-color="#4A2C14"/><stop offset=".45" stop-color="#9A6A3E"/><stop offset="1" stop-color="#4A2C14"/></linearGradient></defs>
+<path d="M1 0H25V5H23C23 12 18 14 18 20C18 26 21 28 21 31C21 33 19 34 13 34C7 34 5 33 5 31C5 28 8 26 8 20C8 14 3 12 3 5H1V0Z" fill="url(#k)" stroke="#2E1A0B"/>
+<path d="M13 9C10 13 10 17 13 21C16 17 16 13 13 9Z" fill="#C79A4E" stroke-width=".6" stroke="#5C3A12"/>
+<circle cx="13" cy="27" r="2.2" fill="#C79A4E" stroke-width=".6" stroke="#5C3A12"/></svg>
