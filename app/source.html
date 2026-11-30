@@ -2041,6 +2041,30 @@ body:has(.wrap.shopin) #legal a{color:inherit}
 .ntc-story .cso-glass::before{inset:0;filter:none}
 .ntc-story .cso-glass::after{inset:0;border:0;border-image:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
 .ntc-story .cso-vic{inset:0}
+/* 11-30 사용자 지시: 제목 '002BOOK 이야기'는 화면에서 빼고(읽기 프로그램용으로만 남김), 공지에 가려지지 않는 위·양옆·아래가 예쁜 서점 풍경
+   (Figma 158:2 → shelf/shop-story.webp: 펜던트 조명·꼬마전구·담쟁이 책장·러그·찻잔·잠자는 고양이).
+   유리는 실사처럼: 가는 먼지 결, 위쪽 반사광, 굵고 가는 사선 반사, 아래쪽 옅은 손때, 가장자리 빛. 종이는 실사 종이 결(Figma 158:3 → shelf/paper.webp) */
+.csst .ph h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0;padding:0}
+.csst .ph{min-height:44px}
+.panel.cso.csst{background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.32'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/160px 160px,
+    radial-gradient(60% 18% at 72% 88%,rgba(255,255,255,.07),transparent 70%),
+    radial-gradient(40% 12% at 20% 70%,rgba(255,255,255,.05),transparent 70%),
+    linear-gradient(115deg,transparent 0 5%,rgba(255,255,255,.17) 5% 13%,rgba(255,255,255,.05) 13% 15%,transparent 15% 23%,rgba(255,255,255,.1) 23% 25%,transparent 25% 66%,rgba(255,255,255,.06) 66% 73%,transparent 73%),
+    linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 14%,rgba(255,255,255,0) 86%,rgba(255,255,255,.06)),
+    linear-gradient(90deg,rgba(120,170,160,.16),rgba(150,190,196,.05) 8%,rgba(150,190,196,.05) 92%,rgba(120,170,160,.16)),
+    url(shelf/shop-story.webp) center 0/cover no-repeat #3A2A1C!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.22),inset 0 0 40px rgba(0,0,0,.25)}
+.csst .cso-glass{padding:84px 20px 120px}
+.csst .cso-vic{background:
+    linear-gradient(115deg,transparent 0 9%,rgba(255,255,255,.1) 9% 15%,rgba(255,255,255,.03) 15% 17%,transparent 17% 26%,rgba(255,255,255,.05) 26% 28%,transparent 28%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.32'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/160px 160px;opacity:.9}
+/* 실사 종이: 종이 결 사진 + 가장자리 살짝 누렇게, 유리에 눌려 붙은 미세한 굴곡 */
+.cso-note{background:radial-gradient(120% 90% at 50% 45%,rgba(255,255,255,0) 60%,rgba(170,130,70,.12)),linear-gradient(170deg,rgba(255,255,255,.18),rgba(255,255,255,0) 30%,rgba(120,90,40,.05) 75%,rgba(255,255,255,.08)),url(shelf/paper.webp) center/cover #F6EFDF!important}
+/* 실사 테이프: 반투명 종이 테이프, 톱니처럼 뜯긴 양 끝, 표면 광택 */
+.cso-note::before,.cso-note::after,.cso-note>.cso-tp{background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0) 45%,rgba(0,0,0,.04)),rgba(236,220,160,.8)!important;
+  clip-path:polygon(0 8%,4% 0,8% 10%,12% 2%,88% 0,92% 9%,96% 1%,100% 8%,98% 30%,100% 52%,97% 72%,100% 92%,96% 100%,92% 92%,88% 100%,12% 98%,8% 92%,4% 100%,0 94%,3% 74%,0 52%,2% 30%);
+  box-shadow:none!important;-webkit-backdrop-filter:blur(.5px);backdrop-filter:blur(.5px)}
 .cso-glass>.cso-note{box-shadow:0 1px 1px rgba(0,0,0,.25),0 6px 10px rgba(0,0,0,.28),0 16px 24px -8px rgba(0,0,0,.35)}
 .cso-note,.cso-sv{position:relative;background:#FBF6EA;color:#2A2118;box-shadow:0 8px 18px rgba(0,0,0,.4)}
 .cso-note{padding:26px 18px 22px;margin:0 6px;transform:rotate(-1.1deg)}.cso-note>.cso-tp{position:absolute;bottom:-10px;width:66px;height:21px;background:rgba(236,220,160,.78);box-shadow:0 1px 2px rgba(0,0,0,.18)}.cso-tp.l{left:16px;transform:rotate(6deg)}.cso-tp.r{right:16px;transform:rotate(-7deg)}
@@ -4735,7 +4759,7 @@ async function loadInfo(){
 const EMDOM=['naver.com','gmail.com','daum.net','hanmail.net','kakao.com','nate.com'];
 /* 11-28 사용자 지시: 상단 002BOOK을 누르면 '만든 이유'를 맞춤 코스 공지(COMING SOON)와 같은 모양으로 */
 function storyHTML(){
-  return `<div class="panel cso"><div class="ph"><h2>002BOOK 이야기</h2><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>
+  return `<div class="panel cso csst"><div class="ph"><h2>002BOOK 이야기</h2><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>
   ${storyNoteHTML()}</div>`;
 }
 function storyNoteHTML(){
