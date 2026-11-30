@@ -2135,9 +2135,11 @@ html img.pth.fitd.fitd{height:auto!important;aspect-ratio:152/225!important;obje
 .vpg.vbzp .vbz-h small{color:#F6D58E}.vpg.vbzp .vbz-bar li{background:rgba(255,246,232,.3)}.vpg.vbzp .vbz-bar li.on{background:#F6D58E}
 .vpg.vbzp .vbz-nav .btn.ghost{background:rgba(255,246,232,.9);color:#3A2F28;border-color:transparent}.vpg.vbzp .vbz-skip{color:rgba(255,246,232,.85)}
 .vpg:not(.vbzp):not(.vbzb){background:#FBF1EA}
-.vpg.vbzb{background:linear-gradient(rgba(24,15,9,.42),rgba(24,15,9,.12) 30%,rgba(24,15,9,.1) 70%,rgba(24,15,9,.38)),url(shelf/interview.webp) center/cover no-repeat #2A1D14;min-height:calc(100svh - var(--vbtop,128px));box-sizing:border-box;padding:4.5vh 9% 4.5vh;display:flex;flex-direction:column}
-.vpg.vbzb .vbwin{flex:1 1 auto;min-height:0;max-height:calc(100svh - var(--vbtop,128px) - 9vh);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#FBF1EA;border-radius:10px;box-shadow:0 14px 38px rgba(0,0,0,.5),0 0 0 1px rgba(255,246,232,.25);padding:12px 12px 16px}
-@media (min-width:720px){.vpg.vbzb{padding:4vh 0;align-items:center}.vpg.vbzb .vbwin{width:min(560px,82%)}}
+.vpg.vbzb{background:linear-gradient(rgba(24,15,9,.42),rgba(24,15,9,.12) 30%,rgba(24,15,9,.1) 70%,rgba(24,15,9,.38)),url(shelf/interview.webp) center/cover no-repeat #2A1D14;min-height:calc(100svh - var(--vbtop,128px));box-sizing:border-box;padding:3vh 9% 3vh;display:flex;flex-direction:column}
+.vpg.vbzb .vbwin{flex:1 1 auto;min-height:0;max-height:calc(100svh - var(--vbtop,128px) - 6vh);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#FBF1EA;border-radius:10px;box-shadow:0 14px 38px rgba(0,0,0,.5),0 0 0 1px rgba(255,246,232,.25);padding:12px 12px 16px}
+.vpg.vbzb .vbwin .ph{padding-bottom:6px}.vpg.vbzb .vbwin .ph h2{font-size:17px}
+.vpg.vbzb .vphw{--bh:calc(100svh - var(--vbtop,128px) - 6vh - 74px);width:min(100%,calc(var(--bh)*390/844));max-width:none;height:auto;aspect-ratio:390/844}
+@media (min-width:720px){.vpg.vbzb{padding:3vh 0;align-items:center}.vpg.vbzb .vbwin{width:min(560px,82%)}}
 .vbz-tr{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:10px 32px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .vbz-tr::-webkit-scrollbar{display:none}
 .vbz-c{flex:0 0 calc(100% - 4px);max-width:420px;scroll-snap-align:center;position:relative;background:#FBF8EE;border-radius:6px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:10px;
@@ -3462,7 +3464,7 @@ function vbFit(){cvFit();document.querySelectorAll('.vpw').forEach(w=>{const p=w
    휴대폰 비전보드 탭은 보드가 제목 아래~하단 메뉴 위를 꽉 채우고, 전체 보기는 화면 전체를 채운다.
    보드(390×844 기준)는 잘리지 않게 작은 쪽 배율로 줄이고, 남는 가로·세로는 조각들의 자리를 비율대로 벌려 빈 띠 없이 채운다(크기·글자는 그대로라 찌그러지지 않음). 저장 이미지는 그대로 390×844 */
 function vbFill(w){const p=w.firstElementChild;if(!p)return;
-  const full=!!w.closest('#vbfull'),nav=document.querySelector('nav.nav'),tab=!full&&!!w.closest('main')&&innerWidth<720&&!!nav;
+  const full=!!w.closest('#vbfull'),nav=document.querySelector('nav.nav'),tab=!full&&!!w.closest('main')&&innerWidth<720&&!!nav&&!w.closest('.vbwin');/* 11-30: 창 안의 보드는 휴대폰 비율 그대로 한 화면에 */
   if(tab){const nh=nav.getBoundingClientRect().height,tb=document.querySelector('.top'),th=tb?tb.getBoundingClientRect().height:0;
     const top=w.getBoundingClientRect().top+scrollY,hmin=innerHeight-nh-th-16;let h=innerHeight-nh-top-10;if(h<hmin*.7)h=hmin;
     w.classList.add('fit');w.style.height=Math.max(240,Math.round(h))+'px'}
