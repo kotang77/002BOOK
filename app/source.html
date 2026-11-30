@@ -2054,6 +2054,11 @@ body:has(.wrap.shopin) #legal a{color:inherit}
 .csst .csplate::before,.csst .csplate::after{content:"";position:absolute;top:50%;width:4px;height:4px;margin-top:-2px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#E9CF8A,#6E5220 70%);box-shadow:0 .5px 0 rgba(255,240,190,.4)}
 .csst .csplate::before{left:5px}.csst .csplate::after{right:5px}
 .csst .csplate b,.csst .csplate small{color:#1C1306;text-shadow:0 1px 0 rgba(255,236,176,.55),0 -.5px 0 rgba(0,0,0,.45);line-height:1;white-space:nowrap}
+/* 11-30 사용자 지시: 테이프는 종이 네 모서리에 모서리 선 방향(대각선 45°)으로 붙인다 */
+html body .cso-note::before{left:-22px!important;top:-4px!important;right:auto!important;transform:rotate(-45deg)!important}
+html body .cso-note::after{right:-22px!important;top:-4px!important;left:auto!important;transform:rotate(45deg)!important}
+html body .cso-note>.cso-tp.l{left:-22px!important;bottom:-4px!important;right:auto!important;transform:rotate(45deg)!important}
+html body .cso-note>.cso-tp.r{right:-22px!important;bottom:-4px!important;left:auto!important;transform:rotate(-45deg)!important}
 .csst .csplate b{font:700 15px/1 'Noto Serif KR',serif;letter-spacing:.04em}
 .csst .csplate small{font:500 8.5px/1 'Noto Serif KR',serif;font-style:italic;letter-spacing:.16em;opacity:.88}
 /* 11-30 사용자 지시: 시트 위쪽 띠(손잡이·닫기 버튼 자리)는 서재 책장과 같은 원목 프레임(shelf/walnut-h.webp), 아래 가장자리에 몰딩 선과 유리 위 그림자 */
@@ -4812,7 +4817,7 @@ const PPICK=['제목·표지','친구·가족 추천','선생님 추천','수상
 function customHTML(){
   const p=S.me.prefs||{};const g=new Set(p.genres||[]);
   const multi=(f,arr)=>{const st=new Set(p[f]||[]);return `<div class="chips">${arr.map(v=>`<button class="chip" data-act="prefm" data-f="${f}" data-v="${v}" aria-pressed="${st.has(v)}">${v}</button>`).join('')}</div>`};
-  return `<div class="panel cso"><div class="ph"><h2>맞춤 코스</h2><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>
+  return `<div class="panel cso csst"><div class="ph"><h2>맞춤 코스</h2><span class="csplate" aria-hidden="true"><b>002Book Story</b><small>Since 2026</small></span><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>
   <div class="cso-glass">
   <section class="cso-note" aria-label="맞춤 코스 준비 안내">
     <p class="cso-k">COMING SOON</p>
@@ -4826,8 +4831,7 @@ function customHTML(){
       <p class="cso-r"><i>언제</i><span>오픈 일정은 공지로 알려 드릴게요</span></p>
     </div>
     <p class="cso-s">그때까지는 기본 코스로 만나요 · 영원이북 드림</p><i class="cso-tp l" aria-hidden="true"></i><i class="cso-tp r" aria-hidden="true"></i>
-  </section>
-  </div></div>`;
+  </section><i class="cso-vic" aria-hidden="true"><b class="r1"></b><b class="r2"></b><b class="r3"></b><b class="r4"></b><b class="c1"></b><b class="c2"></b></i></div></div>`;
 }
 async function build(){
   if(!S.sample||S.building)return;
