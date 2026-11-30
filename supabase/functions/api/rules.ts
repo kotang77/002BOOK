@@ -23,9 +23,10 @@ export async function related(uid: string): Promise<Set<string>> {
   const set = new Set<string>();
   const { data: fam } = await sb.from('docs').select('data').eq('parent', 'family')
     .or(`data->>parent.eq.${uid},data->>child.eq.${uid}`);
-  for (const r of fam ?? []) {
-    const d = r.data as Record<string, string>;
-    if (d.status === 'accepted') set.add(d.parent === uid ? d.child : d.parent);
+  {
+    const acc = (fam ?? []).map((r) => r.data as Record<string, string>).filter((d) => d.status === 'accepted');
+    const g = await gradesOf([...new Set(acc.flatMap((d) => [d.parent, d.child]))]);
+    for (const d of acc) if (famGradeOk(g.get(d.parent) ?? '', g.get(d.child) ?? '')) set.add(d.parent === uid ? d.child : d.parent);
   }
   const { data: fr } = await sb.from('docs').select('data').eq('parent', FRIENDS)
     .or(`data->>a.eq.${uid},data->>b.eq.${uid}`);
@@ -46,6 +47,28 @@ export async function friendGradeOk(a: string, b: string): Promise<boolean> {
   const ga = g(a), gb = g(b);
   return !(mid(ga) || mid(gb)) || ga === gb;
 }
+/** 11-30 사용성 점검: 가족은 부모 쪽이 성인 보호자(아빠·엄마·선생님·부모)이고 자녀 쪽이 학생(중1~3·기타)일 때만 성립.
+ *  학생끼리 부모·자녀로 묶여 다른 학생의 기록·리포트를 받는 일을 막는다. 예전에 잘못 맺어진 연결도 읽기·리포트에서 무시한다 */
+const PARENT_G = ['아빠', '엄마', '선생님', '부모'];
+const gradeCache = new Map<string, { at: number; g: string }>();
+async function gradesOf(ids: string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>(), miss: string[] = [];
+  for (const id of ids) { const c = gradeCache.get(id); if (c && Date.now() - c.at < 30_000) out.set(id, c.g); else miss.push(id); }
+  if (miss.length) {
+    const { data } = await sb.from('docs').select('id,data').eq('parent', 'members').in('id', miss);
+    for (const id of miss) {
+      const g = String(((data ?? []).find((r) => r.id === id)?.data as Record<string, unknown> | undefined)?.grade ?? '');
+      gradeCache.set(id, { at: Date.now(), g }); out.set(id, g);
+    }
+  }
+  return out;
+}
+export const famGradeOk = (pg: string, cg: string) => PARENT_G.includes(pg) && (/^중[1-3]$/.test(cg) || cg === '기타');
+export async function famPairOk(parent: string, child: string): Promise<boolean> {
+  if (!parent || !child || parent === child) return false;
+  const g = await gradesOf([parent, child]);
+  return famGradeOk(g.get(parent) ?? '', g.get(child) ?? '');
+}
 /** 가족(부모·자녀)으로 연결된 회원만 */
 const famCache = new Map<string, { at: number; set: Set<string> }>();   // 목록 조회 때 줄마다 DB를 다시 읽지 않게 5초 기억
 export async function familyOf(uid: string): Promise<Set<string>> {
@@ -53,9 +76,10 @@ export async function familyOf(uid: string): Promise<Set<string>> {
   const set = new Set<string>();
   const { data: fam } = await sb.from('docs').select('data').eq('parent', 'family')
     .or(`data->>parent.eq.${uid},data->>child.eq.${uid}`);
-  for (const r of fam ?? []) {
-    const d = r.data as Record<string, string>;
-    if (d.status === 'accepted') set.add(d.parent === uid ? d.child : d.parent);
+  {
+    const acc = (fam ?? []).map((r) => r.data as Record<string, string>).filter((d) => d.status === 'accepted');
+    const g = await gradesOf([...new Set(acc.flatMap((d) => [d.parent, d.child]))]);
+    for (const d of acc) if (famGradeOk(g.get(d.parent) ?? '', g.get(d.child) ?? '')) set.add(d.parent === uid ? d.child : d.parent);
   }
   famCache.set(uid, { at: Date.now(), set });
   return set;
@@ -217,8 +241,9 @@ export async function canWrite(ctx: Ctx, kind: WriteKind, path: string, existing
     }
     case 'family':
       if (kind === 'delete') return od.parent === me || od.child === me || ctx.admin;
-      if (!existing) return (nd.parent === me || nd.child === me) && (nd.status === 'pending' || ctx.admin);
-      return od.parent === me || od.child === me;
+      if (!existing) return (nd.parent === me || nd.child === me) && (nd.status === 'pending' || ctx.admin) && await famPairOk(String(nd.parent), String(nd.child));
+      if (!(od.parent === me || od.child === me) || nd.parent !== od.parent || nd.child !== od.child) return false;
+      return nd.status !== 'accepted' || od.status === 'accepted' || ((od.child === me || ctx.admin) && await famPairOk(String(od.parent), String(od.child)));
     case FRIENDS:
       if (kind === 'delete') return [od.a, od.b, od.from, od.to].includes(me) || ctx.admin;
       if (!existing) return [nd.a, nd.b, nd.from, nd.to].includes(me) && (ctx.admin || await friendGradeOk(String(nd.a), String(nd.b)));

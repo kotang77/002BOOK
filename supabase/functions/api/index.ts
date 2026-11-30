@@ -3,7 +3,7 @@
 import {
   ADMIN_ID, cors, env, escHtml, fail, HttpErr, mailShell, pbkdf2, randHex, randToken, safeEq, sb, sendMail, sha256hex, SITE, tempPassword,
 } from './lib.ts';
-import { canRead, canWrite, Ctx, redact, Row, sanitize } from './rules.ts';
+import { canRead, canWrite, Ctx, famPairOk, redact, Row, sanitize } from './rules.ts';
 import { sampleAI } from './ai.ts';
 import { payConfirm, payPlans, payReady } from './pay.ts';
 import { addSub, pushTo, removeSub, vapid } from './push.ts';
@@ -160,7 +160,7 @@ async function guardianMail(id: string, nick: string, gName: string, gEmail: str
 const WELCOME = `한 권의 책과 두 편의 영화, 아이와 함께 읽는 시간
 
 시작 · 두 아들과 초등학교 4학년부터 고등학교 1학년까지 함께 독서 수업을 했습니다
-지금 · 그 두 아들이 이제 대학생이 되었습니다
+지금 · 그 두 아들이 이제 어엿한 대학생이 되었습니다
 이유 · 막내딸이 중학생이 되며, 독서수업을 더 체계적이고 효율적으로 이어 가려고 만들었습니다
 함께 · 같은 책을 읽고 같은 영화를 보며 나눈 시간들이 아이에게는 훌륭한 밑거름, 부모에게는 아름다운 추억이 되기를
 기록 · 자라며 만난 좋은 책의 아름다운 구절을 모으고, 이어지는 영화로 생각의 힘을 차곡차곡 정리합니다
@@ -413,8 +413,9 @@ async function deleteAll(id: string) {
  * ================================================================ */
 async function familyAdults(uid: string): Promise<string[]> {
   const { data } = await sb.from('docs').select('data').eq('parent', 'family').eq('data->>child', uid);
-  const ids = (data ?? []).map((r: { data: Record<string, string> }) => r.data).filter((d) => d.status === 'accepted' && d.parent && d.parent !== uid).map((d) => d.parent);
-  return [...new Set(ids)];
+  const ids = [...new Set((data ?? []).map((r: { data: Record<string, string> }) => r.data).filter((d) => d.status === 'accepted' && d.parent && d.parent !== uid).map((d) => d.parent))];
+  const ok = await Promise.all(ids.map((id) => famPairOk(id, uid)));   // 11-30: 성인 보호자에게만 리포트
+  return ids.filter((_, n) => ok[n]);
 }
 async function oralReport(ctx: Ctx, b: Record<string, unknown>) {
   const uid = need(ctx);
@@ -437,6 +438,7 @@ async function oralReport(ctx: Ctx, b: Record<string, unknown>) {
   const title = String(d.title ?? ''), gm = `${d.g ?? ''} ${d.m ?? ''}`.trim();
   const t1 = Number(d.firstTotal ?? 0), t2 = Number(d.total ?? 0);
   const nItems = Object.keys((d.scores ?? {}) as Record<string, unknown>).length, up = d.up == null ? null : Number(d.up);
+  const skipN = (Array.isArray(d.answers) ? d.answers as Record<string, unknown>[] : []).filter((x) => x && x.shSkip).length;   // 11-30: 따라 읽기를 건너뛴 질문 수
   const fname = String(b.filename ?? 'oral-report.pdf').replace(/[\\/:*?"<>|]/g, '').slice(0, 80) || 'oral-report.pdf';
   const accs = await Promise.all(ids.map((id) => account(id)));
   const emails = accs.map((a) => a?.email).filter((e): e is string => !!e && EMAIL_RE.test(e));
@@ -447,7 +449,8 @@ async function oralReport(ctx: Ctx, b: Record<string, unknown>) {
        <table style="border-collapse:collapse;margin:10px 0;font-size:15px"><tr><td style="padding:6px 12px;border:1px solid #DCCFBB">1차 총점</td><td style="padding:6px 12px;border:1px solid #DCCFBB"><b>${t1}</b>점</td></tr>
        <tr><td style="padding:6px 12px;border:1px solid #DCCFBB">2차 총점</td><td style="padding:6px 12px;border:1px solid #DCCFBB"><b>${t2}</b>점 (${t2 - t1 >= 0 ? '+' : ''}${t2 - t1})</td></tr>
        ${up == null ? '' : `<tr><td style="padding:6px 12px;border:1px solid #DCCFBB">나아진 영역</td><td style="padding:6px 12px;border:1px solid #DCCFBB"><b>${up}</b> / ${nItems}</td></tr>`}</table>
-       <p style="font-size:13px;color:#6F6155">영역마다 수준(시작·발전·도달·숙달·탁월)을 매겨 환산했어요. 모든 영역이 '도달'(학년 기대 수준)이면 70점이에요. 발음, 성량, 억양, 표정, 자신감은 평가하지 않아요.</p>
+       <p style="font-size:13px;color:#6F6155">영역마다 40~100점을 1점 단위로 매겨 배점만큼 더했어요. 70점 안팎이 '도달'(학년 기대 수준)이에요. 발음, 성량, 억양, 표정, 자신감은 평가하지 않아요.</p>
+       ${skipN ? `<p style="color:#9A3B2E">마이크·음성 인식 문제로 모범 답안 따라 읽기를 ${skipN}개 질문에서 건너뛰었어요. 다음에는 마이크 상태를 함께 확인해 주세요.</p>` : ''}
        ${d.teacher ? `<p style="background:#EEF5EC;padding:10px 12px;border-radius:8px">${escHtml(d.teacher)}</p>` : ''}
        <p>1차·2차 대답 첨삭과 성장 분석은 <b>첨부한 PDF 리포트</b>에 있어요. 002BOOK에 로그인하면 자녀 화면에서 녹음도 들어 볼 수 있어요.</p>
        <p style="font-size:12px;color:#6F6155">이 리포트는 생성형 AI(Anthropic Claude)가 작성한 평가예요. 가족으로 연결된 보호자에게만 보내요.</p>`),
@@ -456,7 +459,7 @@ async function oralReport(ctx: Ctx, b: Record<string, unknown>) {
   } catch (e) { mailErr = e instanceof HttpErr ? e.code : 'mail_failed'; console.log('oral report mail failed', String(e)); }
   const at = Date.now(); let pushed = 0;
   for (const x of to) {
-    const text = `${nick} 학생의 ${gm} 「${title}」 말하기 테스트: 1차 ${t1}점 → 2차 ${t2}점 (${t2 - t1 >= 0 ? '+' : ''}${t2 - t1})${up == null ? '' : `, 나아진 영역 ${up}개`}`;
+    const text = `${nick} 학생의 ${gm} 「${title}」 말하기 테스트: 1차 ${t1}점 → 2차 ${t2}점 (${t2 - t1 >= 0 ? '+' : ''}${t2 - t1})${up == null ? '' : `, 나아진 영역 ${up}개`}${skipN ? `, 따라 읽기 건너뜀 ${skipN}개` : ''}`;
     await writeRow(`alerts/${x.id}_${uid}_${at}_oral`, { to: x.id, from: uid, fromNick: nick, title: '말하기 테스트 리포트', text, at }, uid, null);
     pushed += await pushTo(x.id, { title: '002BOOK 말하기 테스트 리포트', body: text, url: '/', tag: 'oral-' + uid + '-' + key });
   }
@@ -630,7 +633,7 @@ async function handle(req: Request, b: Record<string, unknown>) {
     }
     case 'push.unsub': { const uid = need(ctx); await removeSub(uid, b.endpoint ? String(b.endpoint) : undefined); return { ok: true }; }
     case 'push.test': { const uid = need(ctx); return { sent: await pushTo(uid, { title: '002BOOK 알림 확인', body: '이제 이 기기에서 002BOOK 알림을 받을 수 있어요.', url: '/' }) }; }
-    case 'oral.state': case 'oral.save1': case 'oral.shadow': case 'oral.thinkDone': case 'oral.ans2': case 'oral.prep2': case 'oral.finalize':
+    case 'oral.state': case 'oral.save1': case 'oral.shadow': case 'oral.shadowSkip': case 'oral.thinkDone': case 'oral.ans2': case 'oral.prep2': case 'oral.finalize':
       return oralOp(String(b.op), need(ctx), b, { read: readRow, write: writeRow });
     case 'oral.report': return oralReport(ctx, b);
 

@@ -1,0 +1,34 @@
+<svg width="800" height="56" viewBox="0 0 800 56" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Figma 「포스트잇 말림 — 아래 끝 (11-30)」(파일 4llZFNYyHimCu8ePb9k3Mq, 노드 152:2)에서 내보냄 -->
+<g clip-path="url(#c)">
+<path d="M0 0H800V17C800 23.08 620.92 28 400 28C179.08 28 0 23.08 0 17V0Z" fill="url(#g0)"/>
+<g filter="url(#f)">
+<path d="M0 17C0 23.08 179.08 28 400 28C620.92 28 800 23.08 800 17V33C800 39.08 620.92 44 400 44C179.08 44 0 39.08 0 33V17Z" fill="url(#g1)"/>
+</g>
+<path d="M0 17C0 23.08 179.08 28 400 28C620.92 28 800 23.08 800 17" stroke="#6B4D05" stroke-opacity="0.32" vector-effect="non-scaling-stroke"/>
+<path d="M40 22.5C140 27.5 239.08 32 400 32C560.92 32 660 27.5 760 22.5" stroke-width="1.6" stroke-linecap="round" stroke="#FFFFF2" stroke-opacity="0.75" vector-effect="non-scaling-stroke"/>
+</g>
+<defs>
+<filter id="f" x="-5" y="15" width="810" height="37" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="3"/>
+<feGaussianBlur stdDeviation="2.5"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.38 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="e"/>
+<feBlend mode="normal" in="SourceGraphic" in2="e" result="shape"/>
+</filter>
+<linearGradient id="g0" x1="400" y1="0" x2="400" y2="28" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6E4F00" stop-opacity="0"/>
+<stop offset="0.55" stop-color="#6E4F00" stop-opacity="0.08"/>
+<stop offset="1" stop-color="#664700" stop-opacity="0.3"/>
+</linearGradient>
+<linearGradient id="g1" x1="400" y1="17" x2="400" y2="44" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFF9D1"/>
+<stop offset="0.35" stop-color="#FDE88C"/>
+<stop offset="0.8" stop-color="#F1D157"/>
+<stop offset="1" stop-color="#DBB538"/>
+</linearGradient>
+<clipPath id="c"><rect width="800" height="56" fill="white"/></clipPath>
+</defs>
+</svg>

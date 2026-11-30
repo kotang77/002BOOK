@@ -69,4 +69,13 @@ ok('가입 신청', 'result' in api('db.set', C3, path='clubmem/' + mid, data={'
 ok('신청자는 스스로 멤버가 못 됨', code(api('db.update', C3, path='clubmem/' + mid, data={'status': 'member'})) == 'permission_denied')
 ok('모임 관리자가 승인', 'result' in api('db.update', S1, path='clubmem/' + mid, data={'status': 'member'}))
 ok('멤버 상태 확인', api('db.get', C3, path='clubmem/' + mid)['result']['data']['status'] == 'member')
+# 11-30 가족: 성인 보호자 ↔ 학생만
+fa, fb = U + 'a', U + 'b'
+ok('학생이 다른 학생의 부모로 가족 요청 못 함', code(api('db.set', S1, path='family/' + fa + '__' + fb, data={'parent': fa, 'child': fb, 'status': 'pending', 'at': 1})) == 'permission_denied')
+ok('학생이 자기를 부모로 적은 요청을 받아도 수락 불가(만들기부터 막힘)', api('db.get', S2, path='family/' + fa + '__' + fb).get('result') is None)
+P1 = mk(U + 'm', '엄마', '1980-01')
+ok('엄마 → 학생 가족 요청', 'result' in api('db.set', P1, path='family/' + U + 'm__' + fb, data={'parent': U + 'm', 'child': fb, 'status': 'pending', 'at': 1}))
+ok('학생이 수락', 'result' in api('db.update', S2, path='family/' + U + 'm__' + fb, data={'status': 'accepted'}))
+ok('보호자는 자녀 진도를 읽음', 'result' in api('db.get', P1, path='progress/' + fb) and code(api('db.get', P1, path='progress/' + fb)) is None)
+ok('엄마가 다른 엄마를 자녀로 못 맺음', code(api('db.set', P1, path='family/' + U + 'm__kotang77', data={'parent': U + 'm', 'child': 'kotang77', 'status': 'pending', 'at': 1})) == 'permission_denied')
 print(f'{N[0]}/{N[1]}'); raise SystemExit(0 if N[0] == N[1] else 1)

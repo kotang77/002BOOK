@@ -178,6 +178,7 @@ export const checkKey = (k: unknown) => { const s = String(k ?? ''); if (!KEY.te
 const checkN = (n: unknown) => { const v = Number(n); if (!Number.isInteger(v) || v < 0 || v >= ORAL.N) fail('bad_request', '잘못된 문항이에요.'); return v; };
 const str = (v: unknown, max: number) => String(v ?? '').slice(0, max);
 const arr = (v: unknown) => (Array.isArray(v) ? v : []);
+const SKIP_TRIES = 3;   // 따라 읽기 건너뛰기를 보여 주는 실패 횟수 (11-30)
 type St = { uid: string; key: string; st: number[]; sh: (Record<string, unknown> | null)[]; ans2: (Record<string, unknown> | null)[]; tries: number[]; think: number; thinkMin?: number; at: number };
 
 async function loadState(io: OralIO, uid: string, key: string) {
@@ -252,12 +253,25 @@ export async function oralOp(op: string, uid: string, b: Record<string, unknown>
     else ok = sec >= ORAL.TS * (clean(M).length / (ORAL.CSTAR / 60)); // 음성 인식이 없으면 예상 낭독 시간의 비율로 판단
     s.tries[n] = (s.tries[n] ?? 0) + 1;
     const accP = acc == null ? null : Math.round(acc * 100);
-    if (!ok) { await saveState(io, uid, key, s, row); return { ok: false, acc: accP, need: Math.round(ORAL.TS * 100) }; }
+    if (!ok) { await saveState(io, uid, key, s, row); return { ok: false, acc: accP, need: Math.round(ORAL.TS * 100), tries: s.tries[n], skipAt: SKIP_TRIES }; }
     const at = Date.now();
     s.sh[n] = { at, acc: accP, sec, text, raw, mime: str(b.mime, 60), audio: !!b.audio, q: M.slice(0, 1200) };
     s.st[n] = 3;
     await saveState(io, uid, key, s, row);
     return { ok: true, acc: accP, at, think: s.think, thinkMin: s.thinkMin ?? THINK_MIN(), now: at };
+  }
+
+  if (op === 'oral.shadowSkip') {
+    // 11-30 사용성 점검: 마이크·음성 인식 문제로 따라 읽기를 SKIP_TRIES번 넘게 통과하지 못하면 건너뛸 수 있다.
+    // 정상 흐름(일치도 τs 관문)은 그대로이고, 건너뛴 질문은 skip 표시와 함께 기록돼 부모 리포트에 나온다. 숙고 잠금은 똑같이 시작한다
+    const n = checkN(b.n);
+    if (s.st[n] !== 2) fail('bad_state', '따라 읽기 차례가 아니에요.', 409);
+    if ((s.tries[n] ?? 0) < SKIP_TRIES) fail('bad_state', `따라 읽기를 ${SKIP_TRIES}번 시도한 뒤에 건너뛸 수 있어요.`, 409);
+    const at = Date.now();
+    s.sh[n] = { at, acc: null, sec: 0, text: '', raw: '', skip: true, tries: s.tries[n], q: String(A1[n]?.model ?? '').slice(0, 1200) };
+    s.st[n] = 3;
+    await saveState(io, uid, key, s, row);
+    return { ok: true, skip: true, acc: null, at, think: s.think, thinkMin: s.thinkMin ?? THINK_MIN(), now: at };
   }
 
   if (op === 'oral.thinkDone') {
@@ -336,7 +350,7 @@ export async function oralOp(op: string, uid: string, b: Record<string, unknown>
         no: n + 1, q: str(A1[n]?.q, 400), text: str(a2.text, 4000), sec: Number(a2.sec) || 0, chars: m.chars2, cpm: m.c2, fill: m.fills2, audio: !!a2.audio,
         summary: str(x.summary, 400), improved: str(x.improved, 600), still: str(x.still, 600), marks: arr(x.marks).slice(0, 8), sentences: arr(x.sentences).slice(0, 3),
         growth: G, calc: { gai, Gd: Math.round(Gd * 10) / 10, Gh: useH ? Math.round(Gh * 10) / 10 : null, P, Sm: m.Sm, Smu: m.Smu, So: m.So, Lmax: m.Lmax, E1: m.E1, E2: m.E2 },
-        copied: m.copied, marked: m.marked, shAcc: sh.acc ?? null, shSec: Number(sh.sec) || 0, shAudio: !!sh.audio, thSec: sh.at ? Math.round((unlockAt(sh, s) - Number(sh.at)) / 1000) : null,
+        copied: m.copied, marked: m.marked, shAcc: sh.acc ?? null, shSkip: !!sh.skip, shSec: Number(sh.sec) || 0, shAudio: !!sh.audio, thSec: sh.at ? Math.round((unlockAt(sh, s) - Number(sh.at)) / 1000) : null,
       };
     });
     const growth = Math.round(answers.reduce((x, a) => x + a.growth, 0) / answers.length);
