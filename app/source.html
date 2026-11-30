@@ -2045,8 +2045,16 @@ body:has(.wrap.shopin) #legal a{color:inherit}
    (Figma 158:2 → shelf/shop-story.webp: 펜던트 조명·꼬마전구·담쟁이 책장·러그·찻잔·잠자는 고양이).
    유리는 실사처럼: 가는 먼지 결, 위쪽 반사광, 굵고 가는 사선 반사, 아래쪽 옅은 손때, 가장자리 빛. 종이는 실사 종이 결(Figma 158:3 → shelf/paper.webp) */
 .csst .ph h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0;padding:0}
-.csst .ph{min-height:44px}
+.csst{--csf:78px}.csst .ph{min-height:44px}
+/* 11-30 사용자 지시: 시트 위쪽 띠(손잡이·닫기 버튼 자리)는 서재 책장과 같은 원목 프레임(shelf/walnut-h.webp), 아래 가장자리에 몰딩 선과 유리 위 그림자 */
 .panel.cso.csst{background:
+    linear-gradient(rgba(255,226,180,.35),rgba(255,226,180,0)) 0 2px/100% 2px no-repeat,
+    linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.35)) 0 var(--csf)/100% 0 no-repeat,
+    linear-gradient(#2A170A,#2A170A) 0 calc(var(--csf) - 3px)/100% 3px no-repeat,
+    linear-gradient(rgba(255,220,170,.28),rgba(255,220,170,.28)) 0 calc(var(--csf) - 5px)/100% 1.5px no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,.12),rgba(0,0,0,.18)) 0 0/100% var(--csf) no-repeat,
+    url(shelf/walnut-h.webp) center 0/100% var(--csf) no-repeat,
+    linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,0)) 0 var(--csf)/100% 16px no-repeat,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.32'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/160px 160px,
     radial-gradient(60% 18% at 72% 88%,rgba(255,255,255,.07),transparent 70%),
     radial-gradient(40% 12% at 20% 70%,rgba(255,255,255,.05),transparent 70%),
