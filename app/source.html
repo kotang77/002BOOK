@@ -2150,11 +2150,11 @@ html body .cso-note>.cso-tp.r{right:-22px!important;bottom:-4px!important;left:a
 /* 11-27: 모든 표지 칸은 신국판 비율(152:225)로 같은 크기. 표지는 잘리지 않게 칸 안에 전부(contain), 남는 얇은 여백은 표지 가장자리 색(--cbg) */
 html :is(.cvimg,.fcv,.mcv,.todo-th,.wk-th,.mdone-th,.pk-th,.sb,.rcv,.lgcvi):is(.cvimg,.fcv,.mcv,.todo-th,.wk-th,.mdone-th,.pk-th,.sb,.rcv,.lgcvi){aspect-ratio:152/225!important;height:auto!important}
 html :is(.cvimg,.fcv,.mcv,.todo-th,.wk-th,.mdone-th,.pk-th,.sb,.rcv,.lgcvi).fitd.fitd{aspect-ratio:152/225!important;height:auto!important;background:var(--cbg,#E9DFCC)!important}
-html :is(.cvimg,.fcv,.mcv,.todo-th,.wk-th,.mdone-th,.pk-th,.sb,.rcv,.lgcvi).fitd.fitd>img{object-fit:contain!important;object-position:center!important;width:100%!important;height:100%!important;background:transparent!important}
+html :is(.cvimg,.fcv,.mcv,.todo-th,.wk-th,.mdone-th,.pk-th,.sb,.rcv,.lgcvi).fitd.fitd>img{object-fit:fill!important;object-position:center!important;width:100%!important;height:100%!important;background:transparent!important}
 /* 11-27: 칸과 비율 차가 18% 이내인 포스터·표지(.fill, 지금 코스의 표지 68·자동 표지 42·포스터 48 모두 해당)는 여백 없이 꽉 채움(가장자리만 조금 잘림). 그보다 많이 다르면 지금처럼 전부 보이고 남는 여백만 색으로 */
-html :is(.cvimg,.fcv,.mcv,.todo-th,.wk-th,.mdone-th,.pk-th,.sb,.rcv,.lgcvi).fitd.fitd.fill>img{object-fit:cover!important}
-html img.pth.fitd.fitd.fill{object-fit:cover!important}
-html img.pth.fitd.fitd{height:auto!important;aspect-ratio:152/225!important;object-fit:contain!important;background:var(--cbg,#E9DFCC)!important}
+html :is(.cvimg,.fcv,.mcv,.todo-th,.wk-th,.mdone-th,.pk-th,.sb,.rcv,.lgcvi).fitd.fitd.fill>img{object-fit:fill!important}
+html img.pth.fitd.fitd.fill{object-fit:fill!important}
+html img.pth.fitd.fitd{height:auto!important;aspect-ratio:152/225!important;object-fit:fill!important;background:none!important}
 .authcard .tabs{display:flex;align-items:center}.authcard .tabs .tpv{margin-left:auto;padding:0 6px;font-family:var(--tw);font-size:11px;color:#789CC8;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
 
 /* 홈 진열장 책 옆 색 탭(책·영화 1·영화 2): 작은 손글씨(나눔펜) */
@@ -2704,11 +2704,14 @@ html .auth:has(form.loan) .lpocket{border-top:0!important;box-shadow:inset 0 .5p
 /* 표지·포스터는 평면(2026-11-26 사용자 지시): 책등 줄·안쪽 선·빛 덧칠을 모두 빼고, 그림은 틀을 여백 없이 가득 채움 */
 .cvmain .cvimg:has(>img)::after,.cvmain .cvimg:has(>img)::before{content:none!important}
 .cvmain .cvimg:has(>img){border-radius:2px!important;background:none!important}
-.cvmain .cvimg>img,.cvmain .cvimg.xr>img{object-fit:cover!important;object-position:center!important}
-/* 11-30 사용자 지시(자동 맞춤 점검): 홈 책장의 표지·포스터는 잘리지도, 빈 여백도 없게 — 그림이 불러와지면(.fitd) 틀을 그림의 실제 비율로 바꾼다.
-   기본 칸(신국판 152:225)보다 길쭉한 표지는 높이를 그대로 두고 폭을 줄이고(오른쪽 정렬), 넓적한 표지는 폭을 그대로 두고 높이를 줄여 선반 바닥에 세운다 */
-html .cvmain .cvimg.fitd.fitd{aspect-ratio:var(--ar)!important;width:calc(87% * min(1, var(--ar) / .67556))!important;margin:calc(87% * max(0, 1 / .67556 - 1 / var(--ar))) 11% 0 auto!important;background:none!important}
-html .cvmain .cvimg.fitd.fitd>img{object-fit:fill!important;transform:none!important}
+.cvmain .cvimg>img,.cvmain .cvimg.xr>img{object-fit:fill!important;object-position:center!important}
+/* 11-30 사용자 지시: 모든 표지·포스터 칸은 같은 비율(152:225). 그림 가장자리의 빈 여백(단색 띠)은 잘라 내고(trim),
+   남은 그림을 칸의 네 모서리에 맞춰 당겨 채운다(fill) — 길쭉한 그림은 길이를 맞추고 폭을 당기고, 넓적한 그림은 폭을 맞추고 길이를 당긴다.
+   잘라 낼 비율은 그림을 불러온 뒤 계산해 img에 --kt·--kr·--kb·--kl(0~0.3)로 적는다 */
+html :is(.cvimg,.fcv,.mcv,.todo-th,.wk-th,.mdone-th,.pk-th,.sb,.rcv,.lgcvi).fitd.fitd{overflow:hidden!important;background:none!important}
+html :is(.cvimg,.fcv,.mcv,.todo-th,.wk-th,.mdone-th,.pk-th,.sb,.rcv,.lgcvi).fitd.fitd>img{position:absolute!important;inset:auto!important;object-fit:fill!important;transform:none!important;max-width:none!important;max-height:none!important;
+  width:calc(100% / (1 - var(--kl,0) - var(--kr,0)))!important;height:calc(100% / (1 - var(--kt,0) - var(--kb,0)))!important;
+  left:calc(-100% * var(--kl,0) / (1 - var(--kl,0) - var(--kr,0)))!important;top:calc(-100% * var(--kt,0) / (1 - var(--kt,0) - var(--kb,0)))!important}
 .cvmain .cvimg:not(:has(>img)),.cvimg.big:not(:has(>img)){box-shadow:3px 3px 6px -1px rgba(40,25,15,.35)!important;border-radius:2px!important}
 .cvimg.big{box-shadow:0 8px 14px -10px var(--shadow)}
 /* 스크랩북 뒷판을 메인 화면과 같은 코르크판으로(2026-11-26 사용자 지시) */
@@ -6781,7 +6784,7 @@ document.addEventListener('scroll',e=>{const c=e.target;if(!c||!c.classList||!c.
 (()=>{const FR='.cvimg,.fcv,.mcv,.todo-th,.wk-th,.mdone-th,.pk-th,.sb,.rcv,.lgcvi';
   const fit=im=>{if(!im||!im.naturalWidth||!im.naturalHeight)return;const r=im.naturalWidth/im.naturalHeight;if(r<.4||r>2.5)return;
     const t=im.classList.contains('pth')?im:(im.parentElement&&im.parentElement.matches(FR)?im.parentElement:null);if(!t)return;
-    t.style.setProperty('--ar',r.toFixed(4));t.classList.add('fitd');t.classList.toggle('fill',Math.abs(r-152/225)/(152/225)<=.18);edge(im,t)};
+    t.style.setProperty('--ar',r.toFixed(4));t.classList.add('fitd');t.classList.toggle('fill',Math.abs(r-152/225)/(152/225)<=.18);if(t!==im)trim(im)};
   /* 여백 색: 표지 가장자리(위·아래 또는 좌·우 끝줄) 평균색. 다른 주소 그림은 CORS 사본으로, 안 되면 기본 크림색 */
   const EC=new Map(),K=152/225;
   const edge=(im,t)=>{const src=im.currentSrc||im.src;if(!src)return;const r=im.naturalWidth/im.naturalHeight;if(Math.abs(r-K)<.01)return;
@@ -6791,6 +6794,23 @@ document.addEventListener('scroll',e=>{const c=e.target;if(!c||!c.classList||!c.
       let R=0,G=0,B=0,n=0;for(let i=0;i<px.length;i+=4){R+=px[i];G+=px[i+1];B+=px[i+2];n++}return n?`rgb(${R/n|0},${G/n|0},${B/n|0})`:null}catch(e){return null}};
     let c=calc(im);if(c){EC.set(src,c);put(c);return}
     const pr=new Promise(ok=>{const j=new Image();j.crossOrigin='anonymous';j.onload=()=>ok(calc(j));j.onerror=()=>ok(null);j.src=src}).then(v=>{EC.set(src,v);return v});EC.set(src,pr);pr.then(put)};
+  /* 가장자리 빈 여백 찾기: 네 모서리 색을 바탕색으로 보고, 바깥 줄부터 안쪽으로 바탕색과 거의 같은 줄을 센다(한쪽 최대 30%).
+     다른 주소 그림은 CORS 사본으로 읽고, 못 읽으면 자르지 않고 당겨 채우기만 한다 */
+  const TC=new Map();
+  const tcalc=img=>{try{const r=img.naturalWidth/img.naturalHeight;const w=r>=1?120:Math.round(120*r),h=r>=1?Math.round(120/r):120;if(w<8||h<8)return null;
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
+      const P=(i,j)=>{const k=(j*w+i)*4;return [d[k],d[k+1],d[k+2]]};const cs=[P(0,0),P(w-1,0),P(0,h-1),P(w-1,h-1)];
+      const near=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])<=36;
+      const bgs=cs.filter(c=>cs.filter(o=>near(c,o)).length>=2);if(!bgs.length)return {t:0,r:0,b:0,l:0};const bg=bgs[0];
+      const flat=(pts)=>pts.filter(p=>near(p,bg)).length>=pts.length*.97;
+      const row=j=>Array.from({length:w},(_,i)=>P(i,j)),col=i=>Array.from({length:h},(_,j)=>P(i,j));
+      const cnt=(n,f)=>{let k=0;while(k<n*.3&&f(k))k++;return k};
+      const t=cnt(h,j=>flat(row(j))),b=cnt(h,j=>flat(row(h-1-j))),l=cnt(w,i=>flat(col(i))),rr=cnt(w,i=>flat(col(w-1-i)));
+      const o={t:t/h,b:b/h,l:l/w,r:rr/w};Object.keys(o).forEach(k=>{if(o[k]<.012)o[k]=0});return o}catch(e){return null}};
+  const tput=(im,o)=>{if(!o)return;['t','r','b','l'].forEach(k=>im.style.setProperty('--k'+k,(o[k]||0).toFixed(4)))};
+  const trim=im=>{const src=im.currentSrc||im.src;if(!src)return;if(TC.has(src)){const v=TC.get(src);if(v&&v.then)v.then(o=>tput(im,o));else tput(im,v);return}
+    let o=tcalc(im);if(o){TC.set(src,o);tput(im,o);return}
+    const pr=new Promise(ok=>{const j=new Image();j.crossOrigin='anonymous';j.onload=()=>ok(tcalc(j));j.onerror=()=>ok(null);j.src=src}).then(v=>{TC.set(src,v);return v});TC.set(src,pr);pr.then(o=>tput(im,o))};
   document.addEventListener('load',e=>{const t=e.target;if(t&&t.tagName==='IMG')fit(t)},true);
   let q=0;const scan=()=>{q=0;document.querySelectorAll('img').forEach(im=>{if(im.complete&&!(im.parentElement&&im.parentElement.classList.contains('fitd'))&&!im.classList.contains('fitd'))fit(im)})};
   try{new MutationObserver(()=>{if(!q)q=requestAnimationFrame(scan)}).observe(document.body,{childList:true,subtree:true})}catch(e){}})();
