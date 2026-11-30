@@ -8105,7 +8105,10 @@ const lgKey=it=>'lg2_'+gdH([gk(it.book),gk(it.m1),gk(it.m2),it.topic].join('|'))
 /* 11-30 사용자 지시: 학습지도를 열면 지금 진행 중인 수업(학년·달)이 바로 보이게.
    학생은 홈의 '지금 할 일'과 같은 달, 부모는 자녀가 가장 최근에 시작·완료한 달(기록이 없으면 자녀 학년의 첫 달) */
 function lgAutoIdx(L){
-  if(!isParentG(S.me&&S.me.grade)&&!isAdmin()){const h=homeIdx();return h>=0&&L[h]?h:-1}
+  /* 11-30 사용자 지시: 홈의 '지금 할 일'(내 진도)과 같은 달을 먼저 연다. 부모·관리자라도 내 진도 기록이 있으면 내 진도,
+     내 기록이 없을 때만 자녀의 최근 진도로 */
+  {const P=S.progress||{};const mine=[P.started||{},P.done||{}].some(o=>Object.keys(o).some(k=>/^b\d+:/.test(k)));
+   if(mine||(!isParentG(S.me&&S.me.grade)&&!isAdmin())){const h=homeIdx();if(h>=0&&L[h])return h;if(!isParentG(S.me&&S.me.grade)&&!isAdmin())return -1}}
   const kids=guideKids()||[];const kid=kids.find(id=>GR.includes(frMem(id).grade))||kids[0];if(!kid)return -1;
   const K=S.lg.kp&&S.lg.kp.id===kid?S.lg.kp:null;
   if(!K){if(!S.lg.kpl){S.lg.kpl=1;memberDigest(kid).then(d=>{S.lg.kp={id:kid,p:d.p||{}};if(S.lg.auto==='wait'){S.lg.auto=0;S.lg.i=-1}if(S.view==='guide')render()}).catch(()=>{})}S.lg.auto='wait';return -1}
