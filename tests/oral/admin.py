@@ -110,7 +110,7 @@ with sync_playwright() as p:
         pg.wait_for_selector('[data-act=view][data-v=admin]', timeout=20000, state='attached')
         act(pg, '[data-act=view][data-v=admin]')
         ok(f'[{vp[0]}] 지표 타일 6개', wait(lambda: pg.locator('.ad-tile').count() == 6))
-        ok(f'[{vp[0]}] 메뉴 10개, 처음엔 모두 닫힘', pg.locator('.ad-sec').count() == 10 and pg.locator('.ad-sec.open').count() == 0)
+        ok(f'[{vp[0]}] 메뉴 11개(신고함 포함), 처음엔 모두 닫힘', pg.locator('.ad-sec').count() == 11 and pg.locator('.ad-sec.open').count() == 0)
         ok(f'[{vp[0]}] 최근 가입·분포', '최근 가입' in pg.inner_text('.ad') and '학년' in pg.inner_text('.ad-two'))
         pg.screenshot(path=OUT + vp[0] + '_dash.png', full_page=True)
         if vp[0] == 'desktop': ctx.close(); continue

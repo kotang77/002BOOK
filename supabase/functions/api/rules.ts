@@ -38,6 +38,12 @@ export async function related(uid: string): Promise<Set<string>> {
   return set;
 }
 export const FRIENDS = 'friends';
+/** 차단(12-01): by가 target을 차단했는가 */
+export async function isBlocked(by: string, target: string): Promise<boolean> {
+  if (!by || !target || by === target) return false;
+  const { data } = await sb.from('docs').select('path').eq('path', `blocks/${by}_${target}`).maybeSingle();
+  return !!data;
+}
 /** 친구 맺기 학년 규칙(2026-11-27): 한쪽이라도 중학생(중1~중3)이면 두 사람 모두 같은 학년이어야 한다.
  *  부모·선생님이 자녀·학생과 친구로 잘못 이어지는 일을 막는다(가족 연결은 family로). */
 export async function friendGradeOk(a: string, b: string): Promise<boolean> {
@@ -122,6 +128,10 @@ export async function canRead(ctx: Ctx, path: string, row: Row | null): Promise<
       return d.from === me || d.to === me;
     case 'errlog':                                       // 화면 오류 기록: 관리자만 읽음(위에서 허용)
       return false;
+    case 'reports':                                      // 신고(12-01): 관리자만 읽음(위에서 허용). 신고한 회원도 다시 읽지 못한다
+      return false;
+    case 'blocks':                                       // 차단(12-01): 차단한 본인만 본다(상대는 차단된 사실을 모른다)
+      return mineByPrefix(id, me) && d.by === me;
     case 'clubs':                                        // 독서모임: 승인된 모임은 모든 회원, 심사 중·반려는 신청한 사람만 (관리자는 위에서 허용)
       return d.status === 'approved' || d.owner === me;
     case 'clubmem':                                      // 가입 신청·멤버: 본인과 모임 관리자만
@@ -209,7 +219,15 @@ export async function canWrite(ctx: Ctx, kind: WriteKind, path: string, existing
       return mineBySuffix(id, me) && (nd.uid === undefined || nd.uid === me);
     case 'workimgs':                                     // 책만들기 종료: 지우기만
       return kind === 'delete' && (String(od.uid ?? existing?.owner) === me || ctx.admin);
+    case 'reports':                                      // 신고는 서버(report.send)만 쓴다. 관리자는 처리 상태를 바꾸고 지운다
+      return ctx.admin && !!existing;
+    case 'blocks':                                       // blocks/<나>_<상대>: 본인만 만들고 지운다
+      if (!mineByPrefix(id, me)) return false;
+      if (kind === 'delete') return od.by === me || !existing;
+      return nd.by === me && typeof nd.target === 'string' && !!nd.target && nd.target !== me && id === `${me}_${nd.target}`;
     case 'alerts': case 'msgs':
+      // 차단(12-01): 받는 사람이 나를 차단했으면 메시지·엽서를 새로 보내지 못한다
+      if (t === 'msgs' && !existing && kind !== 'delete' && typeof nd.to === 'string' && nd.to !== me && await isBlocked(nd.to, me)) return false;
       if (t === 'msgs' && (od.kind === 'post' || nd.kind === 'post')) {   // 라운지 엽서
         // 발신 취소: 남에게 보낸 엽서를, 받는 사람이 열기 전에만(배달 중 포함). 나에게 보낸 엽서·받은 엽서는 지우지 않고 남긴다
         if (kind === 'delete') return (od.from === me && od.to !== me && !od.openedAt) || ctx.admin;
@@ -246,6 +264,7 @@ export async function canWrite(ctx: Ctx, kind: WriteKind, path: string, existing
       return nd.status !== 'accepted' || od.status === 'accepted' || ((od.child === me || ctx.admin) && await famPairOk(String(od.parent), String(od.child)));
     case FRIENDS:
       if (kind === 'delete') return [od.a, od.b, od.from, od.to].includes(me) || ctx.admin;
+      if (!existing && !ctx.admin && (await isBlocked(String(nd.a), String(nd.b)) || await isBlocked(String(nd.b), String(nd.a)))) return false;   // 한쪽이라도 차단했으면 친구 요청 불가
       if (!existing) return [nd.a, nd.b, nd.from, nd.to].includes(me) && (ctx.admin || await friendGradeOk(String(nd.a), String(nd.b)));
       if (!([od.a, od.b, od.from, od.to].includes(me))) return false;
       return ctx.admin || nd.status !== 'accepted' || od.status === 'accepted' || await friendGradeOk(String(od.a), String(od.b));

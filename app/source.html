@@ -1205,6 +1205,46 @@ html body .shopin .grid .cvinfo .ckw{color:#1C1306!important;text-shadow:var(--e
 .evq{margin:0}.evw b{display:block;margin-top:6px}.evw b span{color:var(--gold-ink)}
 .ev-2c h4{margin:4px 0;font-size:14px}
 .ev-ai{margin:14px 0 4px;font-size:12.5px;color:var(--muted)}
+/* 12-01 신고·차단 (Figma 18 신고·차단): 신고 시트·더보기 메뉴·신고 글자 버튼·차단 목록·관리자 신고함 */
+#rpt{position:fixed;inset:0;z-index:9500;background:rgba(20,16,12,.5);display:flex;align-items:flex-end;justify-content:center}
+#rpt .rp{background:#FBF6EC;color:#2B2118;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));max-height:92svh;overflow:auto;display:flex;flex-direction:column;gap:14px;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+#rpt .rp-h{display:flex;gap:8px;align-items:flex-start}#rpt .rp-h>div{flex:1;min-width:0}
+#rpt .rp-h h2{margin:0;font-family:var(--serif,'Noto Serif KR',serif);font-size:21px;line-height:1.4;color:#2B2118}
+#rpt .rp-h p{margin:2px 0 0;font-size:13px;color:#7A6C5D;line-height:1.5}
+#rpt .rp-x{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:0;background:#FFE7A0;color:#5A4536;font-size:17px;font-weight:700;cursor:pointer}
+#rpt .rp-q{background:#FFFDF8;border:1px solid #E6DCC8;border-radius:10px;padding:12px 14px}
+#rpt .rp-q small{display:block;font-size:12px;font-weight:700;color:#7A6C5D;margin-bottom:4px}
+#rpt .rp-q span{display:block;font-size:14px;line-height:1.5;word-break:break-all;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+#rpt .rp-l{margin:0;font-size:13px;font-weight:700;color:#7A6C5D}
+#rpt .rp-cs{display:flex;flex-wrap:wrap;gap:8px}
+#rpt .rp-c{padding:9px 14px;border-radius:20px;border:1.5px solid #E6DCC8;background:#FFFDF8;color:#2B2118;font-size:13.5px;font-weight:500;cursor:pointer;font-family:inherit}
+#rpt .rp-c[aria-pressed=true]{background:#1B362A;border-color:#1B362A;color:#fff;font-weight:700}
+#rpt textarea{width:100%;min-height:72px;border:1.5px solid #E6DCC8;border-radius:10px;background:#FFFDF8;padding:12px 14px;font:inherit;font-size:14px;color:#2B2118;resize:vertical}
+#rpt .rp-ck{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:500;cursor:pointer;flex-direction:row}
+#rpt .rp-ck input{width:22px;height:22px;accent-color:#1B362A;flex:0 0 auto}
+#rpt .rp-n{margin:0;font-size:12.5px;color:#7A6C5D;line-height:1.5}
+#rpt .rp-b{border:0;border-radius:26px;padding:13px 20px;font:inherit;font-size:15px;font-weight:700;color:#fff;background:#B3261E;cursor:pointer}
+#rpt .rp-b:disabled{opacity:.45}
+#rpt .rp-b.g{background:#FFFDF8;color:#2B2118;border:1.5px solid #E6DCC8}
+#rpt .rp-row{display:flex;gap:10px;align-items:center;background:#FFFDF8;border:1px solid #E6DCC8;border-radius:12px;padding:10px 12px}
+#rpt .rp-row>div{flex:1;min-width:0}#rpt .rp-row b{display:block;font-size:14.5px}#rpt .rp-row small{font-size:12px;color:#7A6C5D}
+#rpt .rp-row .rp-b{padding:8px 14px;font-size:13.5px}
+.rpl{border:0;background:none;padding:4px 8px;font:inherit;font-size:12px;font-weight:500;color:var(--muted,#7A6C5D);cursor:pointer;flex:0 0 auto;white-space:nowrap}
+.rpl.u{padding:0 2px;font-size:inherit;font-weight:700;color:#5A4536;text-decoration:underline}
+.rpmore{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:1px solid #E6DCC8;background:#FFFDF8;color:#5A4536;font-size:18px;font-weight:700;line-height:1;cursor:pointer;padding:0}
+.rpm{position:fixed;z-index:9400;min-width:190px;background:#FFFDF8;border:1px solid #E6DCC8;border-radius:12px;padding:6px 0;box-shadow:0 6px 16px rgba(0,0,0,.15)}
+.rpm button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 18px;font:inherit;font-size:15px;font-weight:500;color:#2B2118;cursor:pointer}
+.rpm button.d{color:#B3261E}
+.rpai{margin:6px 0 0;font-size:12.5px;color:var(--muted,#7A6C5D)}
+.rv.rvx{display:flex;gap:8px;align-items:flex-start}.rv.rvx>div{flex:1;min-width:0}.rv.rvx>div>b,.rv.rvx>div>span{display:block}
+.fb.you .rpl{display:block;margin:2px 0 0 auto;padding:2px 0;font-size:11.5px}
+.es-fr .rpl,.fr-es .rpl{float:right}
+.ad-rp{background:#FFFDF8;border:1px solid #E6DCC8;border-radius:12px;padding:14px;margin:0 0 10px;display:flex;flex-direction:column;gap:8px}
+.ad-rp .h{display:flex;gap:8px;align-items:center}.ad-rp .h b{flex:1;font-size:14px}.ad-rp .h time{font-size:12px;color:#7A6C5D}
+.ad-rp .k{background:#FBEAE7;color:#B3261E;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700}
+.ad-rp .w{font-size:12.5px;color:#7A6C5D;margin:0}.ad-rp .q{background:#FBF6EC;border:1px solid #E6DCC8;border-radius:10px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;word-break:break-all;margin:0}
+.ad-rp .a{display:flex;flex-wrap:wrap;gap:8px}
+
 .mnw{overflow-x:auto}
 /* 논술·구술 공통 진행 표시 */
 .flow{position:sticky;top:-1px;z-index:3;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
@@ -4185,6 +4225,79 @@ function ottHTML(title,yr,fb){const v=ottOf(title,yr);if(!v){const f=(Array.isAr
   const d=v.t?new Date(v.t):null;const when=d?`${d.getMonth()+1}월 ${d.getDate()}일 확인 · 7일마다 다시 확인`:'';
   const fbl=(Array.isArray(fb)?fb:[]).filter(Boolean).slice(0,4);const body=v.s.length?v.s.map(x=>`<span class="otc">${esc(x)}</span>`).join(''):fbl.length?fbl.map(x=>`<span class="otc">${esc(x)}</span>`).join(''):v.r.length?`<span class="otc rent">대여·구매 ${esc(v.r.slice(0,2).join('·'))}</span>`:'<span class="otc none">국내시청불가</span>';
   return `<span class="wk-ott" title="${esc(when)}" aria-label="볼 수 있는 곳: ${esc(v.s.join(', ')||(v.r.length?'대여·구매 '+v.r.join(', '):'국내시청불가'))}${when?' ('+esc(when)+')':''}">${body}</span>`}
+
+/* ---------- 12-01 신고·차단 (구글 플레이 사용자 제작 콘텐츠·AI 생성 콘텐츠 정책, Figma 18 신고·차단) ----------
+   - 신고: 다른 회원의 글·엽서·메시지·서평·독서모임, AI가 만든 답을 앱 안에서 신고(서버 report.send → 관리자만 읽음)
+   - 차단: blocks/<나>_<상대>. 차단하면 그 회원의 글·엽서·서평·모임이 내 화면에서 빠지고 친구가 끊기며, 상대는 나에게 메시지·엽서·친구 요청을 보내지 못한다(rules.ts) */
+const RPT=new Map();
+const RP_KN={user:'회원',msg:'메시지',post:'엽서',review:'서평',essay:'글쓰기',club:'독서모임',ai:'AI 답'};
+const RP_RS=['욕설·괴롭힘','부적절한 내용','개인정보 노출','광고·도배','기타'],RP_AI=['사실과 달라요','부적절한 표현','질문과 상관없어요','기타'];
+const isBlk=id=>!!(id&&S.blk&&S.blk[id]);
+function rpKey(o){const k=o.kind+'|'+(o.ref||o.target||'')+'|'+String(o.snap||o.where||'').slice(0,40);RPT.set(k,o);return esc(k)}
+function rpLink(o,label){if(o.kind!=='ai'&&(!o.target||o.target===S.id))return '';return `<button type="button" class="rpl" data-act="rpt" data-k="${rpKey(o)}" aria-label="${esc(o.nick||'')} ${RP_KN[o.kind]} 신고">${label||'신고'}</button>`}
+function rpMore(o){if(!o.target||o.target===S.id)return '';return `<button type="button" class="rpmore" data-act="rpmore" data-k="${rpKey(o)}" aria-label="${esc(o.nick||'')} 신고·차단 메뉴">⋯</button>`}
+function rpAI(where,snap){return `<p class="rpai">AI가 만든 답이에요. <button type="button" class="rpl u" data-act="rpt" data-k="${rpKey({kind:'ai',where,snap:String(snap||'').slice(0,600)})}">이상한 답 신고</button></p>`}
+async function blkLoad(){if(!S.id)return;try{const q=await S.db.collection('blocks').where('by','==',S.id).get();const m={};q.docs.forEach(x=>{const d=x.data();if(d&&d.target)m[d.target]={at:d.at||0,nick:d.nick||d.target}});S.blk=m;render()}catch(e){}}
+async function blkAdd(id,nick,quiet){if(!id||id===S.id)return false;
+  try{await S.db.doc('blocks/'+S.id+'_'+id).set({by:S.id,target:id,nick:nick||id,at:Date.now()})}catch(e){toast('차단하지 못했어요. 잠시 뒤 다시 해 주세요.');return false}
+  S.blk=Object.assign({},S.blk,{[id]:{at:Date.now(),nick:nick||id}});
+  try{if(S.fr&&frDoc(id)){await S.db.doc('friends/'+pairId(S.id,id)).delete();S.fr.docs=S.fr.docs.filter(d=>!((d.a===id||d.b===id)&&(d.a===S.id||d.b===S.id)))}}catch(e){}
+  if(S.sheet&&((S.sheet.type==='chat'&&S.sheet.id===id)||(S.sheet.type==='post'&&(pcById(S.sheet.id)||{}).from===id)))S.sheet=null;
+  if(!quiet)toast((nick||id)+'님을 차단했어요. 설정 > 차단한 회원에서 풀 수 있어요.');render();return true}
+async function blkDel(id){try{await S.db.doc('blocks/'+S.id+'_'+id).delete()}catch(e){toast('차단을 풀지 못했어요.');return}
+  const m=Object.assign({},S.blk);delete m[id];S.blk=m;toast('차단을 풀었어요.');render();if(S.rpt&&S.rpt.mode==='blocks')rpDraw()}
+function rpMenuClose(){document.querySelectorAll('.rpm').forEach(x=>x.remove())}
+function rpMenu(btn,k){rpMenuClose();const o=RPT.get(k);if(!o)return;const r=btn.getBoundingClientRect();const m=document.createElement('div');m.className='rpm';m.setAttribute('role','menu');
+  m.innerHTML=`<button type="button" role="menuitem" data-act="rpt" data-k="${esc(k)}">신고하기</button>${isBlk(o.target)?`<button type="button" role="menuitem" data-act="unblk" data-id="${esc(o.target)}">차단 풀기</button>`:`<button type="button" role="menuitem" class="d" data-act="blkask" data-k="${esc(k)}">이 회원 차단하기</button>`}`;
+  document.body.appendChild(m);const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';m.style.top=(r.bottom+6+h>innerHeight?Math.max(8,r.top-h-6):r.bottom+6)+'px'}
+document.addEventListener('click',e=>{const t=e.target;if(t&&t.closest&&(t.closest('.rpm')||t.closest('.rpmore')))return;rpMenuClose()},true);
+function rpOpen(k,mode){rpMenuClose();const o=k?RPT.get(k):{};if(k&&!o)return;S.rpt=Object.assign({mode:mode||'report',reason:'',note:'',blk:false,busy:false},o);rpDraw()}
+function rpClose(){S.rpt=null;const el=document.getElementById('rpt');if(el)el.remove()}
+function rpDraw(){const r=S.rpt;let el=document.getElementById('rpt');if(!r){if(el)el.remove();return}
+  if(!el){el=document.createElement('div');el.id='rpt';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
+  const ta=el.querySelector('#rp-note');if(ta)r.note=ta.value;
+  const head=(t,sub)=>`<div class="rp-h"><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div><button type="button" class="rp-x" data-act="rpclose" aria-label="닫기">✕</button></div>`;
+  let h;
+  if(r.mode==='blocks'){const L=Object.keys(S.blk||{}).sort((a,b)=>(S.blk[b].at||0)-(S.blk[a].at||0));
+    h=head('차단한 회원','차단한 회원의 글·엽서·메시지는 보이지 않아요.')+(L.length?L.map(id=>`<div class="rp-row"><div><b>${esc(S.blk[id].nick||id)}</b><small>${S.blk[id].at?fmtD(S.blk[id].at)+'에 차단':''}</small></div><button type="button" class="rp-b g" data-act="unblk" data-id="${esc(id)}">차단 풀기</button></div>`).join(''):'<p class="rp-n">차단한 회원이 없어요.</p>');
+  }else if(r.mode==='blkask'){
+    h=head(`${esc(r.nick||r.target)}님을 차단할까요?`,'')+`<p class="rp-n" style="font-size:14px;color:#2B2118">차단하면 서로의 글·엽서·메시지가 보이지 않고 친구도 끊겨요. 상대에게는 알리지 않아요. 설정 &gt; 차단한 회원에서 풀 수 있어요.</p>
+      <button type="button" class="rp-b" data-act="blkdo">차단하기</button><button type="button" class="rp-b g" data-act="rpclose">취소</button>`;
+  }else if(r.mode==='done'){
+    h=head('신고를 보냈어요','관리자가 24시간 안에 확인하고 필요한 조치를 해요.')+`<button type="button" class="rp-b g" data-act="rpclose">닫기</button>`;
+  }else{const ai=r.kind==='ai';const RS=ai?RP_AI:RP_RS;
+    h=head(ai?'AI 답 신고하기':'신고하기',ai?'이상하거나 틀린 답을 알려 주세요. 관리자가 확인해요.':'관리자만 볼 수 있어요. 상대에게는 알리지 않아요.')
+     +`<div class="rp-q"><small>${ai?esc(r.where||'AI 답'):esc(r.nick||r.target)+'님'+(r.kind==='user'?'':'의 '+RP_KN[r.kind])}</small><span>${esc(String(r.snap||'').slice(0,200))||(r.kind==='user'?'이 회원을 신고해요':'')}</span></div>
+      <p class="rp-l">어떤 문제인가요?</p><div class="rp-cs" role="group" aria-label="신고 사유">${RS.map(x=>`<button type="button" class="rp-c" data-act="rpreason" data-v="${esc(x)}" aria-pressed="${r.reason===x}">${x}</button>`).join('')}</div>
+      <p class="rp-l">자세한 내용 (선택)</p><textarea id="rp-note" maxlength="500" placeholder="${ai?'어느 부분이 이상했는지 적어 주세요':'무슨 일이 있었는지 적어 주세요'}" aria-label="자세한 내용">${esc(r.note||'')}</textarea>
+      ${ai||isBlk(r.target)?'':`<label class="rp-ck"><input type="checkbox" id="rp-blk" ${r.blk?'checked':''}> 이 회원 차단하기</label><p class="rp-n">차단하면 서로의 글·엽서·메시지가 보이지 않고 친구도 끊겨요. 설정에서 풀 수 있어요.</p>`}
+      <button type="button" class="rp-b" data-act="rpsend" ${r.reason&&!r.busy?'':'disabled'}>${r.busy?'보내는 중…':'신고 보내기'}</button>`}
+  el.innerHTML=`<div class="rp">${h}</div>`}
+async function rpSend(){const r=S.rpt;if(!r||r.busy||!r.reason)return;const el=document.getElementById('rpt');const ta=el&&el.querySelector('#rp-note');if(ta)r.note=ta.value;const ck=el&&el.querySelector('#rp-blk');if(ck)r.blk=ck.checked;
+  r.busy=true;rpDraw();const SV=window.__002&&window.__002.server;
+  try{await SV.call('report.send',{kind:r.kind,target:r.target||'',ref:r.ref||'',reason:r.reason,note:r.note||'',where:r.where||'',snap:String(r.snap||'').slice(0,600)})}
+  catch(e){r.busy=false;rpDraw();toast(e&&e.code==='rate_limited'?(e.message||'오늘은 신고를 더 보낼 수 없어요.'):'신고를 보내지 못했어요. 잠시 뒤 다시 해 주세요.');return}
+  if(r.blk&&r.target)await blkAdd(r.target,r.nick,true);
+  S.rpt={mode:'done'};rpDraw()}
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='rpt')rpClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.rpt){e.stopPropagation();rpClose()}},true);
+/* 관리자 신고함 */
+function admRpLoad(force){const A=S.adm;if(A.rpL&&!force)return;A.rpL=1;S.db.collection('reports').get().then(q=>{A.reports=q.docs.map(d=>d.data()).filter(x=>x&&x.id).sort((a,b)=>(b.at||0)-(a.at||0));render()}).catch(()=>{A.reports=[];render()})}
+function admReportsHTML(){const A=S.adm;if(!A.reports){admRpLoad();return '<div class="sk"></div>'}
+  const tab=A.rpTab==='done'?'done':'new';const nw=A.reports.filter(x=>x.status!=='done'),dn=A.reports.filter(x=>x.status==='done');const L=tab==='new'?nw:dn.slice(0,50);
+  const tm=t=>{const d=new Date(t);return `${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+  return `<div class="stabs" style="margin-bottom:12px"><button data-act="admrptab" data-v="new" aria-pressed="${tab==='new'}">새 신고 ${nw.length}</button><button data-act="admrptab" data-v="done" aria-pressed="${tab==='done'}">처리함 ${dn.length}</button></div>
+  ${L.length?L.map(x=>`<div class="ad-rp"><div class="h"><span class="k">${RP_KN[x.kind]||x.kind}</span><b>${esc(x.reason||'')}</b><time>${tm(x.at)}</time></div>
+    <p class="w">신고한 회원 ${esc(x.byNick||x.by)}(${esc(x.by)})${x.target?` → 대상 ${esc(x.targetNick||x.target)}(${esc(x.target)})`:''}${x.where?' · '+esc(x.where):''}${x.kind!=='ai'&&x.kind!=='user'?(x.verified?' · 서버가 원문 확인':' · 신고자가 보낸 내용'):''}</p>
+    ${x.snap?`<p class="q">${esc(x.snap)}</p>`:''}${x.note?`<p class="w">신고자 설명: ${esc(x.note)}</p>`:''}${x.status==='done'?`<p class="w">${tm(x.doneAt||x.at)} ${esc(x.doneBy||'')} 처리${x.action?' · '+esc(x.action):''}</p>`:''}
+    <div class="a">${x.status==='done'?'':`<button class="btn small" data-act="admrpdone" data-id="${esc(x.id)}">처리 완료</button>`}${x.status!=='done'&&x.ref&&x.verified?`<button class="btn ghost small" data-act="admrpdel" data-id="${esc(x.id)}">글 지우기</button>`:''}${x.target?`<button class="btn ghost small" data-act="admgo" data-id="${esc(x.target)}">회원 보기</button>`:''}</div></div>`).join(''):`<p class="hint">${tab==='new'?'새 신고가 없어요.':'처리한 신고가 없어요.'}</p>`}
+  <p class="hint">새 신고가 오면 관리자에게 알림과 메일이 가요. 24시간 안에 확인하는 것이 목표예요. <button class="chip" data-act="admrpre">새로 고침</button></p>`}
+async function admRpDone(id,action){const x=(S.adm.reports||[]).find(r=>r.id===id);if(!x)return;const up={status:'done',doneAt:Date.now(),doneBy:S.id,action:action||''};
+  try{await S.db.doc('reports/'+id).update(up);Object.assign(x,up);render()}catch(e){toast('처리하지 못했어요.')}}
+async function admRpDel(id){const x=(S.adm.reports||[]).find(r=>r.id===id);if(!x||!x.ref)return;
+  if(S.adm.rpCf!==id){S.adm.rpCf=id;toast('한 번 더 누르면 신고된 글을 지워요. 되돌릴 수 없어요.');return}S.adm.rpCf=null;
+  try{await S.db.doc(x.ref).delete()}catch(e){toast('글을 지우지 못했어요.');return}
+  await admRpDone(id,'글 삭제');toast('신고된 글을 지웠어요.')}
 const coverOf=title=>artOf(title,'book');
 /* 자동으로 찾은 그림 주소가 열리지 않으면(지워졌거나 막힘) 그 그림은 하루 동안 쓰지 않고 도형 그림으로 바꾼다 */
 document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;const src=im.getAttribute('src')||'';
@@ -4643,7 +4756,7 @@ function qHTML(i){
     <div class="qnav"><button class="qb" data-act="qnav" data-i="${i}" data-d="-1" aria-label="이전 질문">${IC.back}</button><div class="qdots">${dots}</div><button class="qb" data-act="qnav" data-i="${i}" data-d="1" aria-label="다음 질문">${IC.next}</button></div>
     <button class="btn qpick" data-act="qpick" data-i="${i}" data-s="${cur}" ${cur===sel?'disabled':''}>${cur===sel?'✓ 고른 질문이에요':sel>=0?'이 질문으로 바꿀래요':'이 질문으로 쓸래요'}</button>
   </div>
-  <p class="es-src">${q.ai?'Claude(생성형 AI)가 책과 두 영화를 엮어 새로 낸 질문이에요.':'기본 질문이에요.'}</p>`;
+  <p class="es-src">${q.ai?'Claude(생성형 AI)가 책과 두 영화를 엮어 새로 낸 질문이에요. '+rpLink({kind:'ai',where:'글쓰기 질문',snap:(q.shown&&q.shown[cur])||''},'이상한 질문 신고').replace('class="rpl"','class="rpl u"'):'기본 질문이에요.'}</p>`;
 }
 const STEP_H={work:'책 1권과 영화 1편을 끝내고 별점을 남기면 글쓰기가 열려요',note:'책에서 문장 하나, 영화에서 장면 하나를 적어요',
   essay:'질문 하나를 골라 글을 쓰고 첨삭을 받아요',oral:'질문을 듣고 말로 답해요'};
@@ -4805,7 +4918,7 @@ function infoHTML(){
     ${done?`<div class="stars" role="group" aria-label="별점">${[1,2,3,4,5].map(v=>`<button data-act="star" data-v="${v}" class="${mine.stars>=v?'on':''}" aria-label="${v}점">★</button>`).join('')}</div>
       <label for="rv-text">한마디<textarea id="rv-text" placeholder="이 ${isBook?'책':'영화'}은 어땠나요?">${esc(mine.text||'')}</textarea></label>
       <button class="btn" data-act="savereview">후기 남기기</button>`:'<p class="hint">완료 체크를 한 뒤에 별점과 후기를 남길 수 있어요.</p>'}
-    ${!rv?'<div class="sk"></div>':rv.map(x=>`<div class="rv"><b>${'★'.repeat(x.stars||0)} ${esc(x.nick)}</b><span>${esc(x.text||'')}</span></div>`).join('')}</div></div>`;
+    ${!rv?'<div class="sk"></div>':rv.filter(x=>!isBlk(x.uid)).map(x=>`<div class="rv rvx"><div><b>${'★'.repeat(x.stars||0)} ${esc(x.nick)}</b><span>${esc(x.text||'')}</span></div>${(x.text||'').trim()?rpLink({kind:'review',target:x.uid,nick:x.nick,ref:'reviews/'+x.hid+'_'+x.uid,where:'서평 「'+(x.title||title)+'」',snap:x.text}):''}</div>`).join('')}</div></div>`;
 }
 async function loadInfo(){
   const {i,k}=S.info;const it=items()[i];const title=k==='book'?it.book:k==='m1'?it.m1:it.m2;const h=hid(title);
@@ -5146,7 +5259,7 @@ function shQuoteCards(h){
 }
 function shelfExtra(sel,h){
   const R=S.shRv&&S.shRv.h===h?S.shRv:null;const mine=(R&&R.mine)||{stars:0,text:''};const list=(R&&R.list)||[];
-  const others=list.filter(x=>x.uid!==S.id&&(x.text||'').trim()).slice(0,6);
+  const others=list.filter(x=>x.uid!==S.id&&!isBlk(x.uid)&&(x.text||'').trim()).slice(0,6);
   const rated=list.filter(x=>x.stars);const avg=rated.length?(rated.reduce((a,x)=>a+x.stars,0)/rated.length).toFixed(1):null;
   const qs=shQuotes(h);
   return `<div class="sdx">
@@ -5156,7 +5269,7 @@ function shelfExtra(sel,h){
       <textarea id="sh-rv" maxlength="800" placeholder="이 책을 읽고 든 생각을 자유롭게 적어요">${esc(mine.text||'')}</textarea>
       <p class="hint">별점과 서평은 닉네임과 함께 다른 회원에게도 보여요.</p>
       <button type="button" class="btn small" data-act="shrvsave" data-h="${h}">${mine.at?'서평 고쳐 저장':'서평 저장'}</button></div>
-    ${others.length?`<details class="sxs"><summary>다른 친구들의 서평 ${others.length}개</summary>${others.map(x=>`<div class="rv"><b>${'★'.repeat(x.stars||0)} ${esc(x.nick||'')}</b><span>${esc(x.text)}</span></div>`).join('')}</details>`:''}
+    ${others.length?`<details class="sxs"><summary>다른 친구들의 서평 ${others.length}개</summary>${others.map(x=>`<div class="rv rvx"><div><b>${'★'.repeat(x.stars||0)} ${esc(x.nick||'')}</b><span>${esc(x.text)}</span></div>${rpLink({kind:'review',target:x.uid,nick:x.nick,ref:x.hid?'reviews/'+x.hid+'_'+x.uid:'',where:'내 서재 서평',snap:x.text})}</div>`).join('')}</details>`:''}
     <div class="sxs" id="shq-add"><h4>인상적인 문구 더하기 <small>글로 적거나 사진으로 올려요</small></h4>
       ${(()=>{const D=S.shqDraft&&S.shqDraft.h===h?S.shqDraft:{};const P=S.shqImg&&S.shqImg.h===h?S.shqImg:null;
       return `<textarea id="sh-q" maxlength="300" placeholder="마음에 남은 문장을 그대로 옮겨 적어요">${esc(D.t||'')}</textarea>
@@ -5469,7 +5582,7 @@ function admNoticesHTML(){const A=S.adm;const ms=A.members||[];let body;
   return body}
 /* ---------- 관리자 대시보드 (2026-11-24 개편: 포켓 스타일, 한눈에 보는 지표 + 펼치는 메뉴) ----------
    위에서 아래로: 지표 타일 → 분포 → 할 일·최근 가입 → 메뉴(누르면 그 메뉴만 펼쳐짐, 안쪽도 한 번에 하나만 펼쳐짐) */
-const ADM_SECS=[['members','회원 관리','정렬·필터 · 성적 · 시험 다시 열기 · 권한'],['rubric','평가 기준','글쓰기·말하기 영역과 배점'],['course','코스 (책·영화)','월별로 바꾸기 · 엑셀 · 영상 · 표지'],['pay','결제','신청·해지 요청, 결제 링크'],['notices','알림 보내기','전체·유료·무료·회원별'],['resets','비밀번호 요청','임시 비밀번호 만들기'],['sbook','샘플책','모든 회원 서재에 꽂아 둘 책과 인상적인 문구'],['clubs','독서모임','개설 신청 승인·반려'],['errs','오류 기록','회원 화면에서 난 오류 최근 50건'],['admins','관리자','관리자 추가·해제']];
+const ADM_SECS=[['members','회원 관리','정렬·필터 · 성적 · 시험 다시 열기 · 권한'],['rubric','평가 기준','글쓰기·말하기 영역과 배점'],['course','코스 (책·영화)','월별로 바꾸기 · 엑셀 · 영상 · 표지'],['pay','결제','신청·해지 요청, 결제 링크'],['notices','알림 보내기','전체·유료·무료·회원별'],['resets','비밀번호 요청','임시 비밀번호 만들기'],['sbook','샘플책','모든 회원 서재에 꽂아 둘 책과 인상적인 문구'],['reports','신고함','회원 글·AI 답 신고 확인과 처리'],['clubs','독서모임','개설 신청 승인·반려'],['errs','오류 기록','회원 화면에서 난 오류 최근 50건'],['admins','관리자','관리자 추가·해제']];
 const admF=()=>{const A=S.adm;A.f=A.f||{kind:'all',gender:'all',grade:'all',plan:'all',sort:'join',q:''};return A.f};
 const CHEV='<svg class="ad-chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
@@ -5642,11 +5755,11 @@ async function loadAdmins(){try{const r=await window.__002.server.call('admin.ad
 async function loadArch(id){try{const q=await S.db.collection('archive').where('uid','==',id).get();S.adm.arch=S.adm.arch||{};S.adm.arch[id]=q.docs.map(d=>d.data()).map(x=>({kind:x.kind,key:x.key,title:x.title,m:x.m,total:x.total,at:x.at})).sort((a,b)=>b.at-a.at)}catch(e){toast('불러오지 못했어요.')}render()}
 function adminViewHTML(){const A=S.adm;const ms=A.members;const sec=A.sec;
   if(!ms)return `<div class="lead"><div><h2>관리자 대시보드</h2></div></div><div class="sk"></div><div class="sk" style="margin-top:8px"></div>`;
-  const T=admStats();const badge={members:ms.length,pay:T.req||'',resets:T.pw||'',admins:(A.admins||[]).length||'',rubric:'',course:S.course.length+'개월',notices:'',sbook:S.sbook&&S.sbook.title?'켜짐':''};
-  const bodyOf=k=>k==='members'?admMembersHTML():k==='rubric'?admRubricHTML():k==='course'?admCourseHTML():k==='pay'?payAdminHTML():k==='notices'?admNoticesHTML():k==='resets'?(admResetsHTML()||'<p class="hint">들어온 요청이 없어요.</p>'):k==='sbook'?admSbookHTML():k==='clubs'?admClubsHTML():k==='errs'?admErrsHTML():admAdminsHTML();
+  const T=admStats();const badge={members:ms.length,pay:T.req||'',resets:T.pw||'',admins:(A.admins||[]).length||'',rubric:'',course:S.course.length+'개월',notices:'',sbook:S.sbook&&S.sbook.title?'켜짐':'',reports:A.reports?(A.reports.filter(x=>x.status!=='done').length||''):''};if(!A.rpL)admRpLoad();
+  const bodyOf=k=>k==='members'?admMembersHTML():k==='rubric'?admRubricHTML():k==='course'?admCourseHTML():k==='pay'?payAdminHTML():k==='notices'?admNoticesHTML():k==='resets'?(admResetsHTML()||'<p class="hint">들어온 요청이 없어요.</p>'):k==='sbook'?admSbookHTML():k==='reports'?admReportsHTML():k==='clubs'?admClubsHTML():k==='errs'?admErrsHTML():admAdminsHTML();
   return `<div class="ad"><div class="ad-top"><h2>관리자 대시보드</h2><p class="hint">${isOwner()?'최고 관리자':'관리자'} ${esc(S.id)} · ${new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'})}</p></div>
   ${admDashHTML()}
-  <div class="ad-menu">${ADM_SECS.map(([k,t,d])=>{const open=sec===k;return `<section class="ad-sec${open?' open':''}" id="ads-${k}"><button class="ad-sh" data-act="admsec" data-v="${k}" aria-expanded="${open}"><span><b>${t}</b><small>${d}</small></span>${badge[k]!==''&&badge[k]!=null?`<em class="ad-badge${(k==='pay'||k==='resets')&&badge[k]?' hot':''}">${badge[k]}</em>`:''}${CHEV}</button>${open?`<div class="ad-sb">${bodyOf(k)}</div>`:''}</section>`}).join('')}</div></div>`}
+  <div class="ad-menu">${ADM_SECS.map(([k,t,d])=>{const open=sec===k;return `<section class="ad-sec${open?' open':''}" id="ads-${k}"><button class="ad-sh" data-act="admsec" data-v="${k}" aria-expanded="${open}"><span><b>${t}</b><small>${d}</small></span>${badge[k]!==''&&badge[k]!=null?`<em class="ad-badge${(k==='pay'||k==='resets'||k==='reports')&&badge[k]?' hot':''}">${badge[k]}</em>`:''}${CHEV}</button>${open?`<div class="ad-sb">${bodyOf(k)}</div>`:''}</section>`}).join('')}</div></div>`}
 
 /* 11-30 사용성 점검: 학습지도의 점수 설명을 1점 단위 채점(11-29)에 맞춤. 영역마다 40~100점, 점수대에 따라 단계 이름 */
 function lgLvHTML(){
@@ -5718,7 +5831,7 @@ async function deleteMember(id){
 
 
 /* ---------- 로그아웃·탈퇴 ---------- */
-function doLogout(){S.introAt=0;try{window.introKick&&window.introKick()}catch(e){}window.__002.auth.logout();S.gs=null;S.admX=false;try{if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect()}catch(e){}
+function doLogout(){S.blk={};rpClose();rpMenuClose();S.introAt=0;try{window.introKick&&window.introKick()}catch(e){}window.__002.auth.logout();S.gs=null;S.admX=false;try{if(window.google&&google.accounts&&google.accounts.id)google.accounts.id.disableAutoSelect()}catch(e){}
   Object.assign(S,{id:null,me:null,sheet:null,info:null,reviews:null,fr:null,fam:null,gd:{},progress:{done:{},notes:{},qs:{},evalLog:[]},custom:null,mode:'base',evals:{},essays:{},evalView:null,covers:{},wr:null,bulk:null,authTab:'login',authErr:'',authMsg:'',view:'course'});
   render();window.scrollTo(0,0);{const f=$('#li-id');if(f)(f.value?$('#li-pw')||f:f).focus()}}
 async function doWithdraw(fd){
@@ -5767,7 +5880,7 @@ async function loadClubs(){S.cl=S.cl||{list:[],mem:[]};
   if(S.view==='friends'||S.view==='admin')render()}
 const CL_ST={pending:'심사 중',approved:'승인',rejected:'반려'};
 function clubsHTML(){const C=S.cl||{list:[],mem:[]};if(!C.ok&&!C.loading){C.loading=1;S.cl=C;loadClubs()}
-  const mine=C.list.filter(c=>c.owner===S.id);const open=C.list.filter(c=>c.status==='approved'&&c.owner!==S.id);const my=id=>C.mem.find(m=>m.club===id&&m.uid===S.id);
+  const mine=C.list.filter(c=>c.owner===S.id);const open=C.list.filter(c=>c.status==='approved'&&c.owner!==S.id&&!isBlk(c.owner));const my=id=>C.mem.find(m=>m.club===id&&m.uid===S.id);
   const form=C.form?`<form class="clform note2" data-form="club"><h3>독서모임 개설 신청</h3>
       <label for="cl-name">모임 이름<input id="cl-name" maxlength="20" required placeholder="예: 토요일 아침 고전 읽기"></label>
       <label for="cl-cap">모집 인원 (2~30명)<input id="cl-cap" type="number" min="2" max="30" value="6" required></label>
@@ -5782,7 +5895,7 @@ function clubsHTML(){const C=S.cl||{list:[],mem:[]};if(!C.ok&&!C.loading){C.load
       <button class="chip" data-act="cldel" data-id="${esc(c.id)}">${c.status==='approved'?'모임 닫기':'신청 취소'}</button></div>`).join('')}`:'';
   const openH=`<h3 class="clh">열린 독서모임</h3>${open.length?open.map(c=>{const m=my(c.id);const full=(Number(c.n)||0)>=(Number(c.cap)||0);
       const b=m?(m.status==='member'?'<span class="tagk">멤버</span>':'<span class="hint">가입 신청함</span>'):full?'<span class="hint">모집 마감</span>':`<button class="btn small" data-act="cljoin" data-id="${esc(c.id)}">가입 신청</button>`;
-      return `<div class="clc"><div class="clt"><b>${esc(c.name)}</b>${b}</div><p>${esc(c.topic||'')}</p><p class="hint">${esc(c.plan||'')}</p><small>모임 관리자 ${esc(c.ownerNick||c.owner)} · 멤버 ${Number(c.n)||0}/${Number(c.cap)||0}명</small></div>`}).join(''):'<p class="hint">아직 열린 독서모임이 없어요. 첫 모임을 신청해 보세요.</p>'}`;
+      return `<div class="clc"><div class="clt"><b>${esc(c.name)}</b>${b}</div><p>${esc(c.topic||'')}</p><p class="hint">${esc(c.plan||'')}</p><small>모임 관리자 ${esc(c.ownerNick||c.owner)} · 멤버 ${Number(c.n)||0}/${Number(c.cap)||0}명 ${rpLink({kind:'club',target:c.owner,nick:c.ownerNick||c.owner,ref:'clubs/'+c.id,where:'독서모임',snap:[c.name,c.topic,c.plan].filter(Boolean).join(' / ')})}</small></div>`}).join(''):'<p class="hint">아직 열린 독서모임이 없어요. 첫 모임을 신청해 보세요.</p>'}`;
   return `<div class="clw">${form}${mineH}${openH}</div>`}
 function admErrsHTML(){if(!S.adm.errs){if(!S.adm.errsL){S.adm.errsL=1;S.db.collection('errlog').get().then(q=>{S.adm.errs=q.docs.map(d=>d.data()).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,50);render()}).catch(()=>{S.adm.errs=[];render()})}return '<p class="hint">불러오는 중…</p>'}
   return S.adm.errs.length?S.adm.errs.map(e=>`<div class="clc"><div class="clt"><b>${esc(e.msg||'')}</b><small>${fmtD(e.at)}</small></div><small>${esc(e.uid||'')} · ${esc(e.view||'')}${e.sheet?' / '+esc(e.sheet):''} · ${esc(e.src||'')}</small><small class="hint">${esc(String(e.stack||'').slice(0,240))}</small></div>`).join(''):'<p class="hint">남은 오류 기록이 없어요.</p>'}
@@ -5845,12 +5958,12 @@ function friendsHTML(){
   }else if(tab==='fam'){body=famHTML();
   }else if(tab==='post'){body=pcBoxHTML();
   }else{
-    const ms=Object.values(F.ms||{}).filter(m=>m.id!==S.id).sort((a,b)=>String(a.nick).localeCompare(String(b.nick),'ko'));
+    const ms=Object.values(F.ms||{}).filter(m=>m.id!==S.id&&!isBlk(m.id)).sort((a,b)=>String(a.nick).localeCompare(String(b.nick),'ko'));
     body=`${clubsHTML()}<h3 class="clh">회원 찾기</h3><p class="hint lgclub">${isMidG(S.me&&S.me.grade)?'친구 맺기는 같은 학년 중학생끼리만 할 수 있어요.':'닉네임이나 아이디로 찾아 친구를 맺어요.'}</p><label for="fr-q" style="margin-bottom:8px">회원 찾기<input id="fr-q" placeholder="닉네임이나 아이디로 찾기" autocomplete="off"></label>
     ${ms.length?ms.slice(0,300).map(m=>{const rel=frRel(m.id);
       const gok=!m.grade||frGradeOk(S.me&&S.me.grade,m.grade);
       const btn=rel==='friend'?'<span class="tagk">친구</span>':rel==='sent'?'<span class="hint">요청 보냄</span>':!gok?`<span class="hint">${isMidG(S.me&&S.me.grade)?'같은 학년만':'친구 불가'}</span>`:rel==='recv'?`<button class="btn small" data-act="fra" data-id="${esc(m.id)}">요청 수락</button>`:`<button class="btn small" data-act="frreq" data-id="${esc(m.id)}">친구 맺기</button>`;
-      return `<div class="frr" data-k="${esc((m.nick+' '+m.id).toLowerCase())}">${frAv(m.id)}<div class="fi"><b>${esc(m.nick)}</b><small>${esc(sub(m.id))}</small>${m.bio?`<small style="display:block;color:var(--ink)">${esc(m.bio)}</small>`:''}</div><div class="fa">${btn}</div></div>`}).join(''):'<p class="hint">다른 회원이 아직 없어요.</p>'}`;
+      return `<div class="frr" data-k="${esc((m.nick+' '+m.id).toLowerCase())}">${frAv(m.id)}<div class="fi"><b>${esc(m.nick)}</b><small>${esc(sub(m.id))}</small>${m.bio?`<small style="display:block;color:var(--ink)">${esc(m.bio)}</small>`:''}</div><div class="fa">${btn}${rpMore({kind:'user',target:m.id,nick:m.nick,where:'회원 찾기',snap:m.bio||''})}</div></div>`}).join(''):'<p class="hint">다른 회원이 아직 없어요.</p>'}`;
   }
   return `<div class="lead"><div><h2>라운지</h2><p>엽서로 응원을 주고받아요.</p></div></div>${tabs}<div class="frb">${body}</div>`;
 }
@@ -5880,7 +5993,7 @@ async function frRemove(id,msg){
 const PCD=[['forest','숲 클래식'],['kraft','크라프트'],['gold','금박 레터'],['air','에어메일'],['rose','장미']];
 /* 엽서는 보내고 24시간 뒤 배달(서버가 deliverAt을 정하고, 배달 전에는 받는 사람에게 보이지 않음).
    나에게 보내는 엽서는 받을 날짜를 고르고, 보낸 엽서함에 남지 않으며 발신 취소도 없다 */
-const pcIn=()=>((S.fr&&S.fr.inc)||[]).filter(m=>m.kind==='post'&&Date.now()>=(m.deliverAt||0)).sort((a,b)=>(b.deliverAt||b.at)-(a.deliverAt||a.at));
+const pcIn=()=>((S.fr&&S.fr.inc)||[]).filter(m=>m.kind==='post'&&!isBlk(m.from)&&Date.now()>=(m.deliverAt||0)).sort((a,b)=>(b.deliverAt||b.at)-(a.deliverAt||a.at));
 const pcOut=()=>((S.fr&&S.fr.out)||[]).filter(m=>m.to!==S.id).sort((a,b)=>b.at-a.at);
 const pcWhen=t=>{const d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일 '+d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})};
 const pcDay=(n)=>{const d=new Date(Date.now()+n*86400000);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -5946,7 +6059,7 @@ function pcViewHTML(){
   const p=pcById(S.sheet.id);const head=`<div class="ph"><h2>${p&&p.from===S.id?'보낸 엽서':'받은 엽서'}</h2><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>`;
   if(!p)return `<div class="panel pcp">${head}<p class="hint">엽서를 찾지 못했어요. 발신이 취소됐을 수 있어요.</p></div>`;
   const mine=p.from===S.id;
-  return `<div class="panel pcp">${head}<div class="pc-big">${pcHTML(p,{mark:true})}</div>
+  return `<div class="panel pcp">${mine?head:head.replace('<button class="x"',()=>rpMore({kind:'post',target:p.from,nick:p.fromNick,ref:'msgs/'+p.id,where:'받은 엽서',snap:p.text})+'<button class="x"')}<div class="pc-big">${pcHTML(p,{mark:true})}</div>
     <p class="pc-info">${p.to===S.id&&mine?`${pcDate(p.at)}에 나에게 보낸 엽서재 ${pcDate(p.deliverAt||p.at)}에 도착했어요`:mine?`${esc(p.toNick)}님에게 ${pcDate(p.at)}에 보냈어요 · ${p.openedAt?pcDate(p.openedAt)+'에 읽었어요':Date.now()<(p.deliverAt||0)?pcWhen(p.deliverAt)+' 도착 예정':'도착했어요'}`:`${esc(p.fromNick)}님이 ${pcDate(p.at)}에 보낸 엽서재 ${pcDate(p.deliverAt||p.at)}에 도착했어요`}</p>
     ${!mine&&pcTargets().some(x=>x[0]===p.from&&x[0]!==S.id)?`<button class="btn" data-act="pcreply" data-id="${esc(p.from)}">답장 엽서 쓰기</button>`:''}</div>`}
 function pcDraw(){const sh=S.sheet;if(!sh||sh.type!=='post')return;const el=$('#pc-prev');if(!el)return;
@@ -5987,7 +6100,7 @@ function frBub(m){
   if(m.kind==='rec')body=`<div class="fcard"><small>${esc(m.rtype||'')} 추천</small><b>${esc(m.title)}</b>${m.text?`<p>${esc(m.text)}</p>`:''}</div>`;
   else if(m.kind==='share')body=`<div class="fcard"><small>글쓰기 결과 공유 · ${esc(m.m||'')}</small><b>「${esc(m.title)}」 ${esc(m.total)}점</b>${m.question?`<p>${esc(m.question)}</p>`:''}${m.essay?`<details><summary>쓴 글 보기</summary><p style="white-space:pre-wrap">${esc(m.essay)}</p></details>`:''}</div>`;
   else body=`<p>${esc(m.text||'')}</p>`;
-  return `<div class="fb ${me?'me':'you'}">${body}<time>${t}</time></div>`}
+  return `<div class="fb ${me?'me':'you'}">${body}<time>${t}</time>${me?'':rpLink({kind:'msg',target:m.from,nick:m.fromNick||frName(m.from),where:'친구 대화',snap:[m.title,m.text,m.question,m.essay].filter(Boolean).join(' / ')})}</div>`}
 function frMsgsHTML(){
   const T=S.fr&&S.fr.thread;if(!T)return '<p class="hint">불러오는 중이에요…</p>';
   return T.msgs.length?T.msgs.map(frBub).join(''):'<p class="hint">아직 대화가 없어요. 응원 한마디로 시작해 보세요.</p>'}
@@ -6019,7 +6132,7 @@ function openChat(id,tab){
 }
 function chatHTML(){
   const sh=S.sheet;const id=sh.id;const tab=sh.tab||'chat';
-  const head=`<div class="ph"><div class="fhd">${frAv(id)}<div><h2>${esc(frName(id))}</h2>${frMem(id).bio?`<small class="hint">${esc(frMem(id).bio)}</small>`:''}</div></div><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>`;
+  const head=`<div class="ph"><div class="fhd">${frAv(id)}<div><h2>${esc(frName(id))}</h2>${frMem(id).bio?`<small class="hint">${esc(frMem(id).bio)}</small>`:''}</div></div>${rpMore({kind:'user',target:id,nick:frName(id),where:'친구 대화'})}<button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>`;
   if(frRel(id)!=='friend')return `<div class="panel">${head}<p class="hint">친구가 된 뒤에 볼 수 있어요.</p></div>`;
   const tabs=`<div class="stabs">${[['chat','대화'],['prof','진도·글쓰기']].map(([k,t])=>`<button data-act="frsub" data-v="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>`;
   let body='';
@@ -6038,7 +6151,7 @@ function chatHTML(){
       const st=frStats(P.p);const log=(P.p.evalLog||[]).slice(-5).reverse();
       body=`<div class="fstat"><div><b>${st.b}</b><small>읽은 책</small></div><div><b>${st.f}</b><small>본 영화</small></div><div><b>${st.pct}%</b><small>전체 진도</small></div><div><b>${(P.p.evalN||(P.p.evalLog||[]).length||0)}</b><small>첨삭 횟수</small></div></div>
       <div class="sec"><h3>최근 첨삭 점수</h3><p class="hint">첨삭과 점수는 생성형 AI(Claude)가 매겼어요. 참고 자료로 봐 주세요.</p>${log.length?log.map(x=>`<div class="frr"><div class="fi"><b>${esc(x.m||'')} 「${esc(x.title)}」</b></div><b>${esc(x.total)}점</b></div>`).join(''):'<p class="hint">아직 첨삭 기록이 없어요.</p>'}</div>
-      <div class="sec"><h3>친구의 글쓰기</h3>${P.es.length?P.es.map(x=>`<details><summary>${esc(x.g||'')} ${esc(x.m||'')} 「${esc(x.book)}」 · ${fmtD(x.at)}</summary><p class="hint">${esc(x.question||'')}</p><p style="white-space:pre-wrap">${esc(x.text||'')}</p></details>`).join(''):'<p class="hint">아직 제출한 글쓰기가 없어요.</p>'}</div>`}
+      <div class="sec"><h3>친구의 글쓰기</h3>${P.es.length?P.es.map(x=>`<details class="fr-es"><summary>${esc(x.g||'')} ${esc(x.m||'')} 「${esc(x.book)}」 · ${fmtD(x.at)}</summary>${rpLink({kind:'essay',target:x.uid,nick:x.nick||frName(x.uid),ref:x.hid?'essays/'+x.hid+'_'+x.uid:'',where:'친구의 글쓰기',snap:x.text})}<p class="hint">${esc(x.question||'')}</p><p style="white-space:pre-wrap">${esc(x.text||'')}</p></details>`).join(''):'<p class="hint">아직 제출한 글쓰기가 없어요.</p>'}</div>`}
   }
   return `<div class="panel">${head}${tabs}${body}</div>`;
 }
@@ -6163,7 +6276,7 @@ async function enter(id,member){
   S.grade=GR.includes(S.me.grade)?S.me.grade:'중1';S.view='course';S.sheet=null;S.info=null;coursePersonal();fillAuto();setTimeout(()=>{cheerSend().catch(()=>{})},4000);setTimeout(()=>{vbFixCap().catch(()=>{})},2500);setTimeout(iosHint,3000);setTimeout(()=>{vbFixSay().catch(()=>{})},6000);try{if(actMark())saveProgress()}catch(e){}
   S.adm={sec:null,sub:null,members:null,prog:{},open:null,to:'all',resets:[],tmp:{},adminIds:[]};
   S.fr=frNew();S.fam=famNew();S.gd={};S.askDraft='';S.askBusy=false;S.roadOpen=-1;frLast='';
-  render();loadCovers();loadFriends(false);loadVideos();loadSbook();
+  S.blk={};S.rpt=null;render();loadCovers();blkLoad();loadFriends(false);loadVideos();loadSbook();
   S.db.doc('members/'+id).update({seen:Date.now()}).catch(()=>{});
   if(S.me.mustChange){S.sheet={type:'profile'};renderLayers();toast('임시 비밀번호로 들어왔어요. 새 비밀번호로 바꿔 주세요.')}
 }
@@ -6295,6 +6408,7 @@ function profileHTML(){
       <label for="pf-pw">새 비밀번호 <small class="hint">8자 이상</small><input id="pf-pw" name="pw" type="password" autocomplete="new-password"></label></div>`}
     <p class="err" id="pferr"></p><div><button class="btn" type="submit">저장</button></div></form>
   ${gOn()&&!m.google?`<div class="sec" style="margin-top:18px"><h3>구글 계정 연결</h3><p class="hint">연결하면 다음부터 비밀번호 없이 구글로 로그인할 수 있어요.</p><div class="gsi"><div data-gsi="link" data-txt="continue_with"></div></div></div>`:m.google&&!m.gOnly?'<p class="hint" style="margin-top:12px">구글 계정이 연결돼 있어요. 로그인 화면에서 구글로 들어올 수 있어요.</p>':''}
+  <div class="sec" style="margin-top:18px"><h3>차단한 회원</h3><p class="hint">차단한 회원의 글·엽서·메시지는 보이지 않아요. 지금 ${Object.keys(S.blk||{}).length}명.</p><div><button type="button" class="btn ghost small" data-act="blklist">차단한 회원 보기</button></div></div>
   ${isAdmin()?'':`<form data-form="withdraw" class="sec" style="margin-top:18px"><h3>회원 탈퇴</h3><p class="hint">탈퇴하면 설정, 진도, 첨삭, 글쓰기, 후기, 말하기 녹음, 친구·가족 관계와 메시지가 모두 지워지고 되돌릴 수 없어요.</p>
     ${m.gOnly?`<p class="hint">아래 체크 후 구글 버튼으로 본인 확인을 하면 바로 탈퇴돼요.</p>`:`<label for="wd-pw">비밀번호<input id="wd-pw" name="pw" type="password" autocomplete="current-password"></label>`}
     <label style="flex-direction:row;gap:8px;align-items:center"><input type="checkbox" name="ok" style="width:auto"> 모두 지워지는 것을 확인했어요</label>
@@ -6368,7 +6482,7 @@ function esConfHTML(){
 }
 function essayHTML(i){
   const key=nk(i);const ev=S.evals[key];const ev2=S.evals2[key];const q=qState(i);const qs=q?q.shown:[];const d=S.essayDraft.i===i?S.essayDraft:{q:-1,text:'',files:[]};
-  const it=items()[i];const h=hid(it.book);const others=(S.essays[h]||[]).filter(x=>x.uid!==S.id);
+  const it=items()[i];const h=hid(it.book);const others=(S.essays[h]||[]).filter(x=>x.uid!==S.id&&!isBlk(x.uid));
   const busy=S.essayBusy===key||S.essayBusy===key+'_r2';
   const picked=d.q>=0&&!!qs[d.q];const P=prepOf(i);const st=!picked?0:!P.qDone?1:!P.roadDone?2:3;
   const stv=ev?5:st;  // 보기용: 첨삭을 받았으면 다섯 칸 모두 ✓
@@ -6383,7 +6497,7 @@ function essayHTML(i){
       ${!ev&&!busy?(chg?`<div class="es-chg">${P.qDone||P.roadDone?'<p class="es-warn">다른 질문으로 바꾸면 묻기와 계획을 처음부터 다시 해요.</p>':''}${qHTML(i)}<button class="link" data-act="esqchg" data-i="${i}">바꾸지 않을래요</button></div>`
         :`<button class="link" data-act="esqchg" data-i="${i}">다른 질문 보기</button>`):''}</details>`:'';
   const friends=`<div class="es-friends"><h3>친구들은 이렇게 썼어요 <small>같은 책 · 닉네임으로만 보여요</small></h3>
-    ${ev?(others.length?others.map((x,n)=>`<details class="es-fr"${n>2?' hidden':''}><summary>${esc(x.nick)} · ${new Date(x.at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</summary><p class="hint">${esc(x.question||'')}</p><p class="es-frt">${esc(x.text)}</p></details>`).join('')+(others.length>3?`<button class="link" data-act="esfrmore">친구 글 ${others.length-3}개 더 보기</button>`:''):'<p class="hint">아직 친구 글이 없어요.</p>'):`<p class="lockn">${IC.lock}내 첨삭을 받으면 친구들의 글이 열려요.</p>`}</div>`;
+    ${ev?(others.length?others.map((x,n)=>`<details class="es-fr"${n>2?' hidden':''}><summary>${esc(x.nick)} · ${new Date(x.at).toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})}</summary>${rpLink({kind:'essay',target:x.uid,nick:x.nick,ref:'essays/'+h+'_'+x.uid,where:'친구 글 「'+it.book+'」',snap:x.text})}<p class="hint">${esc(x.question||'')}</p><p class="es-frt">${esc(x.text)}</p></details>`).join('')+(others.length>3?`<button class="link" data-act="esfrmore">친구 글 ${others.length-3}개 더 보기</button>`:''):'<p class="hint">아직 친구 글이 없어요.</p>'):`<p class="lockn">${IC.lock}내 첨삭을 받으면 친구들의 글이 열려요.</p>`}</div>`;
   const nos=!S.sample?'<p class="warn">지금은 Claude에 연결되지 않아 첨삭을 받을 수 없어요.</p>':'';
   let card='';
   if(busy){
@@ -6984,7 +7098,7 @@ function evalHTML(){
   ${(ev.models||[]).length?D('모범 답안',(ev.models||[]).map((m,n)=>`<details ${n===0?'open':''}><summary>${esc(m.title||'모범 답안 '+(n+1))}</summary><p style="white-space:pre-wrap">${esc(m.text)}</p></details>`).join(''),cnt(ev.models)):''}
   ${Number.isInteger(v.i)&&items()[v.i]?D('작품 깊이 읽기',eduHTML(v.i)):''}
   ${ev.unreadable&&ev.unreadable.length?`<p class="hint">판독이 불확실한 곳: ${esc(ev.unreadable.join(', '))}</p>`:''}
-  <p class="ev-ai">이 첨삭은 생성형 AI(Anthropic Claude)가 작성했어요. 사실과 다를 수 있어요.</p></div>`;
+  <p class="ev-ai">이 첨삭은 생성형 AI(Anthropic Claude)가 작성했어요. 사실과 다를 수 있어요. <button type="button" class="rpl u" data-act="rpt" data-k="${rpKey({kind:'ai',where:'글쓰기 첨삭',snap:String((ev&&(ev.summary||ev.overall||ev.comment))||'').slice(0,600)})}">이상한 답 신고</button></p></div>`;
 }
 const PDF_CSS=`<style>.pd{font-family:'Nanum Myeongjo','Batang','바탕',serif;color:#111;line-height:1.7;font-size:15px}.pd h1{font-size:26px;margin:0 0 4px}.pd h2{font-size:18px;margin:0;border-bottom:2px solid #1F5C4A;padding-bottom:3px;color:#1F5C4A}.pd p{margin:0}.pd table{border-collapse:collapse;width:100%}.pd td{border:1px solid #bbb;padding:5px 10px}.pd ul{margin:0;padding-left:22px}.pb{padding-bottom:10px}.pb.hd{padding-top:14px;padding-bottom:8px}.pf{position:absolute;left:0;right:0;bottom:24px;text-align:center;font-size:12px;color:#888}</style>`;
 function pdfBlocks(ev){
@@ -7679,7 +7793,7 @@ function oralEvalHTML(){
     <div class="sec"><div class="ev-2c"><div><h4>잘한 점</h4>${ul(ev.strengths)}</div><div><h4>고칠 점</h4>${ul(ev.improvements)}</div></div></div>
     ${ev.cumulative?`<details class="sec orx"><summary>누적 분석 (최근 5회)</summary><p>${hk(ev.cumulative)}</p></details>`:''}
     ${ev.teacher?`<details class="sec orx"><summary>선생님 한마디</summary><p>${hk(ev.teacher)}</p></details>`:''}
-    <p class="ev-ai">이 평가는 생성형 AI(Anthropic Claude)가 작성했어요. 사실과 다를 수 있어요.</p></div>`;
+    <p class="ev-ai">이 평가는 생성형 AI(Anthropic Claude)가 작성했어요. 사실과 다를 수 있어요. <button type="button" class="rpl u" data-act="rpt" data-k="${rpKey({kind:'ai',where:'말하기 평가'})}">이상한 답 신고</button></p></div>`;
   }
   const d=ev2.total-ev.total;const gw=ev2.growthWhy||{};
   const ans2=(a,n)=>{const a1=(ev.answers||[])[n]||{};
@@ -8289,7 +8403,7 @@ function lgViewHTML(it,g,key){
   ${wd.length?`<section>${lgSec('알아 둘 낱말',wd.length)}<div class="lgwds">${wd.map(x=>`<div><b>${lgT(x.w)}</b><p>${lgT(x.m)}</p></div>`).join('')}</div></section>`:''}
   ${ac.length?`<section>${lgSec('이번 달 집에서 할 활동',ac.length)}<div class="lgacts">${ac.map((a,n)=>`<button class="lgac${done.includes(n)?' on':''}" data-act="lgchk" data-i="${n}" aria-pressed="${done.includes(n)}"><span class="lgbx">${lgI('check',14)}</span><span>${lgT(a)}</span></button>`).join('')}</div></section>`:''}
   ${g.care?`<div class="lgnote lgwarn">${lgI('warn')}<div><b>지도할 때 주의할 점</b><p>${hk(g.care)}</p></div></div>`:''}
-  <p class="lgai">생성형 AI(Claude)가 쓴 자료예요. 작품 세부 내용은 직접 읽고 본 것과 다를 수 있어요.</p>`}
+  <p class="lgai">생성형 AI(Claude)가 쓴 자료예요. 작품 세부 내용은 직접 읽고 본 것과 다를 수 있어요. <button type="button" class="rpl u" data-act="rpt" data-k="${rpKey({kind:'ai',where:'학습지도 '+(it?it.g+' '+it.m:'')})}">이상한 답 신고</button></p>`}
 /* 평가 방식: 배점은 관리자가 고친 지금 기준(RBC)과 육각형 목표(HXT)를 그대로 그린다 */
 function lgBars(items){const mx=Math.max(1,...items.map(x=>Number(x.w)||0));
   return `<div class="lgrbs">${items.map(x=>{const w=Number(x.w)||0;return `<div class="lgrb"><div class="lgbh"><b>${lgT(x.k)}</b><span>${w}점</span></div><div class="lgbt" role="img" aria-label="${lgT(x.k)} ${w}점"><i class="${w>=mx?'hi':w>=mx*0.6?'mid':''}" style="width:${(w/mx*100).toFixed(1)}%"></i></div><p>${lgT(String(x.c||'').split(/[.。]/)[0])}</p></div>`}).join('')}</div>`}
@@ -8428,6 +8542,7 @@ function preHTML(i){
     ${bf.length?`<div class="sec"><h3>읽기 전에 나에게 물어봐요</h3><ol style="margin:0;padding-left:20px;line-height:1.7">${bf.map(q=>`<li>${T(q)}</li>`).join('')}</ol></div>`:''}
     ${lk.length?`<div class="sec"><h3>읽고 보며 눈여겨볼 점</h3><ul class="lk">${lk.map(x=>`<li><b>${esc(x.k)} 「${esc(bTitle(nm[x.k]))}」</b>${T(x.t)}</li>`).join('')}</ul></div>`:''}
     ${g.link?`<div class="sec"><h3>책과 영화를 이어 생각하기</h3><p style="margin:0;line-height:1.7">${T(g.link)}</p></div>`:''}
+    ${rpAI('책 읽기 전 생각하기 '+it.g+' '+it.m,g.theme||'')}
     <p class="hint">줄거리와 결말은 일부러 뺐어요. 작품 요약과 세 작품의 연결은 글쓰기 첨삭을 받은 뒤 '작품 깊이 읽기'에서 볼 수 있어요.${isAdmin()?' <button class="chip" data-act="prego" data-i="'+i+'" data-f="1">새로 만들기</button>':''}</p></div>`;
 }
 const gdBase=it=>`너는 대한민국 대치동에서 20년 넘게 중학생의 독서와 논술을 지도해 온 최고의 논술 강사다. 중학생 자녀를 둔 부모가 집에서 직접 논술 선생님이 되어 자녀를 지도할 수 있도록 '부모용 지도 안내서'를 쓴다. 부모는 바빠서 긴 글을 읽지 않는다. 짧고 간결하게, 항목마다 한두 문장으로, 설명보다 아이가 아는 친숙한 예시 위주로 쓴다. 작품 내용은 확실히 아는 사실만 쓰고 지어내지 않는다. 작품을 잘 모르면 이달의 주제를 중심으로 쓴다. 존댓말로 쓴다.\n\n- 자녀 학년: ${it.g}\n- 이달의 주제: ${it.topic}\n- 이달의 작품: 책 「${it.book}」, 영화 「${it.m1}」, 영화 「${it.m2}」\n`;
@@ -8615,6 +8730,19 @@ document.addEventListener('click',async e=>{
   if(orAct(d))return;
   switch(d.act){
     case 'authtab':S.authTab=d.v;S.authErr='';S.authMsg='';render();break;
+    case 'rpt':rpOpen(d.k);break;
+    case 'rpmore':rpMenu(t,d.k);break;
+    case 'rpclose':rpClose();break;
+    case 'rpreason':if(S.rpt){S.rpt.reason=d.v;const ck=document.getElementById('rp-blk');if(ck)S.rpt.blk=ck.checked;rpDraw()}break;
+    case 'rpsend':rpSend();break;
+    case 'blkask':rpOpen(d.k,'blkask');break;
+    case 'blkdo':{const r=S.rpt;rpClose();if(r&&r.target)blkAdd(r.target,r.nick);break}
+    case 'unblk':rpMenuClose();blkDel(d.id);break;
+    case 'blklist':rpOpen('', 'blocks');break;
+    case 'admrptab':if(!isAdmin())break;S.adm.rpTab=d.v;render();break;
+    case 'admrpre':if(!isAdmin())break;S.adm.reports=null;admRpLoad(true);render();break;
+    case 'admrpdone':if(!isAdmin())break;admRpDone(d.id);break;
+    case 'admrpdel':if(!isAdmin())break;admRpDel(d.id);break;
     case 'sunext':suGo(1);break;
     case 'suprev':suGo(-1);break;
     case 'profile':S.bpk=null;S.sheet={type:'profile'};renderLayers();loadConfig().then(()=>{if(S.sheet&&S.sheet.type==='profile')renderLayers()}).catch(()=>{});break;

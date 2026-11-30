@@ -624,6 +624,40 @@ async function handle(req: Request, b: Record<string, unknown>) {
       return { ok: true };
     }
 
+    /* ---- 신고 (12-01, 구글 플레이 사용자 제작 콘텐츠·AI 생성 콘텐츠 정책) ----
+       회원이 다른 회원의 글·엽서·메시지·모임이나 AI 답을 앱 안에서 신고한다. 서버가 신고 대상을 직접 읽어(신고자가 볼 수 있는 글만) 앞부분을 함께 저장하고,
+       관리자에게 알림·휴대폰 알림·메일을 보낸다. 신고 내용은 관리자만 읽는다(rules.ts reports) */
+    case 'report.send': {
+      const uid = need(ctx);
+      const KINDS = ['user', 'msg', 'post', 'review', 'essay', 'club', 'ai'];
+      const kind = String(b.kind ?? ''); if (!KINDS.includes(kind)) fail('bad_request', '신고 종류를 알 수 없어요.');
+      const cut = (v: unknown, n: number) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
+      const reason = cut(b.reason, 30); if (!reason) fail('bad_request', '신고 사유를 골라 주세요.');
+      if (!(await rlHit('report:' + uid, Number(env('REPORT_DAILY_LIMIT', '20')), DAY))) fail('rate_limited', '오늘은 신고를 더 보낼 수 없어요. 급한 일은 help@002book.com으로 알려 주세요.', 429);
+      const target = kind === 'ai' ? '' : cut(b.target, 40);
+      if (kind !== 'ai' && (!target || target === uid)) fail('bad_request', '신고할 회원을 알 수 없어요.');
+      let snap = cut(b.snap, 600), verified = false; const ref = cut(b.ref, 160);
+      if (ref && kind !== 'ai' && /^(msgs|reviews|essays|clubs)\/[^/]+$/.test(ref)) {
+        const row = await readRow(ref);
+        if (row && await canRead(ctx, ref, row)) {
+          const d = row.data as Record<string, unknown>;
+          const own = String(d.from ?? d.uid ?? d.owner ?? row.owner ?? '');
+          if (own === target) { snap = cut([d.title, d.name, d.topic, d.plan, d.question, d.text, d.essay].filter(Boolean).join(' / '), 600) || snap; verified = true; }
+        }
+      }
+      const me = await readRow('members/' + uid); const tm = target ? await readRow('members/' + target) : null;
+      if (kind !== 'ai' && !tm) fail('not_found', '신고할 회원을 찾지 못했어요.', 404);
+      const at = Date.now(); const id = `${uid}_${at}`;
+      const doc = { id, by: uid, byNick: String(me?.data?.nick ?? uid), kind, target, targetNick: String(tm?.data?.nick ?? target), ref, reason, note: cut(b.note, 500), where: cut(b.where, 80), snap, verified, status: 'new', at };
+      await writeRow('reports/' + id, doc, uid, null);
+      const KN: Record<string, string> = { user: '회원', msg: '메시지', post: '엽서', review: '서평', essay: '글쓰기', club: '독서모임', ai: 'AI 답' };
+      const line = `${KN[kind]} 신고 · ${reason} · 신고한 회원 ${doc.byNick}${target ? ' → 대상 ' + doc.targetNick : ''}`;
+      try { await writeRow(`alerts/${ADMIN_ID}_${id}_report`, { to: ADMIN_ID, from: '002book', fromNick: '영원이북', title: '새 신고가 들어왔어요', text: line + ' · 관리 > 신고함에서 확인해 주세요.', at }, ADMIN_ID, null); } catch { /* 알림 실패해도 신고는 저장됨 */ }
+      try { await pushTo(ADMIN_ID, { title: '002BOOK 새 신고', body: line, url: '/' }); } catch { /* */ }
+      try { await sendMail(env('REPORT_MAIL', 'help@002book.com'), '[002BOOK] 새 신고: ' + KN[kind] + ' · ' + reason, mailShell('새 신고', `<p>${escHtml(line)}</p>${doc.where ? `<p>위치: ${escHtml(doc.where)}</p>` : ''}${snap ? `<p style="white-space:pre-wrap;border-left:3px solid #ccc;padding-left:10px">${escHtml(snap)}</p>` : ''}${doc.note ? `<p>신고자 설명: ${escHtml(doc.note)}</p>` : ''}<p>관리자 화면의 신고함에서 처리해 주세요.</p>`)); } catch { /* 메일 실패해도 신고는 저장됨 */ }
+      return { ok: true };
+    }
+
     /* ---- 휴대폰 알림·구술 리포트 ---- */
     case 'push.key': { need(ctx); return { pub: (await vapid()).pub }; }
     case 'push.sub': {

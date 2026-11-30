@@ -27,6 +27,9 @@ with sync_playwright() as p:
         pg.get_by_role('button', name='내 서재').first.click(); time.sleep(1.2)
         ok(f'{mode}: 샘플책 한 권 비치', pg.locator('.mysh ' + SMP).count() == 1)
         ok(f'{mode}: 소설 칸 "샘플 1권"', '샘플 1권' in pg.inner_text('.mysh .bshf'))
+        for _ in range(20):
+            if pg.locator('.mysh .sbw:has(' + SMP + ') .sqtab').count() == 3: break
+            time.sleep(.25)
         tabs = pg.locator('.mysh .sbw:has(' + SMP + ') .sqtab').count(); ok(f'{mode}: 문구 꼬리표 3개', tabs == 3, tabs)
         pg.locator('.mysh .bcase').screenshot(path=OUT + f'{mode}_shelf.png')
         pg.locator('.mysh .sbw:has(' + SMP + ') .sqtab').nth(2).click(); time.sleep(.4)
