@@ -127,6 +127,7 @@ with sync_playwright() as p:
     pg.locator('#ads-reports').screenshot(path=OUT + 'admin.png')
     pg.evaluate("document.querySelector('#ads-reports [data-act=admrpdone]').click()"); time.sleep(1)
     ok('관리자: 처리 완료하면 새 신고에서 빠짐', pg.evaluate("document.querySelectorAll('#ads-reports .ad-rp').length") == n0 - 1)
+    ok('관리자 화면: 휴대폰 가로 넘침 없음(겨울 전구 줄 포함)', w0 <= 391, w0)
     ok('관리자: 신고함을 열어도 화면 폭이 늘지 않음', pg.evaluate("document.documentElement.scrollWidth") <= w0 and pg.evaluate("[...document.querySelectorAll('#ads-reports *')].every(e=>e.getBoundingClientRect().right<=innerWidth+1)"))
     ctx.close(); b.close()
 ok('페이지 오류 없음', not errs, errs)
