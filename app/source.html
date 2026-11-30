@@ -1700,11 +1700,6 @@ html[data-month="2"] .top::after{background-image:url("data:image/svg+xml,%3Csvg
   box-shadow:3px 3px 6px -1px rgba(40,25,15,.38),10px -2px 16px -6px rgba(43,30,20,.30),0 7px 7px -4px rgba(43,30,20,.40)!important}
 .cvmain .cvimg>img{object-fit:cover!important;object-position:center!important;filter:none!important}
 .cvmain .cvimg.xr>img{object-fit:contain!important}
-/* 11-30 사용자 지시: 홈 책장 표지·포스터에 빈 여백이 보이지 않게. 비율 차이 35%까지는 틀을 꽉 채우고(.xr 기준 15%→35%),
-   스캔 표지 가장자리의 흰 띠가 보이지 않게 그림을 3% 키워 가장자리를 살짝 자른다 */
-.cvmain .cvimg>img{transform:scale(1.03);transform-origin:50% 50%}
-/* 11-30 사용자 지시: 영화 포스터는 비율이 달라도 위아래 빈 여백 없이 틀을 꽉 채운다(가장자리만 조금 잘림) */
-.cvmain .cvimg.xr.mv>img{object-fit:cover!important}
 .cvmain .cvimg:has(>img)::before{content:none}
 .cvmain .cvimg:has(>img)::after{left:0;right:0;top:0;bottom:0;height:auto;border-radius:0;filter:none;z-index:1;
   background:linear-gradient(90deg,rgba(255,255,255,.20) 0,rgba(255,255,255,0) 5%,rgba(0,0,0,.16) 6%,rgba(0,0,0,0) 9%),linear-gradient(rgba(0,0,0,.14),rgba(0,0,0,0) 22%)}
@@ -2710,6 +2705,10 @@ html .auth:has(form.loan) .lpocket{border-top:0!important;box-shadow:inset 0 .5p
 .cvmain .cvimg:has(>img)::after,.cvmain .cvimg:has(>img)::before{content:none!important}
 .cvmain .cvimg:has(>img){border-radius:2px!important;background:none!important}
 .cvmain .cvimg>img,.cvmain .cvimg.xr>img{object-fit:cover!important;object-position:center!important}
+/* 11-30 사용자 지시(자동 맞춤 점검): 홈 책장의 표지·포스터는 잘리지도, 빈 여백도 없게 — 그림이 불러와지면(.fitd) 틀을 그림의 실제 비율로 바꾼다.
+   기본 칸(신국판 152:225)보다 길쭉한 표지는 높이를 그대로 두고 폭을 줄이고(오른쪽 정렬), 넓적한 표지는 폭을 그대로 두고 높이를 줄여 선반 바닥에 세운다 */
+html .cvmain .cvimg.fitd.fitd{aspect-ratio:var(--ar)!important;width:calc(87% * min(1, var(--ar) / .67556))!important;margin:calc(87% * max(0, 1 / .67556 - 1 / var(--ar))) 11% 0 auto!important;background:none!important}
+html .cvmain .cvimg.fitd.fitd>img{object-fit:fill!important;transform:none!important}
 .cvmain .cvimg:not(:has(>img)),.cvimg.big:not(:has(>img)){box-shadow:3px 3px 6px -1px rgba(40,25,15,.35)!important;border-radius:2px!important}
 .cvimg.big{box-shadow:0 8px 14px -10px var(--shadow)}
 /* 스크랩북 뒷판을 메인 화면과 같은 코르크판으로(2026-11-26 사용자 지시) */
@@ -8964,7 +8963,7 @@ if(S.dbState==='none'||S.id||!document.querySelector('.auth form.loan'))render()
 /* 책표지 프레임을 올린 이미지의 원래 비율에 맞춤 */
 (function(){
   var SEL='.cvimg,.fcv,.mcv',cache=new Map();
-  function setAr(img,ar){var f=img.closest&&img.closest(SEL);if(!f||!ar)return;f.style.setProperty('--ar',ar);if(f.classList.contains('cvimg'))f.classList.toggle('xr',Math.abs(ar-.75)>.75*.35);var w=f.closest('.cvw');if(w)w.style.setProperty('--ar',ar)}
+  function setAr(img,ar){var f=img.closest&&img.closest(SEL);if(!f||!ar)return;f.style.setProperty('--ar',ar);if(f.classList.contains('cvimg'))f.classList.toggle('xr',Math.abs(ar-.75)>.75*.15);var w=f.closest('.cvw');if(w)w.style.setProperty('--ar',ar)}
   function fit(img){
     if(!img||img.tagName!=='IMG'||!img.closest||!img.closest(SEL))return;
     var src=img.currentSrc||img.src;
