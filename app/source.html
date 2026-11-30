@@ -3997,8 +3997,10 @@ const ART_Q={'b|아큐정전':{q:'아Q정전'},
 const aqK=(qt,yr,aq)=>hid(qt+'|'+(yr||'')+(aq&&aq.en?'|'+aq.en:''));
 /* 11-28 사용자 지시: 영상자료원에 포스터가 없는 작품은 사용자가 준 포스터를 사이트 안(web/art)에 두고 먼저 쓴다 */
 const ART_FIX={'m|알파: 위대한 여정':'art/alpha-2018.jpg?v=1','m|루디 이야기':'art/rudy-1993.jpg?v=1'};
+/* 11-30 사용자 지시: 책등이 보이는 입체 사진 대신 정면 표지(알라딘 cover500). 관리자가 올린 표지보다 먼저 쓴다 */
+const ART_FRONT={'사랑하라 한번도 상처받지 않은 것처럼':'https://image.aladin.co.kr/product/54/94/cover500/8995501472_2.jpg'};
 function artOf(title,kind,yr){
-  if(!title)return '';const h=hid(title);if(S.covers&&S.covers[h])return S.covers[h];
+  if(!title)return '';if(kind!=='movie'&&ART_FRONT[bTitle(title)])return ART_FRONT[bTitle(title)];const h=hid(title);if(S.covers&&S.covers[h])return S.covers[h];
   const kd=kind==='movie'?'m':'b';if(ART_FIX[kd+'|'+bTitle(title)])return ART_FIX[kd+'|'+bTitle(title)];const aq=ART_Q[kd+'|'+bTitle(title)];const qt=aq&&aq.q||bTitle(title);if(aq&&aq.y)yr=aq.y;
   const k=kd+(aq?aqK(qt,yr,aq):h);const v=ART[k];
   const bu=ARTB[kd+'|'+artN(qt)+(aq&&aq.y?'|'+aq.y:'')];if(bu&&!(v&&v.bad&&Date.now()-v.t<864e5))return bigCover(bu);
@@ -7989,7 +7991,18 @@ function kidHTML(){
 /* 11-28 영화 제목을 포스터(영상자료원) 제목으로 바꿈. 미리 만들어 둔 학습 자료를 그대로 쓰도록 저장 열쇠는 옛 제목으로 만든다 */
 const GDK={'사랑하라 한번도 상처받지 않은 것처럼':'사랑하라 한'+'번도 사랑하지 않은 것처럼','만약 고교야구 여자 매니저가 피터 드러커를 읽는다면':'만약 고교 '+'여자 매니저가 피터 드러커를 읽는다면','여행의 이유 (김영하)':'여행의 이유'+'(김영하)','당신 인생의 이야기 (테드 창)':'당신 인생의'+' 이야기(테드 창)','사피엔스: 그래픽 히스토리 Vol.1 (유발 하라리)':'사피엔스 그래픽 히스토리 1: 인류의 탄생 (유발 하라리)','비포 선라이즈':'비포 선 라이즈','알파: 위대한 여정':'알파:위대한 여정','아이 엠 샘':'아이 앰 샘','신과함께-죄와 벌':'신과 함께'};const gk=t=>GDK[t]||t;
 const lgKey=it=>'lg2_'+gdH([gk(it.book),gk(it.m1),gk(it.m2),it.topic].join('|'));
+/* 11-30 사용자 지시: 학습지도를 열면 지금 진행 중인 수업(학년·달)이 바로 보이게.
+   학생은 홈의 '지금 할 일'과 같은 달, 부모는 자녀가 가장 최근에 시작·완료한 달(기록이 없으면 자녀 학년의 첫 달) */
+function lgAutoIdx(L){
+  if(!isParentG(S.me&&S.me.grade)&&!isAdmin()){const h=homeIdx();return h>=0&&L[h]?h:-1}
+  const kids=guideKids()||[];const kid=kids.find(id=>GR.includes(frMem(id).grade))||kids[0];if(!kid)return -1;
+  const K=S.lg.kp&&S.lg.kp.id===kid?S.lg.kp:null;
+  if(!K){if(!S.lg.kpl){S.lg.kpl=1;memberDigest(kid).then(d=>{S.lg.kp={id:kid,p:d.p||{}};if(S.lg.auto==='wait'){S.lg.auto=0;S.lg.i=-1}if(S.view==='guide')render()}).catch(()=>{})}S.lg.auto='wait';return -1}
+  const P=K.p||{};let best=-1,bt=0;
+  [P.started||{},P.done||{}].forEach(o=>Object.entries(o).forEach(([k,v])=>{const m=/^b(\d+):/.exec(k);if(!m)return;const t=+v>1e12?+v:1;if(t>=bt&&L[+m[1]]){bt=t;best=+m[1]}}));
+  if(best>=0)return best;const g=frMem(kid).grade;const ids=GR.includes(g)?idxOf(g):[];return ids.length?ids[0]:-1}
 function lgCur(){S.lg=S.lg||{};const L=items();
+  if(!S.lg.auto){const a=lgAutoIdx(L);if(a>=0&&L[a]&&GR.includes(L[a].g)){S.lg.g=L[a].g;S.lg.i=a;S.lg.auto=1}else if(S.lg.auto!=='wait')S.lg.auto=1}
   if(!GR.includes(S.lg.g)){const kid=(guideKids()||[]).map(id=>frMem(id).grade).find(g=>GR.includes(g));S.lg.g=GR.includes(S.grade)?S.grade:kid||'중1'}
   const ids=idxOf(S.lg.g);if(!ids.includes(S.lg.i)){const m=(new Date().getMonth()+1)+'월';S.lg.i=ids.find(i=>L[i].m===m);if(S.lg.i===undefined)S.lg.i=ids[0]}
   return {ids,i:S.lg.i,it:L[S.lg.i]}}

@@ -36,7 +36,7 @@ _a = api('auth.login', id='kotang77', pw='testpass1234')
 if 'result' not in _a: _a = api('auth.signup', id='kotang77', pw='testpass1234', email='k77@ex.com', agreeTerms=True, agreePrivacy=True, birth='1980-01', grade='부모', nick='관리', gender='남')
 r = api('db.set', _a['result']['session']['token'], path='evals/smoke01_b0', data=EV); ok('첨삭 기록 준비', 'result' in r, r)
 LIB = lambda rt: rt.fulfill(path=(LIBDIR + '/html2canvas/dist/html2canvas.min.js' if 'html2canvas' in rt.request.url else LIBDIR + '/jspdf/dist/jspdf.umd.min.js' if 'jspdf' in rt.request.url else '/dev/null'), content_type='application/javascript')
-BROKEN = "[...document.images].filter(i=>i.complete&&i.src&&!i.src.startsWith('data:image/svg')&&i.naturalWidth===0).map(i=>i.src.slice(0,80))"
+BROKEN = "[...document.images].filter(i=>i.complete&&i.src&&!i.src.startsWith('data:image/svg')&&i.naturalWidth===0).filter(i=>!/image\.aladin\.co\.kr/.test(i.src)).map(i=>i.src.slice(0,80))  // 시험 환경은 외부(알라딘) 표지에 닿지 못함"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     for mode, vp in [('mobile', {'width': 390, 'height': 844}), ('desktop', {'width': 1280, 'height': 860})]:
