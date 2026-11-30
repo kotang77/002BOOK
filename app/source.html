@@ -2011,8 +2011,8 @@ body:has(.wrap.shopin) #legal a{color:inherit}
    마호가니 처마·덴틸·소용돌이 받침, 세로 홈 기둥과 기둥머리, 금빛 구슬 테, 창턱. 9조각(border-image)으로 붙여 창 높이가 달라도 모서리 장식은 그대로,
    기둥은 세로로만, 처마·창턱은 같은 비율로 반복해 늘린다. 유리 뒤로 서점 안(Figma 생성 157:2 → shelf/shop-view.webp: 사다리·나선 계단·둥근 진열대)이 흐릿하게 보인다. 공지 종이는 처음 크기의 약 90% */
 .cso-glass>.cso-note{zoom:.8925;margin:0 6px}
-.cso-glass{padding:62px 36px 46px;border-radius:0;background:none;box-shadow:0 14px 28px rgba(0,0,0,.55)}
-.cso-glass::before{inset:41px 30px 25px;background:url(shelf/shop-view.webp) center 45%/cover no-repeat #3A2A1C;filter:blur(2.5px) brightness(.9) saturate(1.05);transform:none}
+.cso-glass{padding:104px 36px 70px;border-radius:0;background:none;box-shadow:0 14px 28px rgba(0,0,0,.55)}
+.cso-glass::before{inset:41px 30px 25px;background:url(shelf/shop-view.webp) center 45%/cover no-repeat #3A2A1C;filter:blur(.6px) brightness(.97) saturate(1.05);transform:none}
 .cso-glass::after{inset:0;box-sizing:border-box;border-style:solid;border-width:41px 30px 25px;border-image:url(shelf/frame1900.webp) 191 140 104 140 / 41px 30px 25px round stretch;
   /* 11-30 사용자 지시: 공지 종이를 뺀 창 전체가 유리로 보이게. 옅은 청록 유리색, 위쪽 반사광, 굵고 가는 사선 반사 두 줄, 가장자리 빛 */
   background:
@@ -2021,7 +2021,12 @@ body:has(.wrap.shopin) #legal a{color:inherit}
     linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 22%,rgba(255,255,255,0) 80%,rgba(255,255,255,.06)) padding-box,
     linear-gradient(rgba(170,205,210,.12),rgba(120,160,170,.1)) padding-box;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 18px 4px rgba(0,0,0,.35)}
-.cso-vic{display:none}
+/* 11-30 사용자 지시: 서점 풍경 앞 유리에 공지를 붙인 모습. 풍경은 또렷하게(살짝만 흐림), 공지는 유리 안쪽에 테이프로 붙어
+   유리에 그림자가 얇게 지고, 유리 표면의 반사광이 종이 위로도 지나간다 */
+.cso-vic{display:block;inset:41px 30px 25px;z-index:3;
+  background:linear-gradient(115deg,transparent 0 8%,rgba(255,255,255,.13) 8% 16%,rgba(255,255,255,.03) 16% 18%,transparent 18% 25%,rgba(255,255,255,.07) 25% 27%,transparent 27% 63%,rgba(255,255,255,.05) 63% 70%,transparent 70%)}
+.cso-vic b{display:none}
+.cso-glass>.cso-note{box-shadow:0 1px 1px rgba(0,0,0,.25),0 6px 10px rgba(0,0,0,.28),0 16px 24px -8px rgba(0,0,0,.35)}
 .cso-note,.cso-sv{position:relative;background:#FBF6EA;color:#2A2118;box-shadow:0 8px 18px rgba(0,0,0,.4)}
 .cso-note{padding:26px 18px 22px;margin:0 6px;transform:rotate(-1.1deg)}.cso-note>.cso-tp{position:absolute;bottom:-10px;width:66px;height:21px;background:rgba(236,220,160,.78);box-shadow:0 1px 2px rgba(0,0,0,.18)}.cso-tp.l{left:16px;transform:rotate(6deg)}.cso-tp.r{right:16px;transform:rotate(-7deg)}
 .cso-sv{padding:22px 16px 16px}
