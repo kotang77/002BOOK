@@ -23,6 +23,9 @@ ok('대여에서 구독과 겹친 것·모르는 것 뺌', r['rent'] == ['네이
 ok('확인 시각', r['at'] > 0 and r['cached'] is False, r)
 r2 = api('media.ott', s['token'], title='쇼생크 탈출', year='')['result']
 ok('7일 안에는 캐시', r2['cached'] is True and r2['at'] == r['at'], r2)
+r3 = api('media.ott', s['token'], title='국내에 없는 영화', year='2001')['result']
+ok('볼 곳이 없으면 국내시청불가(none)', r3['none'] is True and r3['subs'] == [] and r3['rent'] == [], r3)
+ok('볼 곳 있으면 none 아님', r['none'] is False, r)
 ok('로그인 없으면 거절', 'error' in api('media.ott', None, title='쇼생크 탈출'))
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
@@ -46,7 +49,7 @@ with sync_playwright() as p:
         pg.locator('.wk').first.locator('xpath=..').screenshot(path=OUT + f'{mode}_cards.png')
         if mode == 'mobile':
             # 기기 캐시: 7일이 지나면 다시 물음
-            n0 = pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('yw.ott')||'{}')).length")
+            n0 = pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('yw.ott2')||'{}')).length")
             ok('기기에 기억', n0 >= 2, n0)
         ctx.close()
     b.close()

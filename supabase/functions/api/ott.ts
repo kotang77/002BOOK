@@ -48,18 +48,22 @@ export const ottNorm = (o: { subs?: unknown; rent?: unknown }) => {
   return { subs, rent: norm(o.rent, RENT).filter((r) => !subs.includes(r)) };
 };
 
-async function ask(title: string, year: string): Promise<{ subs: string[]; rent: string[] } | null> {
+/* 11-30 사용자 지시: 볼 곳을 못 찾은 영화는 다시 찾고, 국내에서 볼 수 없으면 '국내시청불가'로 적는다.
+   빠른 모델이 한 곳도 못 찾으면 기본 모델로 한 번 더 찾고, 그래도 없으면 none(국내에서 볼 곳 없음)으로 기록한다 */
+async function ask(title: string, year: string): Promise<{ subs: string[]; rent: string[]; none?: boolean } | null> {
   const first = await ask1(title, year, env('MODEL_OTT', env('MODEL_QUICK', 'claude-haiku-5-5')));
-  // 빠른 모델이 웹 검색 도구를 받지 않으면(400) 기본 모델로 한 번 더
-  if (first === 'retry') { const r = await ask1(title, year, env('MODEL_DEFAULT', 'claude-sonnet-5-5')); return r === 'retry' ? null : r; }
-  return first;
+  if (first && first !== 'retry' && (first.subs.length || first.rent.length)) return first;
+  // 빠른 모델이 웹 검색 도구를 받지 않거나(400) 한 곳도 못 찾으면 기본 모델로 한 번 더
+  const r = await ask1(title, year, env('MODEL_DEFAULT', 'claude-sonnet-5-5'));
+  if (r && r !== 'retry') return r.subs.length || r.rent.length ? r : { ...r, none: true };
+  return first && first !== 'retry' ? { ...first, none: true } : null;
 }
 async function ask1(title: string, year: string, model: string): Promise<{ subs: string[]; rent: string[] } | null | 'retry'> {
   const key = env('ANTHROPIC_API_KEY'); if (!key) return null;
   const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
   const prompt = `영화 「${title}」${year ? `(${year}년)` : ''}을 오늘(${today}) 한국에서 어느 OTT로 볼 수 있는지 웹 검색으로 확인해라.
 JustWatch 한국(justwatch.com/kr) 페이지와 각 서비스 공식 페이지를 먼저 본다. 같은 제목의 다른 영화(리메이크·다른 연도)와 헷갈리지 않는다.
-검색 결과에서 확인한 것만 적고, 확인하지 못한 서비스는 넣지 않는다.
+검색 결과에서 확인한 것만 적고, 확인하지 못한 서비스는 넣지 않는다. 원제(영어 제목)로도 찾아본다.
 - subs: 월 구독만으로 추가 결제 없이 볼 수 있는 서비스. 넷플릭스·디즈니플러스·티빙·웨이브·쿠팡플레이·왓챠·애플TV+·프라임비디오 가운데서만.
 - rent: 편당 구매·대여로 볼 수 있는 곳(네이버 시리즈온·구글 플레이·애플TV·U+모바일tv·KT 지니TV·B tv 등).
 JSON 하나만 출력한다: {"subs":["넷플릭스"],"rent":["네이버 시리즈온"]}`;
@@ -93,7 +97,9 @@ export async function ottOp(uid: string, b: Record<string, unknown>, io: BookIO)
   const row = await io.read(p);
   if (row) {
     const at = Number(row.data.at) || 0, ttl = row.data.err ? 30 * 60e3 : 7 * DAY;
-    if (Date.now() - at < ttl) return { subs: row.data.subs || [], rent: row.data.rent || [], at: row.data.err ? Number(row.data.ok) || 0 : at, cached: true };
+    // 11-30: 예전에 볼 곳을 하나도 못 찾았던 결과(v2 이전)는 다시 찾는다
+    const stale = !row.data.err && !row.data.v2 && !(row.data.subs || []).length && !(row.data.rent || []).length;
+    if (!stale && Date.now() - at < ttl) return { subs: row.data.subs || [], rent: row.data.rent || [], none: !!row.data.none, at: row.data.err ? Number(row.data.ok) || 0 : at, cached: true };
   }
   // 회원당 하루 확인 수 (캐시로 답한 것은 세지 않음)
   const qp = `sys/ottuse_${uid}`; const qr = await io.read(qp);
@@ -101,10 +107,11 @@ export async function ottOp(uid: string, b: Record<string, unknown>, io: BookIO)
   const n = qr && qr.data.day === day ? Number(qr.data.n) || 0 : 0;
   if (n >= Number(env('OTT_DAILY_LIMIT', '40'))) fail('rate_limited', '오늘 볼 수 있는 곳 찾기를 다 썼어요. 내일 다시 찾아요.', 429);
   await io.write(qp, { day, n: n + 1 }, null, qr);
-  let res: { subs: string[]; rent: string[] } | null;
+  let res: { subs: string[]; rent: string[]; none?: boolean } | null;
   if (fake) { // 시험용: {"제목": {"subs":[…],"rent":[…]}}
     const m = JSON.parse(fake) as Record<string, { subs?: string[]; rent?: string[] }>;
     res = m[title] ? ottNorm(m[title]) : { subs: [], rent: [] };
+    if (!res.subs.length && !res.rent.length) res = { ...res, none: true };
   } else res = await ask(title, year);
   // 실패하면 예전 결과가 있으면 그것을 30분 더 쓰고, 없으면 빈 결과를 30분 기억
   const old = row?.data ?? {};
@@ -113,6 +120,6 @@ export async function ottOp(uid: string, b: Record<string, unknown>, io: BookIO)
     await io.write(p, { title, year, subs: old.subs || [], rent: old.rent || [], at: now, err: 1, ok: old.ok || 0 }, null, row);
     return { subs: old.subs || [], rent: old.rent || [], at: Number(old.ok) || 0, cached: false };
   }
-  await io.write(p, { title, year, subs: res.subs, rent: res.rent, at: now, ok: now }, null, row);
-  return { ...res, at: now, cached: false };
+  await io.write(p, { title, year, subs: res.subs, rent: res.rent, none: !!res.none, v2: 1, at: now, ok: now }, null, row);
+  return { subs: res.subs, rent: res.rent, none: !!res.none, at: now, cached: false };
 }
