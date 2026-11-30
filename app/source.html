@@ -2009,13 +2009,18 @@ body:has(.wrap.shopin) #legal a{color:inherit}
 .cso-glass>*{position:relative;z-index:1}
 /* 11-30 사용자 지시: 창틀 = 1900년대(에드워디안) 런던 서점 창, 실사 원목(Figma AI 생성 「공지 창틀 — 1900년대 에드워디안 실사」 노드 156:2 → shelf/frame1900.webp).
    마호가니 처마·덴틸·소용돌이 받침, 세로 홈 기둥과 기둥머리, 금빛 구슬 테, 창턱. 9조각(border-image)으로 붙여 창 높이가 달라도 모서리 장식은 그대로,
-   기둥은 세로로만, 처마·창턱은 같은 비율로 반복해 늘린다. 유리 뒤로 서재 안(shelf/interview.webp)이 흐릿하게 보인다. 공지 종이는 처음 크기의 약 90% */
+   기둥은 세로로만, 처마·창턱은 같은 비율로 반복해 늘린다. 유리 뒤로 서점 안(Figma 생성 157:2 → shelf/shop-view.webp: 사다리·나선 계단·둥근 진열대)이 흐릿하게 보인다. 공지 종이는 처음 크기의 약 90% */
 .cso-glass>.cso-note{zoom:.8925;margin:0 6px}
 .cso-glass{padding:62px 36px 46px;border-radius:0;background:none;box-shadow:0 14px 28px rgba(0,0,0,.55)}
-.cso-glass::before{inset:41px 30px 25px;background:url(shelf/interview.webp) center 40%/cover no-repeat #3A2A1C;filter:blur(3.5px) brightness(.95) saturate(1.05);transform:none}
+.cso-glass::before{inset:41px 30px 25px;background:url(shelf/shop-view.webp) center 45%/cover no-repeat #3A2A1C;filter:blur(2.5px) brightness(.9) saturate(1.05);transform:none}
 .cso-glass::after{inset:0;box-sizing:border-box;border-style:solid;border-width:41px 30px 25px;border-image:url(shelf/frame1900.webp) 191 140 104 140 / 41px 30px 25px round stretch;
-  background:linear-gradient(115deg,rgba(255,255,255,.14) 0 9%,transparent 9% 27%,rgba(255,255,255,.07) 27% 32%,transparent 32% 70%,rgba(159,196,200,.1)) padding-box;
-  box-shadow:inset 0 0 18px 4px rgba(0,0,0,.35)}
+  /* 11-30 사용자 지시: 공지 종이를 뺀 창 전체가 유리로 보이게. 옅은 청록 유리색, 위쪽 반사광, 굵고 가는 사선 반사 두 줄, 가장자리 빛 */
+  background:
+    linear-gradient(115deg,transparent 0 6%,rgba(255,255,255,.22) 6% 15%,rgba(255,255,255,.05) 15% 17%,transparent 17% 24%,rgba(255,255,255,.12) 24% 27%,transparent 27% 100%) padding-box,
+    linear-gradient(115deg,transparent 0 62%,rgba(255,255,255,.08) 62% 70%,transparent 70% 74%,rgba(255,255,255,.1) 74% 76%,transparent 76%) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,0) 22%,rgba(255,255,255,0) 80%,rgba(255,255,255,.06)) padding-box,
+    linear-gradient(rgba(170,205,210,.12),rgba(120,160,170,.1)) padding-box;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 0 18px 4px rgba(0,0,0,.35)}
 .cso-vic{display:none}
 .cso-note,.cso-sv{position:relative;background:#FBF6EA;color:#2A2118;box-shadow:0 8px 18px rgba(0,0,0,.4)}
 .cso-note{padding:26px 18px 22px;margin:0 6px;transform:rotate(-1.1deg)}.cso-note>.cso-tp{position:absolute;bottom:-10px;width:66px;height:21px;background:rgba(236,220,160,.78);box-shadow:0 1px 2px rgba(0,0,0,.18)}.cso-tp.l{left:16px;transform:rotate(6deg)}.cso-tp.r{right:16px;transform:rotate(-7deg)}
