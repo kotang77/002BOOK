@@ -115,6 +115,18 @@ html[data-theme="sky"] body{background-image:radial-gradient(760px 360px at 50% 
 .wk-b.go{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .wk-b.ok{background:none;border-color:transparent;color:var(--done);padding:0 10px}
 .wk-pg{flex-basis:100%}
+/* 12-01 관람등급 배지·보호자 안내 (Figma 19 관람등급·재방문율) */
+.rtb{display:inline-block;padding:0 7px;border-radius:6px;font-size:11.5px;font-weight:700;line-height:1.6;border:1px solid;margin-left:6px;white-space:nowrap;font-style:normal}
+.rtb.r0{color:#2E6B3E;background:#E6F2E4}.rtb.r12{color:#1F5C99;background:#E3EEF9}.rtb.r15{color:#9A6700;background:#FFF3D6}.rtb.r19{color:#B3261E;background:#FBEAE7}.rtb.rq{color:#7A6C5D;background:#FFFDF8}
+.wk-rt{flex-basis:100%;margin:0;padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:500;line-height:1.5}
+.wk-rt.r15{color:#9A6700;background:#FFF3D6}.wk-rt.r19{color:#B3261E;background:#FBEAE7}.wk-rt.rq{color:#7A6C5D;background:#F4EFE7}
+/* 12-01 관리자 재방문·활동 지표 */
+.ad-ret{margin:14px 0 4px}.ad-ret h3{margin:0 0 8px;font-size:17px}.ad-ret h4{margin:12px 0 6px;font-size:13px;color:var(--muted)}
+.ad-ret .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+.ad-mt{background:#FFFDF8;border:1px solid #E6DCC8;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.ad-mt .h{display:flex;align-items:flex-end;gap:8px}.ad-mt .h b{flex:1;font-size:14px}.ad-mt .h em{font-style:normal;font-size:20px;font-weight:700;color:#1B362A;line-height:1.1}
+.ad-mt i{display:block;height:8px;border-radius:4px;background:#EFE7D6;overflow:hidden}.ad-mt i b{display:block;height:100%;border-radius:4px;background:#D9822B}
+.ad-mt small{font-size:12px;color:var(--muted)}
 .mtip{display:flex;gap:6px;align-items:flex-start;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.55;color:var(--muted);margin:2px 0 0}
 .mtip svg{flex:none;margin-top:2px}
 .mok{display:flex;align-items:center;gap:6px;background:var(--done-bg);color:var(--done);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700;margin:0}
@@ -4300,6 +4312,22 @@ async function admRpDel(id){const x=(S.adm.reports||[]).find(r=>r.id===id);if(!x
   if(S.adm.rpCf!==id){S.adm.rpCf=id;toast('한 번 더 누르면 신고된 글을 지워요. 되돌릴 수 없어요.');return}S.adm.rpCf=null;
   try{await S.db.doc(x.ref).delete()}catch(e){toast('글을 지우지 못했어요.');return}
   await admRpDone(id,'글 삭제');toast('신고된 글을 지웠어요.')}
+
+/* ---------- 12-01 영화 관람등급 (사용자 지시: 등급 표시 + 만 15세 미만에게 '15세 이상은 부모님과 함께') ----------
+   계획표에 등급이 없는 영화의 국내 관람등급. 저스트워치 한국 페이지에서 확인한 것(12-01)과 널리 알려진 국내 개봉 등급만 적고,
+   확인하지 못한 작품은 비워 둔다 → 화면에 '등급 확인'으로 보이고 15세 미만에게는 부모님과 확인하라고 안내한다 */
+const MV_RATE={'월터의 상상은 현실이 된다':'12세','인생은 아름다워':'전체','세 얼간이':'12세','써니':'15세','물랑루즈':'15세','빅피쉬':'12세','리바운드':'12세','모아나':'전체','국가대표':'12세','인턴':'12세','쇼생크 탈출':'15세','당갈':'12세',
+ '건축학개론':'12세','콜럼버스':'12세','라이프 오브 파이':'전체','비포 선라이즈':'15세','먹고 기도하고 사랑하라':'15세','루디 이야기':'15세','알파: 위대한 여정':'12세','엑소더스':'12세','노팅 힐':'12세','노트북':'15세','밀리언즈':'전체','위대한 개츠비':'15세','작은 아씨들':'전체',
+ '극한직업':'15세','다빈치 코드':'15세','킹덤 오브 헤븐':'15세','조이':'12세','히든 피겨스':'12세','캐치 미 이프 유 캔':'15세','아이 엠 샘':'12세','수상한 그녀':'15세','어바웃 타임':'15세','버킷 리스트':'12세','신과함께-죄와 벌':'12세','블라인드 사이드':'12세','국가부도의 날':'12세','터미네이터':'청불','시간을 달리는 소녀':'전체'};
+const rtNorm=r=>{const t=String(r||'');return /청불|청소년|19|18/.test(t)?'청불':/15/.test(t)?'15세':/12/.test(t)?'12세':/전체|all/i.test(t)?'전체':''};
+function mvRate(it,k){const title=k==='m1'?it.m1:it.m2;return rtNorm(infoOf(it,k).rating)||MV_RATE[bTitle(title)]||''}/* AI가 채운 정보(info/)의 등급은 쓰지 않는다 */
+/* 만 나이(태어난 연월 기준). 모르면 중학생은 15세 미만으로 본다 */
+function ageNow(){const b=/^(\d{4})-(\d{2})/.exec(String(S.me&&S.me.birth||''));if(!b)return isMidG(S.me&&S.me.grade)?14:99;const n=new Date();let a=n.getFullYear()-(+b[1]);if(n.getMonth()+1<+b[2])a--;return a}
+const rtCls=r=>r==='전체'?'r0':r==='12세'?'r12':r==='15세'?'r15':r==='청불'?'r19':'rq';
+function rtBadge(r){return `<i class="rtb ${rtCls(r)}" aria-label="관람등급 ${r||'확인 필요'}">${r||'등급 확인'}</i>`}
+function rtNote(r){const a=ageNow();if(r==='청불')return a<19?'<p class="wk-rt r19">청소년 관람불가예요. 청소년은 볼 수 없어요.</p>':'';
+  if(a>=15)return '';
+  return r==='15세'?'<p class="wk-rt r15">15세 이상 관람가예요. 부모님과 함께 관람해야 해요.</p>':!r?'<p class="wk-rt rq">관람등급을 부모님과 확인한 뒤 봐요.</p>':''}
 const coverOf=title=>artOf(title,'book');
 /* 자동으로 찾은 그림 주소가 열리지 않으면(지워졌거나 막힘) 그 그림은 하루 동안 쓰지 않고 도형 그림으로 바꾼다 */
 document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;const src=im.getAttribute('src')||'';
@@ -4454,7 +4482,7 @@ function cardData(it,k){
 function cardInfoLines(it,k){
   const {title,inf}=cardData(it,k);const t=bTitle(title);
   if(k==='book'){const au=inf.author||bAuthor(title);return {t,a:au||'',extra:''}}
-  const bits=[];if(inf.director)bits.push('감독 '+inf.director);if(inf.year)bits.push(inf.year);if(inf.runtime)bits.push(inf.runtime+'분');if(inf.rating)bits.push(inf.rating);
+  const bits=[];if(inf.director)bits.push('감독 '+inf.director);if(inf.year)bits.push(inf.year);if(inf.runtime)bits.push(inf.runtime+'분');
   return {t,a:bits.join(' · '),extra:''};
 }
 /* ---------- 2026-11-24 월 과정 단계: 작품 → 기록 → 논술 → 구술 (화면 안내용. 잠금·평가 로직은 각 탭의 기존 코드가 그대로 맡는다) ---------- */
@@ -4767,7 +4795,8 @@ function wkRowHTML(i,k,cur){
   const it=items()[i];const key=ik(i,k);const on=!!S.progress.done[key];const st=(S.progress.started||{})[key];const v=wkVerb(k);
   const name=bTitle(wkName(it,k));const ln=cardInfoLines(it,k);const r=on?readStat(i,k):null;const sv=svOK(i,k);
   const kind=k==='book'?'책':'영화';
-  const ott=k!=='book'?ottHTML(wkName(it,k),yearOf(it,wkName(it,k)),(it[k+'Info']||{}).ott):'';
+  const rate=k!=='book'?mvRate(it,k):'';const rtb=k!=='book'?rtBadge(rate):'';
+  const ott=rtb+(k!=='book'?ottHTML(wkName(it,k),yearOf(it,wkName(it,k)),(it[k+'Info']||{}).ott):'');
   const stat=on?`<em class="dn">${IC.check} ${r?r.days+'일 만에 끝'+(r.ppd?' · 하루 '+r.ppd+'쪽':''):'끝'}${ott}</em>`:st?`<em class="nw">${v[1]} 중 · ${Math.max(1,Math.ceil((Date.now()-st)/864e5))}일째${ott}</em>`:k==='book'?'':`<em>아직 안 봄${ott}</em>`;
   const a=on?(sv?`<button class="wk-b ok" data-act="wkundo" data-i="${i}" data-k="${k}" aria-label="${kind} 「${esc(name)}」 끝냄 (두 번 누르면 취소)">${IC.check}끝</button>`:`<button class="wk-b go" data-act="svopen" data-i="${i}" data-k="${k}">별점 남기기</button>`)
     :st?`<button class="wk-b go" data-act="done" data-i="${i}" data-k="${k}" aria-label="${kind} 「${esc(name)}」 다 ${v[2]}">다 ${v[2]}</button>`
@@ -4776,7 +4805,7 @@ function wkRowHTML(i,k,cur){
   const pg=on&&k==='book'&&r&&!r.pg?(S.pgBusy===key?'<span class="pgin hint">책 쪽수를 찾고 있어요…</span>':`<span class="pgin"><input id="pg-${i}" type="number" inputmode="numeric" min="1" max="4999" placeholder="책 페이지" aria-label="책 총 쪽수"><button class="chip" data-act="pgsave" data-i="${i}">하루 읽은 페이지</button></span>`):'';
   return `<div class="wk${cur?' cur':''}${on?' on':''}">
     <button class="wk-i" data-act="info" data-i="${i}" data-k="${k}" aria-label="${kind} 「${esc(name)}」 정보">${wkThumb(it,i,k,'wk-th')}<span class="wk-x"><small>${kind}${ln.a?' · '+esc(ln.a):''}</small><strong>${esc(name)}</strong>${stat}</span></button>
-    <div class="wk-a">${a}</div>${pg?`<div class="wk-pg">${pg}</div>`:''}</div>`;
+    <div class="wk-a">${a}</div>${pg?`<div class="wk-pg">${pg}</div>`:''}${k!=='book'?rtNote(rate):''}</div>`;
 }
 /* 월 화면 맨 아래 큰 버튼 하나. 지금 단계에서 할 일을 그대로 한 번 더 */
 function mactHTML(i){
@@ -4895,7 +4924,7 @@ function infoHTML(){
   const inf=mergeInfo(infoOf(it,k),S.info.extra);const isBook=k==='book';const enc=encodeURIComponent;
   const aiUsed=!!(inf.ai)&&NEED[isBook?'book':'movie'].some(f=>emptyV(infoOf(it,k)[f]));
   const rows=isBook?[['저자',inf.author],['출판사',inf.publisher]]
-    :[['감독',inf.director],['개봉',inf.year]];
+    :[['감독',inf.director],['개봉',inf.year],['관람등급',(r=>r?(r==='전체'?'전체 관람가':r==='청불'?'청소년 관람불가':r+' 이상 관람가'):'확인 필요')(mvRate(it,k))]];
   const links=isBook?[['알라딘에서 찾기','https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord='+enc(title)]]
     :[['영화찾기','https://www.kmdb.or.kr/db/search/totalSearch?query='+enc(String(title).replace(/\s*\([^)]*\)/g,'').trim())]];
   const done=!!S.progress.done[ik(i,k)];
@@ -5616,6 +5645,23 @@ function admStats(){const ms=S.adm.members||[];const now=Date.now();const P=S.ad
   return {all:ms.length,st:st.length,pa:pa.length,paid,free:ms.length-paid-ms.filter(m=>admOf(m.id)).length,w,d,esN,orN,es:avg(es),or:avg(or),req,pw,
     grade:[['중1',cnt(st,m=>m.grade==='중1')],['중2',cnt(st,m=>m.grade==='중2')],['중3',cnt(st,m=>m.grade==='중3')],['부모',pa.length]],
     gender:[['여자',cnt(ms,m=>m.gender==='여자')],['남자',cnt(ms,m=>m.gender==='남자')],['미입력',cnt(ms,m=>!m.gender)]]}}
+/* ---------- 12-01 관리자 재방문·활동 지표 (Figma 19): 가입 → 첫 작품 완료 → 첫 글 제출, 다음 날·1주·4주 뒤 재방문 ----------
+   재방문은 마지막 접속(seen·방문 날짜)이 가입 뒤 1·7·28일을 넘었는지로 센다. 분모는 가입한 지 그만큼 지난 회원만 */
+function admRet(){const A=S.adm,now=Date.now(),D=864e5,P=A.prog||{};
+  const base=(A.members||[]).filter(m=>!admOf(m.id)&&(A.retAll||mKind(m)==='student'));
+  const last=m=>{const v=Array.isArray(m.visits)&&m.visits.length?new Date(m.visits[m.visits.length-1]+'T23:59:59').getTime():0;return Math.max(m.seen||0,isFinite(v)?v:0)};
+  const work=m=>{const p=P[m.id];return !!p&&Object.values(p.done||{}).some(Boolean)};
+  const essay=m=>{const p=P[m.id];return !!p&&((p.evalLog||[]).length>0||Object.keys(p.evDone||{}).length>0||(p.evalN||0)>0)};
+  const rv=n=>{const el=base.filter(m=>m.at&&now-m.at>=n*D);return [el.filter(m=>last(m)-m.at>=n*D).length,el.length]};
+  const wk=[];for(let k=0;k<7;k++){const d=new Date(now-k*D);wk.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`)}
+  const withV=base.filter(m=>Array.isArray(m.visits)&&m.visits.length);const vd=withV.length?withV.reduce((a,m)=>a+m.visits.filter(x=>wk.includes(x)).length,0)/withV.length:null;
+  return {n:base.length,work:[base.filter(work).length,base.length],essay:[base.filter(essay).length,base.length],d1:rv(1),d7:rv(7),d28:rv(28),vd,vn:withV.length}}
+function admRetHTML(){const R=admRet(),A=S.adm;
+  const mt=(label,[a,b],unit,goal,none)=>{const pct=b?Math.round(a/b*100):null;return `<div class="ad-mt"><div class="h"><b>${label}</b><em>${pct==null?'—':pct+'%'}</em></div><i><b style="width:${pct||0}%"></b></i><small>${b?`${unit} ${b}명 중 ${a}명`:none}${goal?' · 목표 '+goal:''}</small></div>`};
+  return `<div class="ad-ret" id="ad-ret"><h3>재방문·활동 지표</h3><div class="stabs" style="margin-bottom:4px"><button data-act="admret" data-v="" aria-pressed="${!A.retAll}">학생</button><button data-act="admret" data-v="1" aria-pressed="${!!A.retAll}">전체</button></div>
+    <h4>가입 뒤 단계</h4><div class="g">${mt('첫 작품 완료',R.work,'가입','','아직 회원이 없어요')}${mt('첫 글 제출',R.essay,'가입','60%','아직 회원이 없어요')}</div>
+    <h4>다시 온 회원</h4><div class="g">${mt('다음 날 이후 재방문',R.d1,'가입한 지 1일 넘은','','가입한 지 1일 넘은 회원이 아직 없어요')}${mt('1주 뒤 재방문',R.d7,'가입한 지 7일 넘은','','가입한 지 7일 넘은 회원이 아직 없어요')}${mt('4주 뒤 재방문',R.d28,'가입한 지 28일 넘은','40%','가입한 지 28일 넘은 회원이 아직 없어요')}</div>
+    <p class="hint" style="margin-top:8px">재방문은 마지막 접속 날짜가 가입 뒤 1일·7일·28일을 넘었는지로 세요(관리자 제외).${R.vd!=null?` 최근 7일 평균 방문 ${R.vd.toFixed(1)}일(방문 날짜가 기록된 ${R.vn}명 기준, 12월 1일부터 기록).`:' 방문 날짜는 12월 1일부터 기록해요.'}</p></div>`}
 function admBars(title,rows){const mx=Math.max(1,...rows.map(r=>r[1]));
   return `<div class="ad-dist"><h4>${title}</h4>${rows.map(([k,v])=>`<div class="ad-row"><span>${k}</span><i><b style="width:${Math.round(v/mx*100)}%"></b></i><em>${v}</em></div>`).join('')}</div>`}
 function admDashHTML(){const T=admStats();const tile=(v,l,sub,act)=>`<div class="ad-tile"${act?` data-act="admsec" data-v="${act}" role="button" tabindex="0"`:''}><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
@@ -5624,6 +5670,7 @@ function admDashHTML(){const T=admStats();const tile=(v,l,sub,act)=>`<div class=
   return `<div class="ad-tiles">${tile(T.all,'전체 회원',`학생 ${T.st} · 부모 ${T.pa}${T.all-T.st-T.pa?' · 관리 '+(T.all-T.st-T.pa):''}`,'members')}${tile(T.paid,'유료 회원',`무료 ${T.free}`)}${tile(T.w,'7일 안 접속',`오늘 ${T.d}`)}
     ${tile(T.esN,'글쓰기 첨삭',T.es!=null?`평균 ${T.es}점`:'아직 없음')}${tile(T.orN,'말하기 평가',T.or!=null?`평균 ${T.or}점`:'아직 없음')}${tile(T.req+T.pw,'처리할 일',T.req+T.pw?'아래에서 바로 처리':'없음')}</div>
   ${todo?`<div class="ad-todos">${todo}</div>`:''}
+  ${admRetHTML()}
   <div class="ad-two">${admBars('학년',T.grade)}${admBars('성별',T.gender)}
     <div class="ad-dist"><h4>최근 가입</h4>${recent.map(m=>`<button class="ad-rc" data-act="admgo" data-id="${esc(m.id)}"><span>${esc(m.nick||m.id)}</span><small>${esc(m.id)} · ${fmtD(m.at)}</small></button>`).join('')||'<p class="hint">아직 없어요.</p>'}</div></div>`}
 /* ---------- 샘플책 (11-28 사용자 지시: 관리자가 정하고 인상적인 문구를 직접 쓴다) ---------- */
@@ -6279,7 +6326,9 @@ async function enter(id,member){
   S.adm={sec:null,sub:null,members:null,prog:{},open:null,to:'all',resets:[],tmp:{},adminIds:[]};
   S.fr=frNew();S.fam=famNew();S.gd={};S.askDraft='';S.askBusy=false;S.roadOpen=-1;frLast='';
   S.blk={};S.rpt=null;render();loadCovers();blkLoad();loadFriends(false);loadVideos();loadSbook();
-  S.db.doc('members/'+id).update({seen:Date.now()}).catch(()=>{});
+  {/* 12-01 재방문 지표: 방문한 날짜(최근 60일치)를 함께 적는다 */const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const vs=Array.isArray(S.me.visits)?S.me.visits.filter(x=>typeof x==='string'):[];
+    const up={seen:Date.now()};if(vs[vs.length-1]!==day){up.visits=[...vs.filter(x=>x!==day),day].slice(-60);S.me.visits=up.visits}
+    S.db.doc('members/'+id).update(up).catch(()=>{})}
   if(S.me.mustChange){S.sheet={type:'profile'};renderLayers();toast('임시 비밀번호로 들어왔어요. 새 비밀번호로 바꿔 주세요.')}
 }
 /* 11-29: 함께 쓰는 표지는 관리자만 올린다. 회원이 올린 표지는 covers/<아이디>_<책>에 두고 본인에게만 보인다(같은 책이면 내 표지가 먼저) */
@@ -8741,6 +8790,7 @@ document.addEventListener('click',async e=>{
     case 'blkdo':{const r=S.rpt;rpClose();if(r&&r.target)blkAdd(r.target,r.nick);break}
     case 'unblk':rpMenuClose();blkDel(d.id);break;
     case 'blklist':rpOpen('', 'blocks');break;
+    case 'admret':if(!isAdmin())break;S.adm.retAll=!!d.v;render();break;
     case 'admrptab':if(!isAdmin())break;S.adm.rpTab=d.v;render();break;
     case 'admrpre':if(!isAdmin())break;S.adm.reports=null;admRpLoad(true);render();break;
     case 'admrpdone':if(!isAdmin())break;admRpDone(d.id);break;
