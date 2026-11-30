@@ -2943,11 +2943,13 @@ html[data-theme="sky"] body:has(.wrap.shopin) .nav button{color:#1C2610!importan
 html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true],html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true] svg{color:#1F2A12!important}
 html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true]{font-weight:700}
 html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true]::before{background:#1F2A12!important}
-/* 11-30 사용자 지시: 아래 메뉴에서 고른 아이콘은 독서 화면의 중1·2·3 단추처럼 불빛이 살짝 */
-body:has(.wrap.shopin) .nav button[aria-pressed=true]{background:radial-gradient(46px 30px at 50% 38%,rgba(255,226,150,.3),rgba(217,174,98,.1) 55%,transparent 75%)!important}
-body:has(.wrap.shopin) .nav button[aria-pressed=true] svg{filter:drop-shadow(0 0 3px rgba(255,220,140,.95)) drop-shadow(0 0 9px rgba(242,207,132,.6))}
-html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true]{background:radial-gradient(48px 32px at 50% 38%,rgba(255,250,205,.6),rgba(255,246,190,.22) 55%,transparent 75%)!important}
-html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true] svg{filter:drop-shadow(0 0 3px rgba(255,252,215,.95)) drop-shadow(0 0 9px rgba(255,246,180,.7))}
+/* 11-30 사용자 지시: 불빛은 빼고, 아래 메뉴에서 고른 글자와 아이콘을 전구색으로 */
+body:has(.wrap.shopin) .nav button[aria-pressed=true],body:has(.wrap.shopin) .nav button[aria-pressed=true] svg{color:#FFE7A0!important}
+body:has(.wrap.shopin) .nav button[aria-pressed=true]::before{background:#FFE7A0!important}
+html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true],html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true] svg{color:#FFF3C4!important}
+html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true]{text-shadow:0 1px 1px rgba(31,42,18,.5)}
+html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true] svg{filter:drop-shadow(0 1px 1px rgba(31,42,18,.45))}
+html[data-theme="sky"] body:has(.wrap.shopin) .nav button[aria-pressed=true]::before{background:#FFF3C4!important}
 html[data-theme="sky"] .top.tnav .brand span{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#1F2A12}
 html[data-theme="sky"] .top.tnav .bdg,html[data-theme="sky"] .wrap .top.tnav .ti{color:#2A3815!important}
 html[data-theme="sky"] .wrap .top.tnav .seg{background:rgba(31,42,18,.12)!important;border-color:rgba(31,42,18,.3)!important}
