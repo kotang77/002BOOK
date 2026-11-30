@@ -2134,7 +2134,10 @@ html img.pth.fitd.fitd{height:auto!important;aspect-ratio:152/225!important;obje
 .vpg.vbzp .ph h2{color:#FFF6E8;font-family:var(--f-display)}.vpg.vbzp .ph h2 small{color:rgba(255,246,232,.8)}
 .vpg.vbzp .vbz-h small{color:#F6D58E}.vpg.vbzp .vbz-bar li{background:rgba(255,246,232,.3)}.vpg.vbzp .vbz-bar li.on{background:#F6D58E}
 .vpg.vbzp .vbz-nav .btn.ghost{background:rgba(255,246,232,.9);color:#3A2F28;border-color:transparent}.vpg.vbzp .vbz-skip{color:rgba(255,246,232,.85)}
-.vpg:not(.vbzp){background:#FBF1EA}
+.vpg:not(.vbzp):not(.vbzb){background:#FBF1EA}
+.vpg.vbzb{background:linear-gradient(rgba(24,15,9,.42),rgba(24,15,9,.12) 30%,rgba(24,15,9,.1) 70%,rgba(24,15,9,.38)),url(shelf/interview.webp) center/cover no-repeat #2A1D14;min-height:calc(100svh - var(--vbtop,128px));box-sizing:border-box;padding:4.5vh 9% 4.5vh;display:flex;flex-direction:column}
+.vpg.vbzb .vbwin{flex:1 1 auto;min-height:0;max-height:calc(100svh - var(--vbtop,128px) - 9vh);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#FBF1EA;border-radius:10px;box-shadow:0 14px 38px rgba(0,0,0,.5),0 0 0 1px rgba(255,246,232,.25);padding:12px 12px 16px}
+@media (min-width:720px){.vpg.vbzb{padding:4vh 0;align-items:center}.vpg.vbzb .vbwin{width:min(560px,82%)}}
 .vbz-tr{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:10px 32px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .vbz-tr::-webkit-scrollbar{display:none}
 .vbz-c{flex:0 0 calc(100% - 4px);max-width:420px;scroll-snap-align:center;position:relative;background:#FBF8EE;border-radius:6px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:10px;
@@ -3653,8 +3656,9 @@ function visionHTML(page){setTimeout(vbPubRetry,0);if(page)return visionHTML().r
   if(S.vbBusy)return `<div class="panel">${head}<div class="sk"></div><div class="sk"></div><p class="hint" role="status">꿈을 오려 코르크 보드에 꽂고 있어요. 20초쯤 걸려요.</p></div>`;
   if((!v||!v.board)&&!S.vbEdit){if(!S.vbW)S.vbW={n:0,a:{}};if(!S.vbImgs){S.vbImgs={};S.vbIr={}}setTimeout(()=>vbzGo(S.vbW.n,false),0);return `<div class="panel vbzp">${head}${vbWizHTML()}</div>`}
   if(!v||!v.board||S.vbEdit){if(!S.vbImgs){S.vbImgs=Object.assign({},(v&&v.img)||{});S.vbIr=Object.assign({},(v&&v.ir)||{})}if(!S.vbCus)S.vbCus=clone((v&&v.cus)||[]);return `<div class="panel">${head}${vbFormHTML(v)}</div>`}
-  return `<div class="panel">${head}${vbBoardHTML(v)}
-    ${S.vbAsk?`<div style="margin-top:14px">${vbAskHTML(v)}</div>`:''}</div>`;
+  /* 11-30 사용자 지시: 만든 비전보드도 꿈 인터뷰 때의 서재 배경 위에 '창'으로 띄운다(배경이 계속 보이게). 창 안에서만 스크롤 */
+  return `<div class="panel vbzb"><div class="vbwin">${head}${vbBoardHTML(v)}
+    ${S.vbAsk?`<div style="margin-top:14px">${vbAskHTML(v)}</div>`:''}</div></div>`;
 }
 /* 비전보드에 들어올 때마다 꿈 질문 하나: 아직 답하지 않은 기본 질문이나 더 하기 질문 가운데 하나를 골라요. 답하면 그 자리에서 보드에 꽂혀요 */
 function vbPickQ(v,ex){if(!v||!v.board)return null;const a=v.a||{},no=v.none||{},cu=(v.cus||[]),has=new Set(cu.map(c=>c&&c.id));
