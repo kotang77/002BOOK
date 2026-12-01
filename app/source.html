@@ -121,6 +121,7 @@ html[data-theme="sky"] body{background-image:radial-gradient(760px 360px at 50% 
 .wk-rt{flex-basis:100%;margin:0;padding:8px 12px;border-radius:8px;font-size:12.5px;font-weight:500;line-height:1.5}
 .wk-rt.r15{color:#9A6700;background:#FFF3D6}.wk-rt.r19{color:#B3261E;background:#FBEAE7}.wk-rt.rq{color:#7A6C5D;background:#F4EFE7}
 /* 12-01 관리자 재방문·활동 지표 */
+.ad-qw{margin:8px 0 0;padding:8px 12px;border-radius:10px;background:#FFF4DC;border:1px solid #EE9A08;color:#5A3A00;font-size:13px;line-height:1.5}.ad-qt{overflow-x:auto;margin-top:6px}.ad-qt table{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}.ad-qt th,.ad-qt td{padding:6px 8px;border-bottom:1px solid #E6DCC8;text-align:left}
 .ad-ret{margin:14px 0 4px}.ad-ret h3{margin:0 0 8px;font-size:17px}.ad-ret h4{margin:12px 0 6px;font-size:13px;color:var(--muted)}
 .ad-ret .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
 .ad-mt{background:#FFFDF8;border:1px solid #E6DCC8;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
@@ -5672,6 +5673,22 @@ function admRetHTML(){const R=admRet(),A=S.adm;
     <h4>가입 뒤 단계</h4><div class="g">${mt('첫 작품 완료',R.work,'가입','','아직 회원이 없어요')}${mt('첫 글 제출',R.essay,'가입','60%','아직 회원이 없어요')}</div>
     <h4>다시 온 회원</h4><div class="g">${mt('다음 날 이후 재방문',R.d1,'가입한 지 1일 넘은','','가입한 지 1일 넘은 회원이 아직 없어요')}${mt('1주 뒤 재방문',R.d7,'가입한 지 7일 넘은','','가입한 지 7일 넘은 회원이 아직 없어요')}${mt('4주 뒤 재방문',R.d28,'가입한 지 28일 넘은','40%','가입한 지 28일 넘은 회원이 아직 없어요')}</div>
     <p class="hint" style="margin-top:8px">재방문은 마지막 접속 날짜가 가입 뒤 1일·7일·28일을 넘었는지로 세요(관리자 제외).${R.vd!=null?` 최근 7일 평균 방문 ${R.vd.toFixed(1)}일(방문 날짜가 기록된 ${R.vn}명 기준, 12월 1일부터 기록).`:' 방문 날짜는 12월 1일부터 기록해요.'}</p></div>`}
+/* 12-01 사용자 지시: 채점 결과를 누적해 변별력을 본다(글쓰기 evals · 말하기 orals 전체). 표준편차가 작거나 영역 점수가 단계 가운데 값(55·70·85)에만 몰리면 경고 */
+function admQLoad(force){const A=S.adm;if(A.qL&&!force)return;A.qL=1;Promise.all([S.db.collection('evals').get(),S.db.collection('orals').get()]).then(([e,o])=>{const f=q=>q.docs.map(d=>d.data()).filter(x=>x&&x.uid&&Number(x.total)>0&&x.scores);A.qual={es:f(e),or:f(o)};render()}).catch(()=>{A.qual={es:[],or:[]};render()})}
+function admQStat(L){const T=L.map(x=>Number(x.total)),n=T.length;if(!n)return null;const mean=T.reduce((a,b)=>a+b,0)/n;const sd=Math.sqrt(T.reduce((a,b)=>a+(b-mean)**2,0)/n);
+  const V=L.flatMap(x=>Object.values(x.scores||{}).map(Number).filter(v=>v>0));const mid=V.filter(v=>[40,55,70,85,100].includes(v)).length;
+  const dom={};L.forEach(x=>Object.entries(x.scores||{}).forEach(([k,v])=>{v=Number(v);if(v>0)(dom[k]=dom[k]||[]).push(v)}));
+  return {n,mean,sd,min:Math.min(...T),max:Math.max(...T),midPct:V.length?Math.round(mid/V.length*100):0,dom:Object.entries(dom).map(([k,a])=>[k,a.reduce((x,y)=>x+y,0)/a.length,Math.min(...a),Math.max(...a)])}}
+function admQualHTML(){const A=S.adm;if(!A.qual){admQLoad();return '<div class="ad-ret"><h3>채점 분포·변별력</h3><div class="sk"></div></div>'}
+  const nm=id=>{const m=(A.members||[]).find(x=>x.id===id);return m?(m.nick||id)+' · '+(gradeTxt(m)||''):id};
+  const blk=(t,L)=>{const R=admQStat(L);if(!R)return `<h4>${t}</h4><p class="hint">아직 채점 기록이 없어요.</p>`;
+    const warn=[];if(R.n>=3&&R.sd<3)warn.push(`총점이 ${R.min}~${R.max}점에 몰려 있어요(표준편차 ${R.sd.toFixed(1)}). 3 미만이면 변별력이 약해요.`);if(R.midPct>=80)warn.push(`영역 점수의 ${R.midPct}%가 단계 가운데 값(55·70·85)이에요. 1점 단위 채점이 반영되지 않은 기록이에요.`);
+    const rows=L.slice().sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,40).map(x=>`<tr><td>${fmtD(x.at)}</td><td>${esc(nm(x.uid))}</td><td>${esc((x.g||'')+' '+(x.title||''))}${x.round===2?' · 2차':''}</td><td><b>${x.total}</b></td><td>${Object.values(x.scores||{}).join('·')}</td></tr>`).join('');
+    return `<h4>${t} · ${R.n}건</h4><div class="g"><div class="ad-mt"><div class="h"><b>평균</b><em>${R.mean.toFixed(1)}</em></div><small>최저 ${R.min} · 최고 ${R.max}</small></div><div class="ad-mt"><div class="h"><b>표준편차</b><em>${R.sd.toFixed(1)}</em></div><small>목표 5 이상</small></div><div class="ad-mt"><div class="h"><b>가운데 값 비율</b><em>${R.midPct}%</em></div><small>목표 30% 이하</small></div></div>
+      ${warn.map(w=>`<p class="ad-qw">⚠ ${w}</p>`).join('')}
+      <p class="hint" style="margin:8px 0 4px">영역 평균: ${R.dom.map(([k,m,a,b])=>`${esc(k)} ${m.toFixed(0)}(${a}~${b})`).join(' · ')}</p>
+      <div class="ad-qt"><table><thead><tr><th>날짜</th><th>회원</th><th>과제</th><th>총점</th><th>영역 점수</th></tr></thead><tbody>${rows}</tbody></table></div>`};
+  return `<div class="ad-ret" id="ad-qual"><h3>채점 분포·변별력 <button class="chip" data-act="admqre" style="margin-left:6px">새로 고침</button></h3>${blk('글쓰기',A.qual.es)}${blk('말하기',A.qual.or)}<p class="hint" style="margin-top:8px">채점이 쌓일 때마다 자동으로 다시 계산해요. 비슷하지 않은 글들의 총점이 3점 안에 몰리면 평가 기준을 점검할 때예요.</p></div>`}
 function admBars(title,rows){const mx=Math.max(1,...rows.map(r=>r[1]));
   return `<div class="ad-dist"><h4>${title}</h4>${rows.map(([k,v])=>`<div class="ad-row"><span>${k}</span><i><b style="width:${Math.round(v/mx*100)}%"></b></i><em>${v}</em></div>`).join('')}</div>`}
 function admDashHTML(){const T=admStats();const tile=(v,l,sub,act)=>`<div class="ad-tile"${act?` data-act="admsec" data-v="${act}" role="button" tabindex="0"`:''}><b>${v}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
@@ -5681,6 +5698,7 @@ function admDashHTML(){const T=admStats();const tile=(v,l,sub,act)=>`<div class=
     ${tile(T.esN,'글쓰기 첨삭',T.es!=null?`평균 ${T.es}점`:'아직 없음')}${tile(T.orN,'말하기 평가',T.or!=null?`평균 ${T.or}점`:'아직 없음')}${tile(T.req+T.pw,'처리할 일',T.req+T.pw?'아래에서 바로 처리':'없음')}</div>
   ${todo?`<div class="ad-todos">${todo}</div>`:''}
   ${admRetHTML()}
+  ${admQualHTML()}
   <div class="ad-two">${admBars('학년',T.grade)}${admBars('성별',T.gender)}
     <div class="ad-dist"><h4>최근 가입</h4>${recent.map(m=>`<button class="ad-rc" data-act="admgo" data-id="${esc(m.id)}"><span>${esc(m.nick||m.id)}</span><small>${esc(m.id)} · ${fmtD(m.at)}</small></button>`).join('')||'<p class="hint">아직 없어요.</p>'}</div></div>`}
 /* ---------- 샘플책 (11-28 사용자 지시: 관리자가 정하고 인상적인 문구를 직접 쓴다) ---------- */
@@ -6742,7 +6760,7 @@ const rbW=(dom,k)=>{const d=dom.find(x=>x[0]===k);return d?d[1]:0};
 const rbReach=sc=>Object.values(sc||{}).filter(v=>scv(v)>=63).length;
 const RB_LVTXT='영역마다 40~100 사이의 정수 점수를 1점 단위로 매긴다(단계 번호 1~5를 쓰지 않는다). 순서: ① 학생의 글·답에서 그 영역의 근거가 되는 대목을 찾는다. ② 아래 단계 설명 1~5와 견주어 단계를 정한다. 1 시작(핵심 요소가 대부분 보이지 않아 기초부터 지도가 필요), 2 발전(기대 수준에 가까워지는 중. 핵심 요소 일부가 빠지거나 약함), 3 도달(그 학년의 기대 수준에 도달. 성취기준이 요구하는 바를 해냄), 4 숙달(기대 수준을 안정적으로 충족하고 일부에서 넘어섬), 5 탁월(기대 수준을 뚜렷하게 넘어서 한 학년 위의 요구까지 충족). ③ 그 단계의 점수대 안에서 점수를 정한다. 시작 40~47, 발전 48~62, 도달 63~77, 숙달 78~92, 탁월 93~100. 점수대 가운데(발전 55, 도달 70, 숙달 85)가 그 단계 설명에 꼭 들어맞는 경우다. 그 단계의 요건을 겨우 채웠거나 일부가 흔들리면 가운데보다 3~7점 낮게, 요건을 넉넉히 채우고 윗단계 요건을 일부 보이면 3~7점 높게 준다. 근거 하나하나(구체적인 사례의 수, 작품 인용의 정확성, 분량, 문단·말의 짜임, 오류의 빈도)에 따라 1~2점씩 조정한다. 55·70·85 같은 가운데 값이나 5의 배수만 쓰지 않는다. 영역은 서로 따로 판단하고, 두 영역이 같은 점수가 되면 정말 같은 정도인지 다시 견주어 본다. 잘한 영역과 부족한 영역의 차이가 점수에 드러나야 한다. 학생을 격려하려고 점수를 올려 주지 않는다. 격려는 칭찬과 다음 단계 안내로 한다. 70점이 "그 학년에서 보통 이상 잘한" 기준이다.';
 /* 11-29 밤(사용자 지시: 세 학생이 65·65·67로 차이가 없음 → 기준 재점검): 글쓰기는 0.5 단위 수준을 받는다. 서버 rbLvH와 짝 */
-const ES_LVADD='분량·작품 인용·근거의 구체성처럼 글마다 실제로 다른 점을 점수에 그대로 반영한다.';
+const ES_LVADD='분량·작품 인용·근거의 구체성처럼 글마다 실제로 다른 점을 점수에 그대로 반영한다. 문항이 요구한 요소(예: 근거 두 가지, 예상 반론과 답, 두 작품 비교)를 먼저 하나씩 확인한다. 빠진 요소는 관련 영역(주장과 근거·구성·생각의 깊이)에서 요소마다 5~8점 낮추고 scoreWhy의 minus에 무엇이 빠졌는지 밝힌다. 반대로 요구 요소를 채우지 못했더라도 논리가 뚜렷하게 정교하거나 자기만의 관점이 분명한 글은 그 강점을 해당 영역(주장과 근거·생각의 깊이)에서 평범한 글보다 5점 이상 높게 드러낸다. 서로 다른 글이 같은 총점이 되는 것은 드문 일이어야 한다.';
 const ES_MINOR='어문 규범에서 다음은 감점 근거로 쓰지 않는다: ① 공백이 두 칸 이상 이어진 것, ② 작품 제목을 「」 대신 다른 괄호나 따옴표로 쓴 것, ③ 마침표·쉼표 뒤 띄어쓰기를 빠뜨린 것. 이런 입력 실수는 종류마다 spelling에 1건으로만 묶어 가볍게 안내하고(여러 번 나와도 1건), marks에도 종류마다 한 번만 표시한다. 어문 규범 수준은 뜻 전달을 방해하는 맞춤법·띄어쓰기 오류가 얼마나 자주 나오는지로 정한다.';
 const RB_ESD0=`① 작품 이해와 활용(배점 20): 문항이 묻는 바를 정확히 파악하고 책·영화 내용을 바르게 이해해 끌어왔는가.
   1 문항을 벗어났거나 작품 내용이 거의 없음 / 2 문항 일부에만 답함. 작품을 줄거리 수준으로 언급하거나 사실 오류 / 3 문항에 답함. 작품 내용을 바르게 이해하고 한 곳 이상 구체적으로 끌어옴 / 4 문항 요구를 빠짐없이 다룸. 두 작품 이상의 장면·인물을 정확히 들어 주장과 연결 / 5 문항의 숨은 쟁점까지 짚음. 작품들의 공통점과 차이를 스스로 해석해 논의의 재료로 씀
@@ -8828,6 +8846,7 @@ document.addEventListener('click',async e=>{
     case 'unblk':rpMenuClose();blkDel(d.id);break;
     case 'blklist':rpOpen('', 'blocks');break;
     case 'admret':if(!isAdmin())break;S.adm.retAll=!!d.v;render();break;
+    case 'admqre':if(!isAdmin())break;S.adm.qual=null;S.adm.qL=0;render();break;
     case 'admrptab':if(!isAdmin())break;S.adm.rpTab=d.v;render();break;
     case 'admrpre':if(!isAdmin())break;S.adm.reports=null;admRpLoad(true);render();break;
     case 'admrpdone':if(!isAdmin())break;admRpDone(d.id);break;

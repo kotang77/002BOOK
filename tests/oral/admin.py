@@ -111,6 +111,7 @@ with sync_playwright() as p:
         act(pg, '[data-act=view][data-v=admin]')
         ok(f'[{vp[0]}] 지표 타일 6개', wait(lambda: pg.locator('.ad-tile').count() == 6))
         ok(f'[{vp[0]}] 메뉴 11개(신고함 포함), 처음엔 모두 닫힘', pg.locator('.ad-sec').count() == 11 and pg.locator('.ad-sec.open').count() == 0)
+        time.sleep(1); ok(f'[{vp[0]}] 채점 분포·변별력 칸(글쓰기·말하기)', pg.evaluate("(()=>{const e=document.querySelector('#ad-qual');return !!e&&e.innerText.includes('글쓰기')&&e.innerText.includes('말하기')&&document.documentElement.scrollWidth<=innerWidth+1})()"))
         ok(f'[{vp[0]}] 최근 가입·분포', '최근 가입' in pg.inner_text('.ad') and '학년' in pg.inner_text('.ad-two'))
         pg.screenshot(path=OUT + vp[0] + '_dash.png', full_page=True)
         if vp[0] == 'desktop': ctx.close(); continue
