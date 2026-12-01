@@ -38,6 +38,11 @@ export async function related(uid: string): Promise<Set<string>> {
   return set;
 }
 export const FRIENDS = 'friends';
+/** 가족 정책(12-01): 보호자가 자녀의 라운지를 껐는가 (family 문서 lounge === false) */
+export async function loungeOff(uid: string): Promise<boolean> {
+  const { data } = await sb.from('docs').select('data').eq('parent', 'family').eq('data->>child', uid);
+  return (data ?? []).some((r) => { const d = r.data as Record<string, unknown>; return d.status === 'accepted' && d.lounge === false; });
+}
 /** 차단(12-01): by가 target을 차단했는가 */
 export async function isBlocked(by: string, target: string): Promise<boolean> {
   if (!by || !target || by === target) return false;
@@ -228,6 +233,8 @@ export async function canWrite(ctx: Ctx, kind: WriteKind, path: string, existing
     case 'alerts': case 'msgs':
       // 차단(12-01): 받는 사람이 나를 차단했으면 메시지·엽서를 새로 보내지 못한다
       if (t === 'msgs' && !existing && kind !== 'delete' && typeof nd.to === 'string' && nd.to !== me && await isBlocked(nd.to, me)) return false;
+      // 가족 정책(12-01): 라운지가 꺼진 자녀는 나·가족에게 보내는 것 말고는 새로 보내지 못한다
+      if (t === 'msgs' && !existing && kind !== 'delete' && !ctx.admin && nd.from === me && nd.to !== me && await loungeOff(me) && !(await familyOf(me)).has(String(nd.to))) return false;
       if (t === 'msgs' && (od.kind === 'post' || nd.kind === 'post')) {   // 라운지 엽서
         // 발신 취소: 남에게 보낸 엽서를, 받는 사람이 열기 전에만(배달 중 포함). 나에게 보낸 엽서·받은 엽서는 지우지 않고 남긴다
         if (kind === 'delete') return (od.from === me && od.to !== me && !od.openedAt) || ctx.admin;
@@ -243,7 +250,7 @@ export async function canWrite(ctx: Ctx, kind: WriteKind, path: string, existing
     case 'clubs': {                                      // 개설 신청은 누구나(심사 중으로만), 승인·반려는 관리자만. 모임 관리자는 내용·인원 수만 고친다
       if (ctx.admin) return true;
       if (kind === 'delete') return od.owner === me;
-      if (!existing) return mineByPrefix(id, me) && nd.owner === me && nd.status === 'pending';
+      if (!existing) return mineByPrefix(id, me) && nd.owner === me && nd.status === 'pending' && !(await loungeOff(me));
       return od.owner === me && nd.owner === me && nd.status === od.status;
     }
     case 'clubmem': {                                    // 가입 신청은 본인이(신청 중으로만), 승인은 모임 관리자만
@@ -251,6 +258,7 @@ export async function canWrite(ctx: Ctx, kind: WriteKind, path: string, existing
       if (kind === 'delete') return od.uid === me || od.owner === me;
       if (!existing) {
         if (!(mineBySuffix(id, me) && nd.uid === me && nd.status === 'pending' && id === `${nd.club}_${me}`)) return false;
+        if (await loungeOff(me)) return false;
         const { data: c } = await sb.from('docs').select('data').eq('path', 'clubs/' + String(nd.club)).maybeSingle();
         const cd = (c?.data ?? {}) as Record<string, unknown>;
         return cd.status === 'approved' && cd.owner === nd.owner && cd.owner !== me;
@@ -261,10 +269,12 @@ export async function canWrite(ctx: Ctx, kind: WriteKind, path: string, existing
       if (kind === 'delete') return od.parent === me || od.child === me || ctx.admin;
       if (!existing) return (nd.parent === me || nd.child === me) && (nd.status === 'pending' || ctx.admin) && await famPairOk(String(nd.parent), String(nd.child));
       if (!(od.parent === me || od.child === me) || nd.parent !== od.parent || nd.child !== od.child) return false;
+      if ((nd.lounge ?? true) !== (od.lounge ?? true) && od.parent !== me && !ctx.admin) return false;   // 라운지 켜기·끄기는 보호자만
       return nd.status !== 'accepted' || od.status === 'accepted' || ((od.child === me || ctx.admin) && await famPairOk(String(od.parent), String(od.child)));
     case FRIENDS:
       if (kind === 'delete') return [od.a, od.b, od.from, od.to].includes(me) || ctx.admin;
       if (!existing && !ctx.admin && (await isBlocked(String(nd.a), String(nd.b)) || await isBlocked(String(nd.b), String(nd.a)))) return false;   // 한쪽이라도 차단했으면 친구 요청 불가
+      if (!ctx.admin && kind !== 'delete' && await loungeOff(me)) return false;   // 라운지가 꺼진 자녀는 친구 요청·수락 불가(끊기는 가능)
       if (!existing) return [nd.a, nd.b, nd.from, nd.to].includes(me) && (ctx.admin || await friendGradeOk(String(nd.a), String(nd.b)));
       if (!([od.a, od.b, od.from, od.to].includes(me))) return false;
       return ctx.admin || nd.status !== 'accepted' || od.status === 'accepted' || await friendGradeOk(String(od.a), String(od.b));

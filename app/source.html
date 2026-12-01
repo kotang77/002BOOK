@@ -1241,6 +1241,14 @@ html body .shopin .grid .cvinfo .ckw{color:#1C1306!important;text-shadow:var(--e
 #rpt .rp-row{display:flex;gap:10px;align-items:center;background:#FFFDF8;border:1px solid #E6DCC8;border-radius:12px;padding:10px 12px}
 #rpt .rp-row>div{flex:1;min-width:0}#rpt .rp-row b{display:block;font-size:14.5px}#rpt .rp-row small{font-size:12px;color:#7A6C5D}
 #rpt .rp-row .rp-b{padding:8px 14px;font-size:13.5px}
+#rpt .rp-sf{display:flex;gap:12px;align-items:flex-start;background:#FFFFFF;border-radius:16px;padding:14px}
+#rpt .rp-sf>i{font-style:normal;font-size:20px;line-height:1.3}#rpt .rp-sf b{display:block;font-size:14px;line-height:1.5}#rpt .rp-sf small{font-size:12px;color:#7A6C5D;line-height:1.5}
+#rpt .rp-b.ok{background:#EE9A08;border-radius:14px}
+.frlg{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;background:#FFFDF8;border:1px solid #E6DCC8;border-radius:12px}
+.frlg>div{flex:1;min-width:0}.frlg b{display:block;font-size:13px}.frlg small{font-size:12px;color:#7A6C5D}
+.lgsw{flex:none;width:48px;height:28px;border-radius:14px;border:0;background:#D8CFC2;position:relative;cursor:pointer;padding:0}
+.lgsw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.lgsw[aria-checked="true"]{background:#EE9A08}.lgsw[aria-checked="true"]::after{left:23px}
 .rpl{border:0;background:none;padding:4px 8px;font:inherit;font-size:12px;font-weight:500;color:var(--muted,#7A6C5D);cursor:pointer;flex:0 0 auto;white-space:nowrap}
 .rpl.u{padding:0 2px;font-size:inherit;font-weight:700;color:#5A4536;text-decoration:underline}
 .rpmore{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:1px solid #E6DCC8;background:#FFFDF8;color:#5A4536;font-size:18px;font-weight:700;line-height:1;cursor:pointer;padding:0}
@@ -4277,6 +4285,8 @@ function rpDraw(){const r=S.rpt;let el=document.getElementById('rpt');if(!r){if(
   }else if(r.mode==='blkask'){
     h=head(`${esc(r.nick||r.target)}님을 차단할까요?`,'')+`<p class="rp-n" style="font-size:14px;color:#2B2118">차단하면 서로의 글·엽서·메시지가 보이지 않고 친구도 끊겨요. 상대에게는 알리지 않아요. 설정 &gt; 차단한 회원에서 풀 수 있어요.</p>
       <button type="button" class="rp-b" data-act="blkdo">차단하기</button><button type="button" class="rp-b g" data-act="rpclose">취소</button>`;
+  }else if(r.mode==='safe'){
+    h=head('라운지를 쓰기 전에<br>함께 약속해요','친구와 글·엽서를 나누는 곳이에요. 나를 지키는 네 가지를 기억해요.')+SAFE_TIPS.map(([i,b,s])=>`<div class="rp-sf"><i aria-hidden="true">${i}</i><div><b>${b}</b><small>${s}</small></div></div>`).join('')+`<button type="button" class="rp-b ok" data-act="safeok">약속할게요</button>`;
   }else if(r.mode==='done'){
     h=head('신고를 보냈어요','관리자가 24시간 안에 확인하고 필요한 조치를 해요.')+`<button type="button" class="rp-b g" data-act="rpclose">닫기</button>`;
   }else{const ai=r.kind==='ai';const RS=ai?RP_AI:RP_RS;
@@ -5955,6 +5965,7 @@ function admClubsHTML(){const C=S.cl||{list:[]};if(!C.ok&&!C.loading){C.loading=
   return `<div class="clw"><h3 class="clh">승인을 기다리는 신청 ${P.length}건</h3>${P.map(row).join('')||'<p class="hint">들어온 신청이 없어요.</p>'}${O.length?`<h3 class="clh">처리한 독서모임</h3>${O.map(row).join('')}`:''}</div>`}
 async function clAct(act,id){const C=S.cl||{list:[],mem:[]};
   try{
+    if((act==='clsave'||act==='cljoin')&&lgBlock())return;
     if(act==='clsave'){const v=k=>{const e=$('#cl-'+k);return e?String(e.value||'').trim():''};const name=v('name'),topic=v('topic'),plan=v('plan'),cap=Math.round(Number(v('cap')));
       if(!name||!topic||!plan||!(cap>=2&&cap<=30)){toast('이름, 모집 인원(2~30명), 주제, 활용 예정 내용을 모두 적어 주세요.');return}
       if(C.list.filter(c=>c.owner===S.id&&c.status==='pending').length>=2){toast('심사 중인 신청이 두 건 있어요. 결과를 기다려 주세요.');return}
@@ -5994,6 +6005,8 @@ function friendsHTML(){
   const sent=F.docs.filter(d=>d.status==='pending'&&d.from===S.id).map(d=>d.to);
   const pn=pcIn().filter(x=>!x.openedAt).length;
   const fq=famRecv().length;const an=pn+recv.length+fq;
+  if(safeNeed()&&!S.safeShown){S.safeShown=1;setTimeout(()=>{if(S.view==='friends')safeOk()},300)}
+  const lgNote=lgOff()?`<div class="ntc"><b>라운지가 꺼져 있어요</b><p>${LG_OFF_MSG} 보호자 계정의 가족 화면에서 다시 켤 수 있어요.</p></div>`:'';
   const tabs=`<div class="stabs lgtabs" style="margin-bottom:12px">${[['my','친구',0],['fam','가족',0],['club','독서모임',0],['post','엽서함',0],['alarm','알림',an]].map(([k,t,n])=>`<button data-act="frtab" data-v="${k}" aria-pressed="${tab===k}">${t}${n?`<i class="lgn">${n}</i>`:''}</button>`).join('')}</div>`;
   const sub=id=>{const m=frMem(id);return [gradeTxt(m),m.region].filter(Boolean).join(' · ')};
   let body='';
@@ -6014,10 +6027,11 @@ function friendsHTML(){
       const btn=rel==='friend'?'<span class="tagk">친구</span>':rel==='sent'?'<span class="hint">요청 보냄</span>':!gok?`<span class="hint">${isMidG(S.me&&S.me.grade)?'같은 학년만':'친구 불가'}</span>`:rel==='recv'?`<button class="btn small" data-act="fra" data-id="${esc(m.id)}">요청 수락</button>`:`<button class="btn small" data-act="frreq" data-id="${esc(m.id)}">친구 맺기</button>`;
       return `<div class="frr" data-k="${esc((m.nick+' '+m.id).toLowerCase())}">${frAv(m.id)}<div class="fi"><b>${esc(m.nick)}</b><small>${esc(sub(m.id))}</small>${m.bio?`<small style="display:block;color:var(--ink)">${esc(m.bio)}</small>`:''}</div><div class="fa">${btn}${rpMore({kind:'user',target:m.id,nick:m.nick,where:'회원 찾기',snap:m.bio||''})}</div></div>`}).join(''):'<p class="hint">다른 회원이 아직 없어요.</p>'}`;
   }
-  return `<div class="lead"><div><h2>라운지</h2><p>엽서로 응원을 주고받아요.</p></div></div>${tabs}<div class="frb">${body}</div>`;
+  return `<div class="lead"><div><h2>라운지</h2><p>엽서로 응원을 주고받아요.</p></div></div>${lgNote}${tabs}<div class="frb">${body}</div>`;
 }
 const frGradeMsg=()=>isMidG(S.me&&S.me.grade)?'중학생은 같은 학년 친구와만 친구를 맺을 수 있어요.':'중학생과는 친구를 맺을 수 없어요. 자녀나 학생은 가족 탭에서 연결해 주세요.';
 async function frRequest(id){
+  if(lgBlock())return;
   const rel=frRel(id);if(rel==='friend'||rel==='sent')return;
   {const g=frMem(id).grade;if(g&&!frGradeOk(S.me&&S.me.grade,g)){toast(frGradeMsg());return}}
   if(rel==='recv')return frAccept(id);
@@ -6026,6 +6040,7 @@ async function frRequest(id){
   frRefresh(true);
 }
 async function frAccept(id){
+  if(lgBlock())return;
   const d=frDoc(id);if(!d)return;
   {const g=frMem(id).grade;if(g&&!frGradeOk(S.me&&S.me.grade,g)){toast(frGradeMsg());return}}
   try{await S.db.doc('friends/'+pairId(S.id,id)).update({status:'accepted',acceptedAt:Date.now()});d.status='accepted';toast(frName(id)+'님과 친구가 됐어요!')}catch(e){toast(e&&e.code==='permission_denied'?'친구를 맺을 수 없어요. 중학생은 같은 학년 중학생끼리만 친구를 맺을 수 있어요.':'수락하지 못했어요.')}
@@ -6125,6 +6140,8 @@ async function pcSend(fd){
   const to=String(fd.get('to')||'');const text=String(fd.get('text')||'').trim().slice(0,120);
   if(!text){toast('응원 한마디를 적어 주세요.');return}
   if(!pcTargets().some(x=>x[0]===to)){toast('친구나 가족에게만 보낼 수 있어요.');return}
+  if(to!==S.id&&famRel(to)!=='family'&&lgBlock())return;
+  if(to!==S.id&&!safeOk())return;
   const self=to===S.id;const at=Date.now();const id='post_'+S.id+'_'+at+'_'+Math.random().toString(36).slice(2,6);
   let deliverAt=at+86400000;
   if(self){const day=String(fd.get('day')||sh.day||'');const t=new Date(day+'T08:00:00').getTime();if(!day||!(t>at)){toast('받을 날짜를 내일 이후로 골라 주세요.');return}deliverAt=t}
@@ -6205,6 +6222,7 @@ function chatHTML(){
   return `<div class="panel">${head}${tabs}${body}</div>`;
 }
 async function frSend(to,m){
+  if(lgBlock())return false;
   if(frRel(to)!=='friend'){toast('친구가 된 뒤에 보낼 수 있어요.');return false}
   const at=Date.now();const pair=pairId(S.id,to);const doc=Object.assign({pair,from:S.id,to,fromNick:S.me.nick,at},m);
   try{await S.db.doc('msgs/'+pair+'_'+at+'_'+Math.random().toString(36).slice(2,6)).set(doc)}catch(e){toast('보내지 못했어요.');return false}
@@ -8235,6 +8253,20 @@ const famRecv=()=>famDocs().filter(d=>d.child===S.id&&d.status==='pending');
 const famSent=()=>famDocs().filter(d=>d.parent===S.id&&d.status==='pending').map(d=>d.child);
 const guideKids=()=>{const k=famKids();if(!isAdmin())return k;const ms=Object.values((S.fr&&S.fr.ms)||{}).filter(m=>m&&m.id&&m.id!==S.id&&!isAdultG(m.grade)).map(m=>m.id);return [...new Set([...k,...ms])]};
 const famName=id=>{const m=S.fr&&S.fr.ms&&S.fr.ms[id];if(m&&m.nick)return m.nick;const d=famOf(id);return d?((d.parent===id?d.parentNick:d.childNick)||id):id};
+/* 12-01 가족 정책: 보호자가 자녀의 라운지(친구·메시지·엽서·독서모임)를 켜고 끈다. 서버(rules.ts)도 같은 규칙 */
+const lgOff=()=>!!S.id&&famDocs().some(d=>d.child===S.id&&d.status==='accepted'&&d.lounge===false);
+const LG_OFF_MSG='보호자가 라운지를 꺼 두었어요. 가족에게 보내는 엽서만 쓸 수 있어요.';
+const lgBlock=()=>{if(lgOff()){toast(LG_OFF_MSG);return true}return !safeOk()};
+async function famLounge(kid){const d=famDocs().find(x=>x.parent===S.id&&x.child===kid&&x.status==='accepted');if(!d)return;const on=d.lounge===false;
+  try{await S.db.doc('family/'+famId(S.id,kid)).update({lounge:on,loungeAt:Date.now()});d.lounge=on;toast(on?'자녀 라운지를 켰어요.':'자녀 라운지를 껐어요.')}catch(e){toast('바꾸지 못했어요.')}
+  frRefresh(true)}
+const famLgRow=id=>{const d=famDocs().find(x=>x.parent===S.id&&x.child===id&&x.status==='accepted');if(!d)return '';const on=d.lounge!==false;
+  return `<div class="frlg"><div><b>라운지 (친구·메시지·엽서·독서모임)</b><small>${on?'켜짐 · 친구와 글을 주고받을 수 있어요':'꺼짐 · 가족에게만 엽서를 보낼 수 있어요'}</small></div><button type="button" class="lgsw" role="switch" aria-checked="${on}" aria-label="${esc(famName(id))} 라운지 ${on?'끄기':'켜기'}" data-act="famlg" data-id="${esc(id)}"></button></div>`};
+/* 12-01 가족 정책: 학생이 라운지를 처음 쓰기 전 온라인 안전 안내(보호자 지도 포함) */
+const SAFE_TIPS=[['🔒','나를 알 수 있는 정보는 보내지 않아요','이름·학교·주소·전화번호·사진·SNS 아이디'],['🚫','온라인에서 알게 된 사람과 따로 만나지 않아요','만나자는 말을 들으면 바로 부모님께 알려요'],['🛡️','불편한 메시지는 답하지 말고 신고·차단해요','글·메시지 옆 \'신고\'를 누르면 신고·차단할 수 있어요'],['👪','부모님과 사용 규칙을 함께 정해요','부모님은 가족 화면에서 라운지를 켜고 끌 수 있어요']];
+const safeNeed=()=>!!S.me&&!isAdultG(S.me.grade)&&!S.me.safeAck;
+const safeOk=()=>{if(!safeNeed())return true;if(!S.rpt)rpOpen(null,'safe');return false};
+async function safeAck(){const t=Date.now();if(S.me)S.me.safeAck=t;S.rpt=null;rpDraw();try{await S.db.doc('members/'+S.id).update({safeAck:t})}catch(e){}toast('고마워요. 안전하게 함께 나눠요.')}
 async function loadFamily(){
   if(!S.id||!S.fam)return;const me=S.id;
   try{const [a,b]=await Promise.all([S.db.collection('family').where('parent','==',me).get(),S.db.collection('family').where('child','==',me).get()]);
@@ -8266,7 +8298,7 @@ function famHTML(){
   if(par.length)h+=`<div class="sec" style="margin-top:14px"><h3>내 부모님</h3>${par.map(id=>row(id,'가족',`<button class="btn ghost small" data-act="famno" data-id="${esc(id)}">가족 끊기</button>`)).join('')}</div>`;
   if(isParent()){
     const kids=famKids(),sent=famSent();
-    h+=`<div class="sec" style="margin-top:14px"><h3>내 자녀 ${kids.length}명</h3>${kids.length?kids.map(id=>row(id,sub(id)||'가족',`<button class="btn small" data-act="famkid" data-id="${esc(id)}">진도·글쓰기 보기</button><button class="btn ghost small" data-act="famno" data-id="${esc(id)}">가족 끊기</button>`)).join(''):'<p class="hint">아직 가족을 맺은 자녀가 없어요. 아래에서 자녀를 찾아 가족 맺기를 눌러 주세요. 자녀가 수락하면 가족이 돼요.</p>'}
+    h+=`<div class="sec" style="margin-top:14px"><h3>내 자녀 ${kids.length}명</h3>${kids.length?kids.map(id=>row(id,sub(id)||'가족',`<button class="btn small" data-act="famkid" data-id="${esc(id)}">진도·글쓰기 보기</button><button class="btn ghost small" data-act="famno" data-id="${esc(id)}">가족 끊기</button>`)+famLgRow(id)).join(''):'<p class="hint">아직 가족을 맺은 자녀가 없어요. 아래에서 자녀를 찾아 가족 맺기를 눌러 주세요. 자녀가 수락하면 가족이 돼요.</p>'}
       ${kids.length?'<p class="hint">독서 화면에서 책이나 영화를 누른 뒤 "글쓰기 첨삭자료"를 누르면 자녀를 지도하는 안내서를 볼 수 있어요.</p>':''}</div>`;
     if(sent.length)h+=`<div class="sec" style="margin-top:14px"><h3>보낸 요청 ${sent.length}건</h3>${sent.map(id=>row(id,'자녀의 수락을 기다리고 있어요',`<button class="btn ghost small" data-act="famno" data-id="${esc(id)}">요청 취소</button>`)).join('')}</div>`;
     const ms=Object.values((F&&F.ms)||{}).filter(m=>m.id!==S.id&&!m.adult&&!isAdultG(m.grade)&&famRel(m.id)==='none').sort((a,b)=>String(a.nick).localeCompare(String(b.nick),'ko'));
@@ -8784,6 +8816,7 @@ document.addEventListener('click',async e=>{
     case 'rpt':rpOpen(d.k);break;
     case 'rpmore':rpMenu(t,d.k);break;
     case 'rpclose':rpClose();break;
+    case 'safeok':safeAck();break;
     case 'rpreason':if(S.rpt){S.rpt.reason=d.v;const ck=document.getElementById('rp-blk');if(ck)S.rpt.blk=ck.checked;rpDraw()}break;
     case 'rpsend':rpSend();break;
     case 'blkask':rpOpen(d.k,'blkask');break;
@@ -9057,6 +9090,7 @@ document.addEventListener('click',async e=>{
     case 'gofam':S.view='friends';S.sheet=null;S.info=null;if(!S.fr)S.fr=frNew();S.fr.tab='fam';render();loadFriends(true);window.scrollTo(0,0);break;
     case 'famreq':famRequest(d.id);break;
     case 'famok':famAccept(d.id);break;
+    case 'famlg':famLounge(d.id);break;
     case 'famno':{if(famRel(d.id)==='family'&&S._fam!==d.id){S._fam=d.id;toast('한 번 더 누르면 가족 연결이 끊어져요.');setTimeout(()=>{if(S._fam===d.id)S._fam=null},3500);break}S._fam=null;famRemove(d.id);break}
     case 'famkid':S.sheet={type:'kid',id:d.id};renderLayers();famLoadKid(d.id);break;
     case 'lgg':S.lg=S.lg||{};S.lg.g=d.g;S.lg.i=-1;S.lg.q=null;S.lg.more=false;S.lg.gsel=false;render();break;
