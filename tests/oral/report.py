@@ -24,6 +24,7 @@ def mk(uid, grade='중1', birth='2010-01', keep=False):
 own = mk('kotang77', '아빠', '1980-01', keep=True)
 sa, sb_, sc = mk('rpa1'), mk('rpb1'), mk('rpc1')
 A, B, C, ADM = sa['token'], sb_['token'], sc['token'], own['token']
+for t, u in [(A, 'rpa1'), (B, 'rpb1'), (C, 'rpc1')]: api('db.update', t, path='members/' + u, data={'safeAck': 1})   # 라운지 안전 안내는 lounge.py에서 시험
 for p in [x.get('path') or 'reports/' + x.get('id', '') for x in (api('db.query', ADM, collection='reports').get('result') or [])]: api('db.delete', ADM, path=p if p.startswith('reports/') else 'reports/' + p)
 pid = '__'.join(sorted(['rpa1', 'rpb1']))
 FR = {'a': 'rpa1', 'b': 'rpb1', 'from': 'rpb1', 'to': 'rpa1', 'status': 'pending', 'at': 1}
@@ -87,6 +88,7 @@ with sync_playwright() as p:
         pg.get_by_role('button', name='라운지').first.click(); time.sleep(1.5)
         pg.evaluate("[...document.querySelectorAll('[data-act=frtab]')].find(x=>x.dataset.v==='club').click()"); time.sleep(.8)
         ok(f'{mode}: 회원 찾기 줄에 ⋯', J("!!document.querySelector('.frr[data-k*=\"rpb1\"] .rpmore')"))
+        J("document.querySelector('.frr[data-k*=\"rpb1\"] .rpmore').scrollIntoView({block:'center'})"); time.sleep(.3)   # 회원이 많으면 줄이 화면 아래에 있다
         J("document.querySelector('.frr[data-k*=\"rpb1\"] .rpmore').click()"); time.sleep(.3)
         ok(f'{mode}: ⋯ 메뉴(신고하기·차단하기)', J("(document.querySelector('.rpm')||{}).innerText||''").replace('\n', '|') == '신고하기|이 회원 차단하기')
         ok(f'{mode}: 메뉴가 화면 안', J("(()=>{const r=document.querySelector('.rpm').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight})()"))

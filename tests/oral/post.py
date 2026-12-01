@@ -17,6 +17,7 @@ def mk(uid, grade='중1', birth='2010-01'):
     r = api('auth.signup', id=uid, pw='testpass1234', email=uid + '@ex.com', agreeTerms=True, agreePrivacy=True, birth=birth, grade=grade, nick=uid, gender='여')
     return r['result']['session']['token']
 A, B, C, T = mk('pcsend1'), mk('pcrecv1'), mk('pcother1'), mk('pcteach1', '선생님', '1980-03')
+for t, u in [(A, 'pcsend1'), (B, 'pcrecv1'), (C, 'pcother1')]: api('db.update', t, path='members/' + u, data={'safeAck': 1})   # 라운지 안전 안내는 lounge.py에서 시험
 pid = '__'.join(sorted(['pcsend1', 'pcrecv1']))
 api('db.set', A, path='friends/' + pid, data={'a': min('pcsend1', 'pcrecv1'), 'b': max('pcsend1', 'pcrecv1'), 'from': 'pcsend1', 'to': 'pcrecv1', 'status': 'pending', 'at': 1})
 r = api('db.update', B, path='friends/' + pid, data={'status': 'accepted'}); ok('친구 맺기', 'result' in r, r)
