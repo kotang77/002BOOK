@@ -41,6 +41,15 @@ ok('꺼짐: 독서모임 개설 신청 못 함', 'result' not in api('db.set', K
 r = api('db.set', F, path=f'msgs/{pid}_{now}_e', data={'pair': pid, 'from': 'lgkb1', 'to': 'lgka1', 'fromNick': 'lgkb1', 'text': '다른 학생 메시지', 'at': now}); ok('다른 학생은 영향 없음', 'result' in r, r)
 ok('꺼짐: 친구 끊기는 가능', 'result' in api('db.delete', K, path='friends/' + pid))
 
+# 회원 구분(12-01): 아빠·엄마·선생님·학생은 늘 보이고, 학생 만 나이는 '학년·나이 공개'를 켠 경우에만
+def mem(tok, uid):
+    d = (api('db.get', tok, path='members/' + uid).get('result') or {}); return d.get('data', d)
+mp = mem(K, 'lgpa1'); ok('다른 회원에게 엄마로 보임(태어난 연월은 안 보냄)', mp.get('role') == '엄마' and 'birth' not in mp, mp)
+mb = mem(K, 'lgkb1'); ok('학생으로 보이고 나이는 숨김', mb.get('role') == '학생' and 'age' not in mb and 'birth' not in mb, mb)
+api('db.update', F, path='members/lgkb1', data={'pub': {'grade': True}})
+mb = mem(K, 'lgkb1'); y, mo = time.localtime()[:2]; age = y - 2010 - (1 if mo < 1 else 0)
+ok('학년·나이 공개를 켜면 학년과 만 나이', mb.get('grade') == '중1' and mb.get('age') == age and 'birth' not in mb, mb)
+
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
     def page(uid):

@@ -6,7 +6,7 @@ set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 DENO="${DENO:-deno}"
 WEB=/tmp/002web
-cd "$ROOT" && node scripts/build.mjs | tail -1 || exit 1
+cd "$ROOT" && { node scripts/build.mjs > /tmp/build.log 2>&1 || { cat /tmp/build.log; echo "빌드 실패 — 시험 중단"; exit 1; }; } && tail -1 /tmp/build.log
 pkill -f "unstable-sloppy-imports index.ts" 2>/dev/null; pkill -f "m http.server 8080" 2>/dev/null; sleep 1
 ( cd "$ROOT/supabase/functions/api" && ORAL_THINK_SEC=25 ORAL_THINK_MIN_SEC=10 FAKE_DB=1 POST_DELAY_SEC=3 REPORT_DAILY_LIMIT=9999 FAKE_MAIL=1 FAKE_PUSH=1 FAKE_AI="$(cat "$ROOT/tests/oral/fakeai.json")" FAKE_AI_MAP="$(cat "$ROOT/tests/oral/fakeai_map.json")" FAKE_NL="$(cat "$ROOT/tests/oral/fakenl.json")" FAKE_ART="$(cat "$ROOT/tests/oral/fakeart.json")" FAKE_OTT="$(cat "$ROOT/tests/oral/fakeott.json")" FAKE_GOOGLE="$(cat "$ROOT/tests/oral/fakegoogle.json")" \
   setsid nohup "$DENO" run -A --unstable-sloppy-imports index.ts > /tmp/api.log 2>&1 < /dev/null & ) > /dev/null 2>&1

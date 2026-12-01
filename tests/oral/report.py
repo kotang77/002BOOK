@@ -119,8 +119,10 @@ with sync_playwright() as p:
     pg.route('**/cdnjs.cloudflare.com/**', lambda rt: rt.fulfill(body='', content_type='application/javascript'))
     pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
     pg.goto(WEB + '/'); pg.evaluate("s=>localStorage.setItem('002.session',JSON.stringify(s))", own); pg.goto(WEB + '/'); pg.wait_for_selector('.who', timeout=20000); time.sleep(1)
-    pg.get_by_role('button', name='관리').first.click(); time.sleep(1.5)
+    pg.evaluate("(document.querySelector('nav.nav [data-v=admin]')||document.querySelector('[data-act=view][data-v=admin]')).click()"); time.sleep(1.5)   # 첫 화면이 비전보드 등이어도 관리로
     w0 = pg.evaluate("document.documentElement.scrollWidth")
+    try: pg.wait_for_selector('#ads-reports .ad-sh', timeout=20000)   # 회원이 많으면 관리 화면이 늦게 뜬다
+    except Exception: print('DBG errs', errs[:3], pg.evaluate("document.querySelector('main').innerText.slice(0,300)"))
     pg.evaluate("document.querySelector('#ads-reports .ad-sh').click()"); time.sleep(1.2)
     t = pg.evaluate("document.querySelector('#ads-reports').innerText")
     n0 = pg.evaluate("document.querySelectorAll('#ads-reports .ad-rp').length")
