@@ -6102,7 +6102,7 @@ function friendsHTML(){
       const btn=rel==='friend'?'<span class="tagk">친구</span>':rel==='sent'?'<span class="hint">요청 보냄</span>':!gok?`<span class="hint">${isAdultG(S.me&&S.me.grade)?'친구 불가':m.adult?'친구 불가':'같은 학년만'}</span>`:rel==='recv'?`<button class="btn small" data-act="fra" data-id="${esc(m.id)}">요청 수락</button>`:`<button class="btn small" data-act="frreq" data-id="${esc(m.id)}">친구 맺기</button>`;
       return `<div class="frr" data-k="${esc((m.nick+' '+m.id).toLowerCase())}">${frAv(m.id)}<div class="fi"><b>${esc(m.nick)}</b><small>${esc(sub(m.id))}</small>${m.bio?`<small style="display:block;color:var(--ink)">${esc(m.bio)}</small>`:''}</div><div class="fa">${btn}${rpMore({kind:'user',target:m.id,nick:m.nick,where:'회원 찾기',snap:m.bio||''})}</div></div>`}).join(''):'<p class="hint">다른 회원이 아직 없어요.</p>'}`;
   }
-  return `<div class="lead"><div><h2>라운지</h2><p>엽서로 응원을 주고받아요.</p></div></div>${lgNote}<div class="apsh"><div><b>영원이북을 함께 해요</b><small>아직 가입하지 않은 친구·부모님·자녀에게 앱 주소를 보내요</small></div><button type="button" class="btn small" data-act="appshare">앱 공유하기</button></div>${tabs}<div class="frb">${body}</div>`;
+  return `<div class="lead"><div><h2>라운지</h2><p>엽서로 응원을 주고받아요.</p></div></div>${lgNote}<div class="apsh"><div><b>영원이북을 함께 해요</b><small>아직 가입하지 않은 친구·부모님·자녀에게 구글 플레이 앱 링크를 보내요</small></div><button type="button" class="btn small" data-act="appshare">앱 공유하기</button></div>${tabs}<div class="frb">${body}</div>`;
 }
 const frGradeMsg=()=>isAdultG(S.me&&S.me.grade)?'성인 회원은 성인 회원끼리만 친구를 맺을 수 있어요. 자녀는 가족 탭에서 연결해 주세요.':'친구 맺기는 같은 학년 친구끼리만 할 수 있어요.';
 async function frRequest(id){
@@ -8344,12 +8344,13 @@ const safeOk=()=>{if(!safeNeed())return true;if(!S.rpt)rpOpen(null,'safe');retur
 async function safeAck(){const t=Date.now();if(S.me)S.me.safeAck=t;S.rpt=null;rpDraw();try{await S.db.doc('members/'+S.id).update({safeAck:t})}catch(e){}toast('고마워요. 안전하게 함께 나눠요.')}
 /* 12-03 사용자 지시: 라운지에서 앱 공유하기 — 가입하지 않은 친구·부모·자녀에게 앱 주소를 보낸다.
    주소에는 회원 정보를 넣지 않는다(누가 보냈는지 서버에 남기지 않음). 휴대폰은 공유 창, 안 되면 주소 복사 */
-const APP_URL='https://002book.com/',APP_SHARE_TXT='한 달에 책 1권, 영화 2편을 보고 글쓰기·말하기까지 해 보는 독서 앱 영원이북(002BOOK)이에요. 같이 해요!';
+/* 12-03 사용자 지시: 공유는 웹 주소 대신 구글 플레이 앱 링크로 */
+const APP_URL='https://play.google.com/store/apps/details?id=com.book002.app',APP_SHARE_TXT='한 달에 책 1권, 영화 2편을 보고 글쓰기·말하기까지 해 보는 독서 앱 영원이북(002BOOK)이에요. 구글 플레이에서 받아 같이 해요!';
 async function appShare(){const d={title:'영원이북 002BOOK',text:APP_SHARE_TXT,url:APP_URL};
   try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e&&e.name==='AbortError')return}
   const t=APP_SHARE_TXT+'\n'+APP_URL;
-  try{await navigator.clipboard.writeText(t);toast('앱 주소를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내 주세요.')}
-  catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast('앱 주소를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내 주세요.')}catch(x){toast('주소: '+APP_URL)}}}
+  try{await navigator.clipboard.writeText(t);toast('앱 링크를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내 주세요.')}
+  catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast('앱 링크를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내 주세요.')}catch(x){toast('앱 링크: '+APP_URL)}}}
 async function loadFamily(){
   if(!S.id||!S.fam)return;const me=S.id;
   try{const [a,b]=await Promise.all([S.db.collection('family').where('parent','==',me).get(),S.db.collection('family').where('child','==',me).get()]);

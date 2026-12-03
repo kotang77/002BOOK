@@ -95,7 +95,7 @@ with sync_playwright() as p:
     ok('라운지에 앱 공유하기', pg.evaluate("!!document.querySelector('.apsh [data-act=appshare]') && document.querySelector('.apsh').getBoundingClientRect().right<=innerWidth"))
     pg.evaluate("document.querySelector('[data-act=appshare]').click()"); time.sleep(.8)
     t = pg.evaluate("(document.querySelector('#toast')||{}).textContent||''")
-    ok('공유 창이 없으면 앱 주소 복사 안내', '복사' in t or '002book.com' in t, t[-120:])
+    ok('공유 창이 없으면 앱 링크 복사 안내', '복사' in t or 'play.google.com' in t, t[-120:])
     ctx.close(); b.close()
 ok('화면 오류 없음', not errs, errs[:3])
 print(f'\n{sum(res)}/{len(res)} 통과'); raise SystemExit(0 if all(res) else 1)
