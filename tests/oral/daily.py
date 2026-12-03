@@ -31,25 +31,25 @@ with sync_playwright() as p:
         pg.goto(WEB + '/'); pg.evaluate("s=>localStorage.setItem('002.session',JSON.stringify(s))", sess); pg.goto(WEB + '/'); pg.wait_for_selector('.who', timeout=20000); time.sleep(1.5)
         return ctx, pg
     ctx, pg = page(kid); J = pg.evaluate
-    ok('독서 탭에 오늘의 한 문장 카드', J("!!document.querySelector('.dly') && document.querySelector('.dly-b').textContent==='따라 쓰기'"))
-    ok('카드가 화면 폭 안', J("document.querySelector('.dly').getBoundingClientRect().right<=innerWidth && document.documentElement.scrollWidth<=innerWidth+1"))
+    ok('지금 할 일 카드 안에 오늘의 한 문장 줄', J("!!document.querySelector('.todo .todo-d') && document.querySelector('.todo-d').textContent.includes('따라 쓰기') && !document.querySelector('.dly')"))
+    ok('합친 카드가 화면 폭 안', J("document.querySelector('.todo').getBoundingClientRect().right<=innerWidth && document.documentElement.scrollWidth<=innerWidth+1"))
     pg.screenshot(path=OUT + 'card.png')
-    J("document.querySelector('.dly-b').click()"); time.sleep(.6)
+    J("document.querySelector('.todo-d').click()"); time.sleep(.6)
     ok('따라 쓰기 시트(문장·이유·쪽·저장)', J("['#dl-s','#dl-w','#dl-p','.dl-save','#dl-ph'].every(q=>document.querySelector('#rpt '+q))"))
     pg.screenshot(path=OUT + 'sheet.png')
     J("document.querySelector('.dl-save').click()"); time.sleep(.4)
     ok('빈 문장은 저장 안 됨', J("!!document.querySelector('#rpt #dl-s')"))
     pg.fill('#dl-s', S1); pg.fill('#dl-w', '변화는 당연한 일이라서'); pg.fill('#dl-p', '42')
     J("document.querySelector('.dl-save').click()"); time.sleep(1.5)
-    ok('저장 뒤 시트 닫힘, 카드에 오늘 문장', J("!document.querySelector('#rpt') && document.querySelector('.dly-x strong').textContent.includes('치즈') && document.querySelector('.dly-b').textContent==='모은 문장'"))
-    ok('1일째·42쪽 표시', J("document.querySelector('.dly-st').textContent.includes('1일째') && document.querySelector('.dly-x small').textContent.includes('42쪽')"), J("document.querySelector('.dly').innerText"))
+    ok('저장 뒤 시트 닫힘, 카드에 오늘 문장', J("!document.querySelector('#rpt') && document.querySelector('.todo-d span.q').textContent.includes('치즈')"))
+    ok('1일째 표시', J("document.querySelector('.todo-d em').textContent.includes('1일째')"), J("document.querySelector('.todo-d').innerText"))
     pg.screenshot(path=OUT + 'done.png')
     time.sleep(1.5)
     d = (api('db.get', K, path='progress/dlkid1').get('result') or {}); d = d.get('data', d); dl = d.get('daily') or {}
     L = next(iter(dl.values()), [])
     ok('서버에 저장(문장·이유·쪽·날짜)', len(L) == 1 and L[0].get('s') == S1 and L[0].get('p') == 42 and len(L[0].get('d', '')) == 10, dl)
     # 같은 날 다시 쓰면 고쳐 쓰기(1개 유지)
-    J("document.querySelector('.dly-b').click()"); time.sleep(.5)
+    J("document.querySelector('.todo-d').click()"); time.sleep(.5)
     ok('다시 열면 오늘 문장이 채워져 있고 목록 1개', J("document.querySelector('#dl-s').value.includes('치즈') && document.querySelectorAll('#rpt .dl-it').length===1"))
     pg.fill('#dl-s', S1 + ' 다시'); J("document.querySelector('.dl-save').click()"); time.sleep(1.2)
     time.sleep(1.5)
@@ -63,11 +63,11 @@ with sync_playwright() as p:
     ent = lambda n: {'d': day(n), 's': '지난 문장 ' + str(n), 'w': '', 'p': 0, 'at': int((time.time() - n * 86400) * 1000)}
     api('db.update', K, path='progress/dlkid1', data={'daily': {mk_: [ent(2), L[0]]}})
     ctx, pg = page(kid); J = pg.evaluate
-    ok('하루 건너뛰면 1일째로 끊김', J("document.querySelector('.dly-st').textContent.includes('1일째')"), J("document.querySelector('.dly').innerText"))
+    ok('하루 건너뛰면 1일째로 끊김', J("document.querySelector('.todo-d em').textContent.includes('1일째')"), J("document.querySelector('.todo-d').innerText"))
     ctx.close()
     api('db.update', K, path='progress/dlkid1', data={'daily': {mk_: [ent(2), ent(1), L[0]]}})
     ctx, pg = page(kid); J = pg.evaluate
-    ok('사흘 이어지면 3일째 · 이번 달 3개', J("document.querySelector('.dly-st').textContent.includes('3일째') && document.querySelector('.dly-x small').textContent.includes('3개')"), J("document.querySelector('.dly').innerText"))
+    ok('사흘 이어지면 3일째', J("document.querySelector('.todo-d em').textContent.includes('3일째')"), J("document.querySelector('.todo-d').innerText"))
     # 기록하기: 모은 문장에서 고르기
     J("document.querySelector('[data-act=month][data-i=\"0\"]').click()"); time.sleep(1)
     J("(document.querySelector('[data-act=stab][data-v=note]')||document.querySelector('[data-tab=note]')).click()"); time.sleep(.8)
@@ -88,7 +88,7 @@ with sync_playwright() as p:
     tch = mk('dltch1', '선생님', '1980-01'); ctx, pg = page(tch); time.sleep(2)
     m = (api('db.get', tch['token'], path='members/dltch1').get('result') or {}); m = m.get('data', m)
     ok('선생님 → 독서회원으로 이동', m.get('grade') == '독서회원' and m.get('gradeWas') == '선생님', {k: m.get(k) for k in ('grade', 'gradeWas')})
-    ok('카드가 비전보드 바로 아래(지금 할 일 위)', pg.evaluate("(()=>{const d=document.querySelector('.dly'),t=document.querySelector('.todo');return !!d&&!!t&&d.getBoundingClientRect().top<t.getBoundingClientRect().top})()"))
+    ok('오늘의 한 문장 줄이 지금 할 일 카드 안', pg.evaluate("!!document.querySelector('.todo .todo-d')"))
     # 12-03 라운지 앱 공유하기
     pg.evaluate("document.querySelector('nav.nav [data-v=friends]').click()"); time.sleep(1.5)
     if pg.evaluate("!!document.querySelector('#rpt [data-act=safeok]')"): pg.evaluate("document.querySelector('#rpt [data-act=safeok]').click()"); time.sleep(.8)

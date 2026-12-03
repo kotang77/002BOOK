@@ -1242,6 +1242,10 @@ html body .shopin .grid .cvinfo .ckw{color:#1C1306!important;text-shadow:var(--e
 #rpt .rp-row{display:flex;gap:10px;align-items:center;background:#FFFDF8;border:1px solid #E6DCC8;border-radius:12px;padding:10px 12px}
 #rpt .rp-row>div{flex:1;min-width:0}#rpt .rp-row b{display:block;font-size:14.5px}#rpt .rp-row small{font-size:12px;color:#7A6C5D}
 #rpt .rp-row .rp-b{padding:8px 14px;font-size:13.5px}
+.todo-d{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#FFF6E2;color:#2B2118;font-size:13px;font-weight:700;min-width:0}
+.todo-d>i{font-style:normal;color:#8A5A00;flex:none}.todo-d>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.todo-d>span.q{font-family:var(--serif,'Noto Serif KR',serif)}
+.todo-d>em{flex:none;font-style:normal;font-size:12px;color:#8A5A00}.todo-d:focus-visible{outline:2px solid var(--now-line);outline-offset:1px}
+html body main .todo>.todo-d{grid-column:1/-1}
 .dly{background:#FFFDF8;border:1.5px solid #E6DCC8;border-radius:14px;padding:12px 14px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px;color:#2B2118}
 .dly-h{display:flex;align-items:center;gap:8px}.dly-h b{font-size:12px;color:#8A5A00}.dly-st{font-size:11px;font-weight:700;color:#8A5A00;background:#FFF0CC;border-radius:999px;padding:2px 9px}
 .dly-m{display:flex;align-items:center;gap:12px}.dly-x{flex:1;min-width:0}.dly-x strong{font-family:var(--serif,'Noto Serif KR',serif);font-size:15px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -3064,6 +3068,11 @@ body:has(.wrap.shopin) .nav{background:radial-gradient(rgba(255,255,255,.035) 1p
 .shopin .todo-b{min-height:30px!important;padding:0 11px!important;font-size:12.5px!important;width:auto!important}
 .shopin .todo-s{padding:4px 2px 3px!important;margin-top:0!important}
 .shopin .todo-s .ts-c>b{font-size:14px!important}.shopin .todo-s .ts-c>small{font-size:10.5px!important}
+/* 12-03 사용자 지시: 지금 할 일 + 오늘의 한 문장을 한 카드로, 최소 크기 */
+.shopin .todo-t{-webkit-line-clamp:1!important;display:block!important;white-space:nowrap!important;text-overflow:ellipsis}.shopin .todo-t br{display:none}
+.shopin .todo-s{background:none!important;border:0!important;padding:0!important}
+.shopin .todo-s .ts-c{flex-direction:row;align-items:baseline;justify-content:center;gap:3px}.shopin .todo-s .ts-c+.ts-c{border-left:0}
+.shopin .todo-s .ts-c>b{font-size:13px!important}.shopin .todo-s .ts-c>small{font-size:11px!important}
 .shopin .ghead{margin-bottom:4px!important;padding-bottom:4px!important}
 .shopin .cab{margin-top:12px!important}
 /* 라운지: '라운지' 제목을 화면 높이의 절반 자리에 고정, 그 아래(탭·엽서·친구 목록)만 움직임(2026-11-26 사용자 지시). 버튼 최소화 */
@@ -4607,7 +4616,7 @@ function todoStatsHTML(pct,ct){
   const hx=hexScores();const log=S.progress.evalLog||[];const pts=log.slice(-5).map(x=>Number(x.total)||0);
   const en=S.progress.evalN||log.length;const avg=pts.length?Math.round(pts.reduce((a,b)=>a+b,0)/pts.length):null;
   const c=(v,u,l)=>`<span class="ts-c"><b>${v}${v==='-'?'':`<small>${u}</small>`}</b><small>${l}</small></span>`;
-  return `<button type="button" class="todo-s" data-act="scopen" aria-label="나의 성취 자세히 보기">${c(hx.all,'권','읽은 책')}${c(ct.f,'편','본 영화')}${c(en,'회','글쓰기 첨삭')}${c(avg==null?'-':avg,'점','평균 점수')}${c(pct,'%','3년 전체')}<i class="ts-go" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></i></button>`;
+  return `<button type="button" class="todo-s" data-act="scopen" aria-label="나의 성취 자세히 보기">${c(hx.all,'권','읽은 책')}${c(ct.f,'편','본 영화')}${c(en,'회','첨삭')}${c(avg==null?'-':avg,'점','평균')}${c(pct,'%','3년')}<i class="ts-go" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></i></button>`;
 }
 /* 12-03 사용자 지시: 오늘의 한 문장 — 매일 그날 읽은 데서 문장 하나를 직접 골라 따라 쓴다(앱이 문장을 제공하지 않는다).
    저장: progress.daily[월 키] = [{d:'YYYY-MM-DD'(한국 날짜), s:문장, w:이유, p:쪽, at}] · 하루 1개(같은 날 다시 쓰면 고쳐 쓰기), 달마다 45개까지 */
@@ -4618,6 +4627,9 @@ function dlyHTML(){const i=homeIdx();if(i<0||!S.me||S.canWrite===false)return ''
   return `<section class="dly" aria-label="오늘의 한 문장"><div class="dly-h"><b>오늘의 한 문장</b>${st?`<span class="dly-st">${st}일째${td?' 이어 가는 중':''}</span>`:''}</div>
     <div class="dly-m"><div class="dly-x">${td?`<strong>“${esc(td.s)}”</strong><small>「${nm}」${td.p?' · '+td.p+'쪽':''} · 이번 달 ${L.length}개</small>`:`<strong>오늘 읽은 데서 마음에 든 문장 하나를 따라 써요</strong><small>「${nm}」 · 2분이면 돼요</small>`}</div>
     <button type="button" class="dly-b${td?' g':''}" data-act="dlyopen" data-i="${i}">${td?'모은 문장':'따라 쓰기'}</button></div></section>`}
+/* 12-03 사용자 지시: '지금 할 일'과 한 카드로 — 한 줄짜리 '오늘의 한 문장' 줄 */
+function dlyRowHTML(){const i=homeIdx();if(i<0||!S.me||S.canWrite===false)return '';const L=dlyOf(i);const td=L.find(x=>x.d===dlyDay());const st=dlyStreak();
+  return `<button type="button" class="todo-d${td?' on':''}" data-act="dlyopen" data-i="${i}" aria-label="오늘의 한 문장 ${td?'모은 문장 보기':'따라 쓰기'}"><i aria-hidden="true">✎</i><span class="${td?'q':''}">${td?'“'+esc(td.s)+'”':'오늘의 한 문장 따라 쓰기 · 2분'}</span><em>${st?st+'일째 ':''}›</em></button>`}
 function dlySave(){const r=S.rpt;if(!r||r.mode!=='daily')return;const v=id=>{const e=document.getElementById(id);return e?String(e.value||'').trim():''};
   const s=v('dl-s').replace(/\s+/g,' ').slice(0,300);if(s.length<5){toast('책에서 고른 문장을 따라 써 주세요.');return}
   const pg=Math.round(Number(v('dl-p')));const k=nk(r.di);const D=S.progress.daily=S.progress.daily||{};const before=dlyStreak();
@@ -4648,6 +4660,7 @@ function todoHTML(pct,ct){
   return `<section class="todo" aria-label="지금 할 일">${cheerAt()?`<p class="cheer" role="status"><b>응원해요!</b><span>${esc(CHEER_TXT)}</span></p>`:''}
     <div class="todo-m">${wkThumb(it,i,nx.k==='work'?k:'book','todo-th')}<div class="todo-x"><b class="todo-t">${title}</b><small>${sub}</small></div><button class="btn todo-b" ${act}>${btn}</button></div>
     <div class="todo-p"><span class="todo-g">${esc(it.g)} ${esc(ordM(it.m,it).replace(/ \(.*\)$/,''))}${kw?' · '+esc(kw):''}</span><div class="todo-bar" aria-hidden="true">${st.map(x=>`<i class="${x.done?'dn':x.k===nx.k?'nx':''}"></i>`).join('')}</div><span class="todo-n" aria-label="4단계 중 ${dn}단계 완료"><b>${dn}</b>/4</span></div>
+    ${dlyRowHTML()}
     ${sx}
   </section>`;
 }
@@ -4658,7 +4671,6 @@ function courseHTML(){
   const cur=stats.find(([g])=>g===S.grade)[1];
   return `${S.canWrite===false?'<p class="warn" style="margin-bottom:14px">지금 계정은 기록을 저장할 수 없어요. 서재 주인에게 기여자 권한으로 초대해 달라고 해 주세요.</p>':''}
   ${visionBanner()}
-  ${dlyHTML()}
   ${todoHTML(pct,ct)}
   <div class="ghead"><div><h2>${String(S.grade).replace(/^중(\d)$/,'중학교 $1학년')}<small>${cur.pct}% 완료</small></h2><div class="bar"><i style="width:${cur.pct}%"></i></div></div>
     <div class="gsw">${GR.filter(g=>g!==S.grade).map(g=>`<button class="btn ghost small" style="padding:3px 10px;min-width:0" data-act="grade" data-g="${g}" aria-label="${g} 과정 보기">${g}</button>`).join('')}</div></div>
