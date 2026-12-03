@@ -1224,7 +1224,8 @@ html body .shopin .grid .cvinfo .ckw{color:#1C1306!important;text-shadow:var(--e
 #rpt .rp-h{display:flex;gap:8px;align-items:flex-start}#rpt .rp-h>div{flex:1;min-width:0}
 #rpt .rp-h h2{margin:0;font-family:var(--serif,'Noto Serif KR',serif);font-size:21px;line-height:1.4;color:#2B2118}
 #rpt .rp-h p{margin:2px 0 0;font-size:13px;color:#7A6C5D;line-height:1.5}
-#rpt .rp-x{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:0;background:#FFE7A0;color:#5A4536;font-size:17px;font-weight:700;cursor:pointer}
+/* 12-04 사용자 지시: 창 닫기 버튼은 앱의 기존 닫기 버튼(진초록 원·흰 테두리·X 아이콘)과 같게 */
+#rpt .rp-x{flex:0 0 40px;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:2px solid #FFFFFF;background:#1F4637;color:#FFFFFF;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;transition:transform .12s}#rpt .rp-x svg{width:20px;height:20px;stroke-width:2.6}#rpt .rp-x:active{transform:scale(.92)}
 #rpt .rp-q{background:#FFFDF8;border:1px solid #E6DCC8;border-radius:10px;padding:12px 14px}
 #rpt .rp-q small{display:block;font-size:12px;font-weight:700;color:#7A6C5D;margin-bottom:4px}
 #rpt .rp-q span{display:block;font-size:14px;line-height:1.5;word-break:break-all;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
@@ -1242,8 +1243,9 @@ html body .shopin .grid .cvinfo .ckw{color:#1C1306!important;text-shadow:var(--e
 #rpt .rp-row{display:flex;gap:10px;align-items:center;background:#FFFDF8;border:1px solid #E6DCC8;border-radius:12px;padding:10px 12px}
 #rpt .rp-row>div{flex:1;min-width:0}#rpt .rp-row b{display:block;font-size:14.5px}#rpt .rp-row small{font-size:12px;color:#7A6C5D}
 #rpt .rp-row .rp-b{padding:8px 14px;font-size:13.5px}
-.todo-d{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#FFF6E2;color:#2B2118;font-size:13px;font-weight:700;min-width:0}
-.todo-d>i{font-style:normal;color:#8A5A00;flex:none}.todo-d>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.todo-d>span.q{font-family:var(--serif,'Noto Serif KR',serif)}
+.todo-d{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 2px;border-radius:8px;background:none;color:#2B2118;font-size:13px;font-weight:700;min-width:0}
+.todo-d>i{font-style:normal;color:#8A5A00;flex:none}.todo-d>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 12-04 사용자 지시: 오늘의 한 문장은 형광펜으로 강조 */.todo-d>span>mark{background:linear-gradient(transparent 52%,#FFE27A 52%,#FFE27A 92%,transparent 92%);color:inherit;padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.todo-d>span.q{font-family:var(--serif,'Noto Serif KR',serif)}
 .todo-d>em{flex:none;font-style:normal;font-size:12px;color:#8A5A00}.todo-d:focus-visible{outline:2px solid var(--now-line);outline-offset:1px}
 html body main .todo>.todo-d{grid-column:1/-1}
 .dly{background:#FFFDF8;border:1.5px solid #E6DCC8;border-radius:14px;padding:12px 14px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px;color:#2B2118}
@@ -4316,7 +4318,7 @@ function rpClose(){S.rpt=null;const el=document.getElementById('rpt');if(el)el.r
 function rpDraw(){const r=S.rpt;let el=document.getElementById('rpt');if(!r){if(el)el.remove();return}
   if(!el){el=document.createElement('div');el.id='rpt';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
   const ta=el.querySelector('#rp-note');if(ta)r.note=ta.value;
-  const head=(t,sub)=>`<div class="rp-h"><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div><button type="button" class="rp-x" data-act="rpclose" aria-label="닫기">✕</button></div>`;
+  const head=(t,sub)=>`<div class="rp-h"><div><h2>${t}</h2>${sub?`<p>${sub}</p>`:''}</div><button type="button" class="rp-x" data-act="rpclose" aria-label="닫기">${IC.x}</button></div>`;
   let h;
   if(r.mode==='blocks'){const L=Object.keys(S.blk||{}).sort((a,b)=>(S.blk[b].at||0)-(S.blk[a].at||0));
     h=head('차단한 회원','차단한 회원의 글·엽서·메시지는 보이지 않아요.')+(L.length?L.map(id=>`<div class="rp-row"><div><b>${esc(S.blk[id].nick||id)}</b><small>${S.blk[id].at?fmtD(S.blk[id].at)+'에 차단':''}</small></div><button type="button" class="rp-b g" data-act="unblk" data-id="${esc(id)}">차단 풀기</button></div>`).join(''):'<p class="rp-n">차단한 회원이 없어요.</p>');
@@ -4637,7 +4639,7 @@ function dlyHTML(){const i=homeIdx();if(i<0||!S.me||S.canWrite===false)return ''
     <button type="button" class="dly-b${td?' g':''}" data-act="dlyopen" data-i="${i}">${td?'모은 문장':'따라 쓰기'}</button></div></section>`}
 /* 12-03 사용자 지시: '지금 할 일'과 한 카드로 — 한 줄짜리 '오늘의 한 문장' 줄 */
 function dlyRowHTML(){const i=homeIdx();if(i<0||!S.me||S.canWrite===false)return '';const L=dlyOf(i);const td=L.find(x=>x.d===dlyDay());const st=dlyStreak();
-  return `<button type="button" class="todo-d${td?' on':''}" data-act="dlyopen" data-i="${i}" aria-label="오늘의 한 문장 ${td?'모은 문장 보기':'따라 쓰기'}"><i aria-hidden="true">✎</i><span class="${td?'q':''}">${td?'“'+esc(td.s)+'”':'오늘의 한 문장 따라 쓰기 · 2분'}</span><em>${st?st+'일째 ':''}›</em></button>`}
+  return `<button type="button" class="todo-d${td?' on':''}" data-act="dlyopen" data-i="${i}" aria-label="오늘의 한 문장 ${td?'모은 문장 보기':'따라 쓰기'}"><i aria-hidden="true">✎</i><span class="${td?'q':''}"><mark>${td?'“'+esc(td.s)+'”':'오늘의 한 문장 따라 쓰기'}</mark>${td?'':' <small>· 2분</small>'}</span><em>${st?st+'일째 ':''}›</em></button>`}
 function dlySave(){const r=S.rpt;if(!r||r.mode!=='daily')return;const v=id=>{const e=document.getElementById(id);return e?String(e.value||'').trim():''};
   const s=v('dl-s').replace(/\s+/g,' ').slice(0,300);if(s.length<5){toast('책에서 고른 문장을 따라 써 주세요.');return}
   const pg=Math.round(Number(v('dl-p')));const k=nk(r.di);const D=S.progress.daily=S.progress.daily||{};const before=dlyStreak();
