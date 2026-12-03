@@ -16,13 +16,13 @@ def mk(uid, grade='중1', birth='2010-01'):
     if 'result' in r: api('auth.withdraw', r['result']['session']['token'], pw='testpass1234')
     r = api('auth.signup', id=uid, pw='testpass1234', email=uid + '@ex.com', agreeTerms=True, agreePrivacy=True, birth=birth, grade=grade, nick=uid, gender='여')
     return r['result']['session']['token']
-A, B, C, T = mk('pcsend1'), mk('pcrecv1'), mk('pcother1'), mk('pcteach1', '선생님', '1980-03')
+A, B, C, T = mk('pcsend1'), mk('pcrecv1'), mk('pcother1'), mk('pcteach1', '엄마', '1980-03')
 for t, u in [(A, 'pcsend1'), (B, 'pcrecv1'), (C, 'pcother1')]: api('db.update', t, path='members/' + u, data={'safeAck': 1})   # 라운지 안전 안내는 lounge.py에서 시험
 pid = '__'.join(sorted(['pcsend1', 'pcrecv1']))
 api('db.set', A, path='friends/' + pid, data={'a': min('pcsend1', 'pcrecv1'), 'b': max('pcsend1', 'pcrecv1'), 'from': 'pcsend1', 'to': 'pcrecv1', 'status': 'pending', 'at': 1})
 r = api('db.update', B, path='friends/' + pid, data={'status': 'accepted'}); ok('친구 맺기', 'result' in r, r)
 api('db.set', T, path='family/pcteach1_pcsend1', data={'parent': 'pcteach1', 'child': 'pcsend1', 'status': 'pending', 'at': 1})
-r = api('db.update', A, path='family/pcteach1_pcsend1', data={'status': 'accepted'}); ok('선생님과 가족 맺기', 'result' in r, r)
+r = api('db.update', A, path='family/pcteach1_pcsend1', data={'status': 'accepted'}); ok('부모와 가족 맺기(12-03 선생님 제외)', 'result' in r, r)
 
 # 서버 규칙
 P = {'id': 'post_rule1', 'kind': 'post', 'pair': pid, 'from': 'pcsend1', 'to': 'pcrecv1', 'fromNick': 'pcsend1', 'toNick': 'pcrecv1', 'design': 'kraft', 'text': '같이 읽자!', 'at': 1000, 'openedAt': 0}
@@ -64,7 +64,7 @@ with sync_playwright() as p:
     ok('라운지 탭 순서: 친구·가족·독서모임·엽서함·알림', qa.evaluate("[...document.querySelectorAll('[data-act=frtab]')].map(b=>b.dataset.v).join()") == 'my,fam,club,post,alarm')
     qa.click('[data-act=pcnew]'); time.sleep(.8)
     opts = qa.evaluate("[...document.querySelectorAll('#pc-to option')].map(o=>o.textContent)")
-    ok('받는 사람 = 친구·선생님', any('pcrecv1' in o and '친구' in o for o in opts) and any('pcteach1' in o for o in opts) and not any('pcother1' in o for o in opts), opts)
+    ok('받는 사람 = 친구·부모님', any('pcrecv1' in o and '친구' in o for o in opts) and any('pcteach1' in o for o in opts) and not any('pcother1' in o for o in opts), opts)
     ok('엽서 디자인 5종', qa.evaluate("document.querySelectorAll('.pc-dch').length") == 5)
     qa.click('.pc-dch[data-k="3"]'); time.sleep(.4)
     qa.select_option('#pc-to', 'pcrecv1'); qa.fill('#pc-in', '이번 달 책 같이 끝내자!'); time.sleep(.3)

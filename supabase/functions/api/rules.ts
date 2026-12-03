@@ -54,13 +54,15 @@ export async function isBlocked(by: string, target: string): Promise<boolean> {
 export async function friendGradeOk(a: string, b: string): Promise<boolean> {
   const { data } = await sb.from('docs').select('id,data').eq('parent', 'members').in('id', [a, b]);
   const g = (id: string) => String(((data ?? []).find((r) => r.id === id)?.data as Record<string, unknown> | undefined)?.grade ?? '');
-  const mid = (x: string) => /^중[1-3]$/.test(x);
+  // 12-03 사용자 지시: 같은 학년 학생끼리만(중1·중2·중3·기타 각각). 성인은 성인끼리만. 성인과 학생은 친구가 될 수 없다(부모·자녀는 가족 맺기)
+  const adult = (x: string) => ['아빠', '엄마', '부모', '선생님', '독서회원'].includes(x);
   const ga = g(a), gb = g(b);
-  return !(mid(ga) || mid(gb)) || ga === gb;
+  if (adult(ga) || adult(gb)) return adult(ga) && adult(gb);
+  return ga === gb;
 }
 /** 11-30 사용성 점검: 가족은 부모 쪽이 성인 보호자(아빠·엄마·선생님·부모)이고 자녀 쪽이 학생(중1~3·기타)일 때만 성립.
  *  학생끼리 부모·자녀로 묶여 다른 학생의 기록·리포트를 받는 일을 막는다. 예전에 잘못 맺어진 연결도 읽기·리포트에서 무시한다 */
-const PARENT_G = ['아빠', '엄마', '선생님', '부모'];
+const PARENT_G = ['아빠', '엄마', '부모'];   // 12-03: 가족 맺기는 부모와 학생 사이만(선생님 제외)
 const gradeCache = new Map<string, { at: number; g: string }>();
 async function gradesOf(ids: string[]): Promise<Map<string, string>> {
   const out = new Map<string, string>(), miss: string[] = [];

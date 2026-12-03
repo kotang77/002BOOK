@@ -1258,6 +1258,7 @@ html body .shopin .grid .cvinfo .ckw{color:#1C1306!important;text-shadow:var(--e
 #rpt .rp-sf{display:flex;gap:12px;align-items:flex-start;background:#FFFFFF;border-radius:16px;padding:14px}
 #rpt .rp-sf>i{font-style:normal;font-size:20px;line-height:1.3}#rpt .rp-sf b{display:block;font-size:14px;line-height:1.5}#rpt .rp-sf small{font-size:12px;color:#7A6C5D;line-height:1.5}
 #rpt .rp-b.ok{background:#EE9A08;border-radius:14px}
+.apsh{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;background:#FFFDF8;border:1px solid #E6DCC8;border-radius:12px;color:#2B2118}.apsh>div{flex:1;min-width:0}.apsh b{display:block;font-size:13.5px}.apsh small{display:block;font-size:12px;color:#7A6C5D;line-height:1.4}.apsh .btn{flex:none}
 .frlg{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;background:#FFFDF8;border:1px solid #E6DCC8;border-radius:12px}
 .frlg>div{flex:1;min-width:0}.frlg b{display:block;font-size:13px}.frlg small{font-size:12px;color:#7A6C5D}
 .lgsw{flex:none;width:48px;height:28px;border-radius:14px;border:0;background:#D8CFC2;position:relative;cursor:pointer;padding:0}
@@ -3195,8 +3196,8 @@ try{applyTheme(themeNow())}catch(e){}
 const GR=['중1','중2','중3'];
 /* 11-27 사용자 지시: 학생은 중1·중2·중3·기타, 성인은 부모·선생님·독서회원. 예전 '아빠'·'엄마'는 부모로 본다 */
 const STU=[['중1','중학교 1학년'],['중2','중학교 2학년'],['중3','중학교 3학년'],['기타','기타']],ADULT=[['부모','부모'],['독서회원','독서회원']];/* 12-03 사용자 지시: 가입할 때 성인은 부모·독서회원 두 가지(선생님 제외). 이미 선생님으로 가입한 회원은 그대로 둔다 */
-const SCHOOL=[...STU,...ADULT,['선생님','선생님'],['아빠','부모'],['엄마','부모']];const PARENTG=['아빠','엄마','선생님','부모'];const isParentG=g=>PARENTG.includes(g);
-const ADULTG=[...PARENTG,'독서회원'];const isAdultG=g=>ADULTG.includes(String(g||''));
+const SCHOOL=[...STU,...ADULT,['선생님','선생님'],['아빠','부모'],['엄마','부모']];const PARENTG=['아빠','엄마','부모'];const isParentG=g=>PARENTG.includes(g);/* 12-03 사용자 지시: 가족 맺기는 부모와 학생 사이만(선생님 제외) */
+const ADULTG=[...PARENTG,'선생님','독서회원'];const isAdultG=g=>ADULTG.includes(String(g||''));
 /* 사진 첨부(11-27): 'image/*'만 적으면 일부 안드로이드·앱(TWA)에서 카메라가 바로 열림. 형식을 하나하나 적으면 사진 고르기(갤러리) 창이 열린다 */
 const GALLERY='image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif';
 /* 학생 '기타'를 고르면 직접 입력 칸을 보인다 */
@@ -3205,6 +3206,9 @@ const gradeTxt=m=>m&&m.grade==='기타'&&m.gradeEtc?m.gradeEtc:((m&&(m.grade==='
 const isMidG=g=>/^중[1-3]$/.test(String(g||''));
 /* 친구 맺기: 중학생은 같은 학년 중학생끼리만(가족 맺기와 헷갈려 잘못 이어지지 않게). 서버 rules.ts도 같은 규칙 */
 const frGradeOk=(a,b)=>!(isMidG(a)||isMidG(b))||String(a)===String(b);
+/* 12-03 사용자 지시: 친구 맺기는 같은 학년 학생끼리만(중1·중2·중3·기타 각각). 성인은 성인끼리만, 성인과 학생은 친구가 될 수 없다(부모와 자녀는 가족 맺기). 서버 friendGradeOk와 같은 규칙.
+   상대 학년이 비공개면 여기서는 막지 않고 서버가 판정한다 */
+const frOk=m=>{const me=S.me&&S.me.grade;const ma=isAdultG(me),oa=!!(m&&(m.adult||isAdultG(m.grade)));if(ma||oa)return ma&&oa;return !(m&&m.grade)||String(m.grade)===String(me)};
 const gradeFields=(cur,p,etc)=>{const ad=isAdultG(cur);if(cur==='아빠'||cur==='엄마')cur='부모';const o=c=>([v,t])=>`<option value="${v}"${v===c?' selected':''}>${t}</option>`;const rb='style="flex-direction:row;gap:6px;align-items:center;display:inline-flex;margin-right:18px"';
   return `<div class="gkind"><span>구분</span><div style="margin-top:4px"><label ${rb}><input type="radio" name="${p}-kind" value="stu" data-gkind style="width:auto"${ad?'':' checked'}> 학생</label><label ${rb}><input type="radio" name="${p}-kind" value="adult" data-gkind style="width:auto"${ad?' checked':''}> 성인</label></div></div>`
   +`<label for="${p}-grade" data-gpane="stu"${ad?' hidden':''}>학년<select id="${p}-grade" name="grade"${ad?' disabled':''}>${STU.map(o(ad?'':cur)).join('')}</select></label>`
@@ -4211,10 +4215,13 @@ const ART_Q={'b|아큐정전':{q:'아Q정전'},
 /* 11-28 사용자 지시: 같은 이름의 다른 작품(달려라 루디·2025 알파·다른 러브레터)이 잡히지 않게 en(영어 원제)을 주면 서버가 원제·연도가 맞는 것만 고른다 */
 const aqK=(qt,yr,aq)=>hid(qt+'|'+(yr||'')+(aq&&aq.en?'|'+aq.en:''));
 /* 11-28 사용자 지시: 영상자료원에 포스터가 없는 작품은 사용자가 준 포스터를 사이트 안(web/art)에 두고 먼저 쓴다 */
-const ART_FIX={'b|송사비의 클래식 음악야화':'art/sabi-classic.jpg?v=1','m|아쿠아리움이 문을 닫으면':'art/remarkably-2026.jpg?v=1','m|알파: 위대한 여정':'art/alpha-2018.jpg?v=1','m|루디 이야기':'art/rudy-1993.jpg?v=1'};
+const ART_FIX={'b|송사비의 클래식 음악야화':'art/sabi-classic.jpg?v=2','m|아쿠아리움이 문을 닫으면':'art/remarkably-2026.jpg?v=1','m|알파: 위대한 여정':'art/alpha-2018.jpg?v=1','m|루디 이야기':'art/rudy-1993.jpg?v=1'};
 /* 11-30 사용자 지시: 책등이 보이는 입체 사진 대신 정면 표지(알라딘 cover500). 관리자가 올린 표지보다 먼저 쓴다 */
 const ART_FRONT={'사랑하라 한번도 상처받지 않은 것처럼':'https://image.aladin.co.kr/product/54/94/cover500/8995501472_2.jpg'};
-function artOf(title,kind,yr){
+/* 12-03 사용자 지시(포스터 맞추기): 가로로 넓은 포스터라 위아래에 여백이 생기던 작품은 칸을 꽉 채운다(좌우 가장자리가 조금 잘림). 그림 주소를 기억해 자동 맞춤(fit)에서 fill로 */
+const ART_FILL=new Set(['m|극한직업']),FILLU=new Set();
+function artOf(title,kind,yr){const u=artOf0(title,kind,yr);if(u&&ART_FILL.has((kind==='movie'?'m|':'b|')+bTitle(title)))FILLU.add(u);return u}
+function artOf0(title,kind,yr){
   if(!title)return '';if(kind!=='movie'&&ART_FRONT[bTitle(title)])return ART_FRONT[bTitle(title)];const h=hid(title);if(S.covers&&S.covers[h])return S.covers[h];
   const kd=kind==='movie'?'m':'b';if(ART_FIX[kd+'|'+bTitle(title)])return ART_FIX[kd+'|'+bTitle(title)];const aq=ART_Q[kd+'|'+bTitle(title)];const qt=aq&&aq.q||bTitle(title);if(aq&&aq.y)yr=aq.y;
   const k=kd+(aq?aqK(qt,yr,aq):h);const v=ART[k];
@@ -6089,19 +6096,19 @@ function friendsHTML(){
   }else if(tab==='post'){body=pcBoxHTML();
   }else{
     const ms=Object.values(F.ms||{}).filter(m=>m.id!==S.id&&!isBlk(m.id)).sort((a,b)=>String(a.nick).localeCompare(String(b.nick),'ko'));
-    body=`${clubsHTML()}<h3 class="clh">회원 찾기</h3><p class="hint lgclub">${isMidG(S.me&&S.me.grade)?'친구 맺기는 같은 학년 중학생끼리만 할 수 있어요.':'닉네임이나 아이디로 찾아 친구를 맺어요.'}</p><label for="fr-q" style="margin-bottom:8px">회원 찾기<input id="fr-q" placeholder="닉네임이나 아이디로 찾기" autocomplete="off"></label>
+    body=`${clubsHTML()}<h3 class="clh">회원 찾기</h3><p class="hint lgclub">${isAdultG(S.me&&S.me.grade)?'친구 맺기는 성인 회원끼리만 할 수 있어요. 자녀는 가족 탭에서 연결해 주세요.':'친구 맺기는 같은 학년 친구끼리만 할 수 있어요.'}</p><label for="fr-q" style="margin-bottom:8px">회원 찾기<input id="fr-q" placeholder="닉네임이나 아이디로 찾기" autocomplete="off"></label>
     ${ms.length?ms.slice(0,300).map(m=>{const rel=frRel(m.id);
-      const gok=!m.grade||frGradeOk(S.me&&S.me.grade,m.grade);
-      const btn=rel==='friend'?'<span class="tagk">친구</span>':rel==='sent'?'<span class="hint">요청 보냄</span>':!gok?`<span class="hint">${isMidG(S.me&&S.me.grade)?'같은 학년만':'친구 불가'}</span>`:rel==='recv'?`<button class="btn small" data-act="fra" data-id="${esc(m.id)}">요청 수락</button>`:`<button class="btn small" data-act="frreq" data-id="${esc(m.id)}">친구 맺기</button>`;
+      const gok=frOk(m);
+      const btn=rel==='friend'?'<span class="tagk">친구</span>':rel==='sent'?'<span class="hint">요청 보냄</span>':!gok?`<span class="hint">${isAdultG(S.me&&S.me.grade)?'친구 불가':m.adult?'친구 불가':'같은 학년만'}</span>`:rel==='recv'?`<button class="btn small" data-act="fra" data-id="${esc(m.id)}">요청 수락</button>`:`<button class="btn small" data-act="frreq" data-id="${esc(m.id)}">친구 맺기</button>`;
       return `<div class="frr" data-k="${esc((m.nick+' '+m.id).toLowerCase())}">${frAv(m.id)}<div class="fi"><b>${esc(m.nick)}</b><small>${esc(sub(m.id))}</small>${m.bio?`<small style="display:block;color:var(--ink)">${esc(m.bio)}</small>`:''}</div><div class="fa">${btn}${rpMore({kind:'user',target:m.id,nick:m.nick,where:'회원 찾기',snap:m.bio||''})}</div></div>`}).join(''):'<p class="hint">다른 회원이 아직 없어요.</p>'}`;
   }
-  return `<div class="lead"><div><h2>라운지</h2><p>엽서로 응원을 주고받아요.</p></div></div>${lgNote}${tabs}<div class="frb">${body}</div>`;
+  return `<div class="lead"><div><h2>라운지</h2><p>엽서로 응원을 주고받아요.</p></div></div>${lgNote}<div class="apsh"><div><b>영원이북을 함께 해요</b><small>아직 가입하지 않은 친구·부모님·자녀에게 앱 주소를 보내요</small></div><button type="button" class="btn small" data-act="appshare">앱 공유하기</button></div>${tabs}<div class="frb">${body}</div>`;
 }
-const frGradeMsg=()=>isMidG(S.me&&S.me.grade)?'중학생은 같은 학년 친구와만 친구를 맺을 수 있어요.':'중학생과는 친구를 맺을 수 없어요. 자녀나 학생은 가족 탭에서 연결해 주세요.';
+const frGradeMsg=()=>isAdultG(S.me&&S.me.grade)?'성인 회원은 성인 회원끼리만 친구를 맺을 수 있어요. 자녀는 가족 탭에서 연결해 주세요.':'친구 맺기는 같은 학년 친구끼리만 할 수 있어요.';
 async function frRequest(id){
   if(lgBlock())return;
   const rel=frRel(id);if(rel==='friend'||rel==='sent')return;
-  {const g=frMem(id).grade;if(g&&!frGradeOk(S.me&&S.me.grade,g)){toast(frGradeMsg());return}}
+  if(!frOk(frMem(id))){toast(frGradeMsg());return}
   if(rel==='recv')return frAccept(id);
   const [a,b]=[S.id,id].sort();const doc={a,b,from:S.id,to:id,fromNick:S.me.nick,toNick:frName(id),status:'pending',at:Date.now()};
   try{await S.db.doc('friends/'+pairId(S.id,id)).set(doc);S.fr.docs.push(doc);toast(frName(id)+'님에게 친구 요청을 보냈어요.')}catch(e){toast(e&&e.code==='permission_denied'?'친구를 맺을 수 없어요. 중학생은 같은 학년 중학생끼리만 친구를 맺을 수 있어요.':'요청을 보내지 못했어요.')}
@@ -6110,7 +6117,7 @@ async function frRequest(id){
 async function frAccept(id){
   if(lgBlock())return;
   const d=frDoc(id);if(!d)return;
-  {const g=frMem(id).grade;if(g&&!frGradeOk(S.me&&S.me.grade,g)){toast(frGradeMsg());return}}
+  if(!frOk(frMem(id))){toast(frGradeMsg());return}
   try{await S.db.doc('friends/'+pairId(S.id,id)).update({status:'accepted',acceptedAt:Date.now()});d.status='accepted';toast(frName(id)+'님과 친구가 됐어요!')}catch(e){toast(e&&e.code==='permission_denied'?'친구를 맺을 수 없어요. 중학생은 같은 학년 중학생끼리만 친구를 맺을 수 있어요.':'수락하지 못했어요.')}
   frRefresh(true);
 }
@@ -7033,7 +7040,7 @@ document.addEventListener('scroll',e=>{const c=e.target;if(!c||!c.classList||!c.
 (()=>{const FR='.cvimg,.fcv,.mcv,.todo-th,.wk-th,.mdone-th,.pk-th,.sb,.rcv,.lgcvi';
   const fit=im=>{if(!im||!im.naturalWidth||!im.naturalHeight)return;const r=im.naturalWidth/im.naturalHeight;if(r<.4||r>2.5)return;
     const t=im.classList.contains('pth')?im:(im.parentElement&&im.parentElement.matches(FR)?im.parentElement:null);if(!t)return;
-    t.style.setProperty('--ar',r.toFixed(4));t.classList.add('fitd');t.classList.toggle('fill',Math.abs(r-152/225)/(152/225)<=.18);edge(im,t)};
+    t.style.setProperty('--ar',r.toFixed(4));t.classList.add('fitd');t.classList.toggle('fill',FILLU.has(im.getAttribute('src'))||Math.abs(r-152/225)/(152/225)<=.18);edge(im,t)};
   /* 여백 색: 표지 가장자리(위·아래 또는 좌·우 끝줄) 평균색. 다른 주소 그림은 CORS 사본으로, 안 되면 기본 크림색 */
   const EC=new Map(),K=152/225;
   const edge=(im,t)=>{const src=im.currentSrc||im.src;if(!src)return;const r=im.naturalWidth/im.naturalHeight;if(Math.abs(r-K)<.01)return;
@@ -8335,6 +8342,14 @@ const SAFE_TIPS=[['🔒','나를 알 수 있는 정보는 보내지 않아요','
 const safeNeed=()=>!!S.me&&!isAdultG(S.me.grade)&&!S.me.safeAck;
 const safeOk=()=>{if(!safeNeed())return true;if(!S.rpt)rpOpen(null,'safe');return false};
 async function safeAck(){const t=Date.now();if(S.me)S.me.safeAck=t;S.rpt=null;rpDraw();try{await S.db.doc('members/'+S.id).update({safeAck:t})}catch(e){}toast('고마워요. 안전하게 함께 나눠요.')}
+/* 12-03 사용자 지시: 라운지에서 앱 공유하기 — 가입하지 않은 친구·부모·자녀에게 앱 주소를 보낸다.
+   주소에는 회원 정보를 넣지 않는다(누가 보냈는지 서버에 남기지 않음). 휴대폰은 공유 창, 안 되면 주소 복사 */
+const APP_URL='https://002book.com/',APP_SHARE_TXT='한 달에 책 1권, 영화 2편을 보고 글쓰기·말하기까지 해 보는 독서 앱 영원이북(002BOOK)이에요. 같이 해요!';
+async function appShare(){const d={title:'영원이북 002BOOK',text:APP_SHARE_TXT,url:APP_URL};
+  try{if(navigator.share){await navigator.share(d);return}}catch(e){if(e&&e.name==='AbortError')return}
+  const t=APP_SHARE_TXT+'\n'+APP_URL;
+  try{await navigator.clipboard.writeText(t);toast('앱 주소를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내 주세요.')}
+  catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();toast('앱 주소를 복사했어요. 카카오톡이나 문자에 붙여 넣어 보내 주세요.')}catch(x){toast('주소: '+APP_URL)}}}
 async function loadFamily(){
   if(!S.id||!S.fam)return;const me=S.id;
   try{const [a,b]=await Promise.all([S.db.collection('family').where('parent','==',me).get(),S.db.collection('family').where('child','==',me).get()]);
@@ -8887,6 +8902,7 @@ document.addEventListener('click',async e=>{
     case 'rpmore':rpMenu(t,d.k);break;
     case 'rpclose':rpClose();break;
     case 'safeok':safeAck();break;
+    case 'appshare':appShare();break;
     case 'dlyopen':rpMenuClose();S.rpt={mode:'daily',di:+d.i};rpDraw();break;
     case 'dlysave':dlySave();break;
     case 'dlypick':dlyPick(+d.i,+d.n);break;

@@ -89,6 +89,13 @@ with sync_playwright() as p:
     m = (api('db.get', tch['token'], path='members/dltch1').get('result') or {}); m = m.get('data', m)
     ok('선생님 → 독서회원으로 이동', m.get('grade') == '독서회원' and m.get('gradeWas') == '선생님', {k: m.get(k) for k in ('grade', 'gradeWas')})
     ok('카드가 비전보드 바로 아래(지금 할 일 위)', pg.evaluate("(()=>{const d=document.querySelector('.dly'),t=document.querySelector('.todo');return !!d&&!!t&&d.getBoundingClientRect().top<t.getBoundingClientRect().top})()"))
+    # 12-03 라운지 앱 공유하기
+    pg.evaluate("document.querySelector('nav.nav [data-v=friends]').click()"); time.sleep(1.5)
+    if pg.evaluate("!!document.querySelector('#rpt [data-act=safeok]')"): pg.evaluate("document.querySelector('#rpt [data-act=safeok]').click()"); time.sleep(.8)
+    ok('라운지에 앱 공유하기', pg.evaluate("!!document.querySelector('.apsh [data-act=appshare]') && document.querySelector('.apsh').getBoundingClientRect().right<=innerWidth"))
+    pg.evaluate("document.querySelector('[data-act=appshare]').click()"); time.sleep(.8)
+    t = pg.evaluate("(document.querySelector('#toast')||{}).textContent||''")
+    ok('공유 창이 없으면 앱 주소 복사 안내', '복사' in t or '002book.com' in t, t[-120:])
     ctx.close(); b.close()
 ok('화면 오류 없음', not errs, errs[:3])
 print(f'\n{sum(res)}/{len(res)} 통과'); raise SystemExit(0 if all(res) else 1)
