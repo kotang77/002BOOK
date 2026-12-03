@@ -170,7 +170,7 @@ export function redact(ctx: Ctx, row: Row): Row {
   // 11-29 밤: 학년은 숨겨도 '성인 회원인지'만은 알린다 — 자녀 찾기 목록에서 부모·선생님·독서회원을 빼기 위해(학년·직업은 알리지 않음)
   if (['아빠', '엄마', '부모', '선생님', '독서회원'].includes(String(src.grade ?? ''))) out.adult = true;
   // 12-01: 친구 맺기 전에 상대가 아빠·엄마·선생님인지 학생인지 보이게 한다(구분만, 학년은 공개 설정을 따름)
-  { const g = String(src.grade ?? ''); out.role = out.adult ? g : g ? '학생' : ''; }
+  { const g = String(src.grade ?? ''); out.role = out.adult ? (g === '선생님' ? '독서회원' : g) : g ? '학생' : ''; }   // 12-03: 선생님 구분은 독서회원으로 옮김
   // 학생의 만 나이는 '학년·나이 공개'를 켠 경우에만(태어난 연월 자체는 보내지 않음)
   if (pub.grade && !out.adult) { const m = /^(\d{4})-(\d{2})/.exec(String(src.birth ?? '')); if (m) { const d = new Date(); const a = d.getFullYear() - +m[1] - ((d.getMonth() + 1) < +m[2] ? 1 : 0); if (a > 0 && a < 120) out.age = a; } }
   if (pub.bio) out.bio = src.bio;

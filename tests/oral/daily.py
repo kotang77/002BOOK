@@ -83,6 +83,12 @@ with sync_playwright() as p:
     t = J("(document.querySelector('.sheet')||document.body).innerText")
     ok('부모 화면에 자녀의 오늘의 한 문장', '오늘의 한 문장' in t and '치즈' in t, t[:200])
     ok('부모(성인) 화면에도 카드가 폭 안', J("document.documentElement.scrollWidth<=innerWidth+1"))
+    ctx.close()
+    # 12-03: 선생님으로 가입돼 있던 회원은 로그인하면 독서회원으로 옮겨진다
+    tch = mk('dltch1', '선생님', '1980-01'); ctx, pg = page(tch); time.sleep(2)
+    m = (api('db.get', tch['token'], path='members/dltch1').get('result') or {}); m = m.get('data', m)
+    ok('선생님 → 독서회원으로 이동', m.get('grade') == '독서회원' and m.get('gradeWas') == '선생님', {k: m.get(k) for k in ('grade', 'gradeWas')})
+    ok('카드가 비전보드 바로 아래(지금 할 일 위)', pg.evaluate("(()=>{const d=document.querySelector('.dly'),t=document.querySelector('.todo');return !!d&&!!t&&d.getBoundingClientRect().top<t.getBoundingClientRect().top})()"))
     ctx.close(); b.close()
 ok('화면 오류 없음', not errs, errs[:3])
 print(f'\n{sum(res)}/{len(res)} 통과'); raise SystemExit(0 if all(res) else 1)

@@ -3209,7 +3209,7 @@ const gradeFields=(cur,p,etc)=>{const ad=isAdultG(cur);if(cur==='아빠'||cur===
   return `<div class="gkind"><span>구분</span><div style="margin-top:4px"><label ${rb}><input type="radio" name="${p}-kind" value="stu" data-gkind style="width:auto"${ad?'':' checked'}> 학생</label><label ${rb}><input type="radio" name="${p}-kind" value="adult" data-gkind style="width:auto"${ad?' checked':''}> 성인</label></div></div>`
   +`<label for="${p}-grade" data-gpane="stu"${ad?' hidden':''}>학년<select id="${p}-grade" name="grade"${ad?' disabled':''}>${STU.map(o(ad?'':cur)).join('')}</select></label>`
   +`<label for="${p}-etc" data-getc${ad||cur!=='기타'?' hidden':''}>기타 학년 직접 입력<input id="${p}-etc" name="gradeEtc" maxlength="10" placeholder="예: 초등 6학년, 고1, 홈스쿨" value="${esc(etc||'')}"></label>`
-  +`<label for="${p}-adult" data-gpane="adult"${ad?'':' hidden'}>성인 구분<select id="${p}-adult" name="grade"${ad?'':' disabled'}>${ADULT.concat(cur==='선생님'?[['선생님','선생님']]:[]).map(o(ad?cur:'')).join('')}</select></label>`};
+  +`<label for="${p}-adult" data-gpane="adult"${ad?'':' hidden'}>성인 구분<select id="${p}-adult" name="grade"${ad?'':' disabled'}>${ADULT.map(o(ad?(cur==='선생님'?'독서회원':cur):'')).join('')}</select></label>`};
 const SCODES=SCHOOL.map(x=>x[0]);const GENDERS=['여자','남자'];
 const genderOpts=cur=>`<option value=""${cur?'':' selected'} disabled>선택해 주세요</option>`+GENDERS.map(v=>`<option${v===cur?' selected':''}>${v}</option>`).join('');
 const REGIONS=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주','해외'];
@@ -4651,8 +4651,8 @@ function courseHTML(){
   const cur=stats.find(([g])=>g===S.grade)[1];
   return `${S.canWrite===false?'<p class="warn" style="margin-bottom:14px">지금 계정은 기록을 저장할 수 없어요. 서재 주인에게 기여자 권한으로 초대해 달라고 해 주세요.</p>':''}
   ${visionBanner()}
-  ${todoHTML(pct,ct)}
   ${dlyHTML()}
+  ${todoHTML(pct,ct)}
   <div class="ghead"><div><h2>${String(S.grade).replace(/^중(\d)$/,'중학교 $1학년')}<small>${cur.pct}% 완료</small></h2><div class="bar"><i style="width:${cur.pct}%"></i></div></div>
     <div class="gsw">${GR.filter(g=>g!==S.grade).map(g=>`<button class="btn ghost small" style="padding:3px 10px;min-width:0" data-act="grade" data-g="${g}" aria-label="${g} 과정 보기">${g}</button>`).join('')}</div></div>
   <div class="cab"><span class="cabp">영원이북</span><div class="grid">${idxOf(S.grade).map(coverHTML).join('')}</div></div>
@@ -5641,6 +5641,7 @@ async function loadAdmin(){
     S.adm.subs=sbs?sbs.docs.map(d=>d.data()).filter(x=>x&&x.id).sort((x,y)=>(y.at||0)-(x.at||0)):[];
     S.adm.resets=rs?rs.docs.map(d=>d.data()).filter(x=>x&&x.id).sort((x,y)=>(y.at||0)-(x.at||0)):[];
     S.adm.members=ms.docs.map(d=>Object.assign({},d.data(),{id:d.id})).sort((x,y)=>(y.at||0)-(x.at||0));
+    S.adm.members.filter(m=>m.grade==='선생님').forEach(m=>{m.grade='독서회원';m.gradeWas='선생님';S.db.doc('members/'+m.id).update({grade:'독서회원',gradeWas:'선생님'}).catch(()=>{})});
     S.adm.prog={};ps.docs.forEach(d=>{S.adm.prog[d.id]=d.data()});S.adm.err=false;loadAdmins();
   }catch(e){S.adm.members=S.adm.members||[];S.adm.err=true}
   if(S.view==='admin')render();
@@ -6403,7 +6404,7 @@ async function enter(id,member){
   const [m,p,c]=await Promise.all([member?null:S.db.doc('members/'+id).get(),S.db.doc('progress/'+id).get(),S.db.doc('custom/'+id).get()]);
   if(!member){if(!m.exists)throw new Error('none');member=m.data()}
   if(blockedOf(id))throw {code:'blocked'};
-  S.me=clone(member);S.id=id;if(S.me.theme)applyTheme(S.me.theme);{const ss=window.__002.auth.session();S.admX=!!(ss&&ss.uid===id&&ss.admin)}
+  S.me=clone(member);S.id=id;/* 12-03 사용자 지시: 선생님 구분을 없애고 모두 독서회원으로 옮긴다(로그인할 때 본인 것, 관리자는 회원 목록을 열 때 전체) */if(S.me.grade==='선생님'){S.me.grade='독서회원';try{S.db.doc('members/'+id).update({grade:'독서회원',gradeWas:'선생님'}).catch(()=>{})}catch(e){}}if(S.me.theme)applyTheme(S.me.theme);{const ss=window.__002.auth.session();S.admX=!!(ss&&ss.uid===id&&ss.admin)}
   S.progress=Object.assign({done:{},notes:{},qs:{},evalLog:[],drafts:{},picks:{}},p.exists?clone(p.data()):{});S.evals={};S.evals2={};S.essays={};S.evalView=null;S.orals={};S.orals2={};S.odoc={};S.oLoad={};S.oBusy={};S.oaud={};S.oralView=null;S.oralOff=null;S.oralHist=null;S.orSend=null;S.pushSt=null;
   S.custom=c.exists?clone(c.data()):null;if(S.custom)mFix(S.custom.items);
   S.mode=(S.me.mode==='custom'&&S.custom&&isPaid())?'custom':'base';
