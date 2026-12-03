@@ -1224,7 +1224,7 @@ html body .shopin .grid .cvinfo .ckw{color:#1C1306!important;text-shadow:var(--e
 #rpt .rp-h{display:flex;gap:8px;align-items:flex-start}#rpt .rp-h>div{flex:1;min-width:0}
 #rpt .rp-h h2{margin:0;font-family:var(--serif,'Noto Serif KR',serif);font-size:21px;line-height:1.4;color:#2B2118}
 #rpt .rp-h p{margin:2px 0 0;font-size:13px;color:#7A6C5D;line-height:1.5}
-/* 12-04 사용자 지시: 창 닫기 버튼은 앱의 기존 닫기 버튼(진초록 원·흰 테두리·X 아이콘)과 같게 */
+/* 12-04 사용자 지시: 창 닫기 버튼은 앱의 기존 닫기 버튼(크림색 전구·노란 빛 번짐·갈색 X, 아래 '모든 창닫기' 규칙에 #rpt .rp-x 포함)과 같게 */
 #rpt .rp-x{flex:0 0 40px;display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:50%;border:2px solid #FFFFFF;background:#1F4637;color:#FFFFFF;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;transition:transform .12s}#rpt .rp-x svg{width:20px;height:20px;stroke-width:2.6}#rpt .rp-x:active{transform:scale(.92)}
 #rpt .rp-q{background:#FFFDF8;border:1px solid #E6DCC8;border-radius:10px;padding:12px 14px}
 #rpt .rp-q small{display:block;font-size:12px;font-weight:700;color:#7A6C5D;margin-bottom:4px}
@@ -3141,14 +3141,14 @@ html body .hl[data-c=b],html body mark.hk[data-c=b]{background-image:url("data:i
 }
 /* 11-28 사용자 지시(Figma 86:219·86:222·110:1228·110:1232·118:23 먼저): 닫기 버튼과 '책 읽기 전 생각하기'·'생각 끝내기'를 빛·광택 없이 중간색 단색으로 */
 /* 11-28 09:29 사용자 지시: 모든 창닫기 = 크림색 전구(가운데 흰 빛·둘레 따뜻한 노란 빛 번짐, 짙은 X), 위치는 창 오른쪽 위 모서리 */
-html body :is(.x:is([data-act=close1],[data-act=close2],[data-act=svclose],[data-act=gdclose],[data-act=esback],[data-act=shqpopx]),.vbf-x),html body :is(.layer,.panel,.cso) .ph .x{
+html body :is(.x:is([data-act=close1],[data-act=close2],[data-act=svclose],[data-act=gdclose],[data-act=esback],[data-act=shqpopx]),.vbf-x),html body :is(.layer,.panel,.cso) .ph .x,html body #rpt .rp-x{
   display:grid!important;place-items:center;width:44px!important;height:44px!important;border-radius:50%!important;padding:0!important;
   background:radial-gradient(circle at 50% 42%,#FFFFFB 0%,#FFF7DF 45%,#FFEDB8 78%,#FFE29A 100%)!important;color:#2E1F0C!important;border:0!important;
   box-shadow:0 0 14px 5px rgba(255,214,110,.55),0 0 38px 14px rgba(255,205,95,.28),inset 0 -2px 4px rgba(214,160,60,.25)!important}
-html body :is(.x:is([data-act=close1],[data-act=close2],[data-act=svclose],[data-act=gdclose],[data-act=esback]),.vbf-x) svg,html body :is(.layer,.panel,.cso) .ph .x svg{width:22px!important;height:22px!important;stroke-width:2.6;filter:none!important}
+html body :is(.x:is([data-act=close1],[data-act=close2],[data-act=svclose],[data-act=gdclose],[data-act=esback]),.vbf-x) svg,html body :is(.layer,.panel,.cso) .ph .x svg,html body #rpt .rp-x svg{width:22px!important;height:22px!important;stroke-width:2.6;filter:none!important}
 /* 11-30 사용자 지시: 모든 닫기 버튼의 X는 라운지 '독서모임 개설 신청' 버튼과 같은 갈색(#5A4536) */
 html body :is(.x,.vbf-x,[data-act=shqpopx].x),html body :is(.layer,.panel,.cso,.shqpop) .x{color:#5A4536!important}
-html body :is(.x,.vbf-x) svg{color:#5A4536!important;stroke:currentColor}
+html body :is(.x,.vbf-x) svg,html body #rpt .rp-x,html body #rpt .rp-x svg{color:#5A4536!important;stroke:currentColor}
 html body :is(.layer,.panel,.cso) .ph{display:flex}
 html body :is(.layer,.panel,.cso) .ph>.x{margin-left:auto!important;flex:none}
 html body .mact .mact-b.mact-think{background:#6BA84F!important;color:#fff!important;border:1px solid #4F8636!important;box-shadow:none!important;text-shadow:none!important}
