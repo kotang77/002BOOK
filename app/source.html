@@ -1242,6 +1242,19 @@ html body .shopin .grid .cvinfo .ckw{color:#1C1306!important;text-shadow:var(--e
 #rpt .rp-row{display:flex;gap:10px;align-items:center;background:#FFFDF8;border:1px solid #E6DCC8;border-radius:12px;padding:10px 12px}
 #rpt .rp-row>div{flex:1;min-width:0}#rpt .rp-row b{display:block;font-size:14.5px}#rpt .rp-row small{font-size:12px;color:#7A6C5D}
 #rpt .rp-row .rp-b{padding:8px 14px;font-size:13.5px}
+.dly{background:#FFFDF8;border:1.5px solid #E6DCC8;border-radius:14px;padding:12px 14px;margin:0 0 10px;display:flex;flex-direction:column;gap:6px;color:#2B2118}
+.dly-h{display:flex;align-items:center;gap:8px}.dly-h b{font-size:12px;color:#8A5A00}.dly-st{font-size:11px;font-weight:700;color:#8A5A00;background:#FFF0CC;border-radius:999px;padding:2px 9px}
+.dly-m{display:flex;align-items:center;gap:12px}.dly-x{flex:1;min-width:0}.dly-x strong{font-family:var(--serif,'Noto Serif KR',serif);font-size:15px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dly-x small{display:block;font-size:12px;color:#7A6C5D;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dly-b{flex:none;border-radius:999px;padding:9px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:#1F4637;border:1.5px solid #1F4637;color:#FFF8EA}.dly-b.g{background:#fff;color:#1F4637}
+#rpt .dl-f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}#rpt .dl-f small{font-weight:400;color:#7A6C5D}
+#rpt .dl-f input[type=text]{width:100%;border:1.5px solid #E6DCC8;border-radius:10px;background:#FFFDF8;padding:12px 14px;font:inherit;font-size:14px;font-weight:400;color:#2B2118}
+#rpt .dl-up{align-self:flex-start;display:inline-flex;border-radius:999px;border:1.5px solid #1F4637;background:#fff;color:#1F4637;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
+#rpt .dl-pg{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:13px;font-weight:700}#rpt .dl-pg input{width:76px;border:1.5px solid #E6DCC8;border-radius:10px;background:#FFFDF8;padding:8px 10px;font:inherit;font-size:14px;text-align:center}#rpt .dl-pg small{font-weight:400;color:#7A6C5D}
+#rpt .dl-save{border:0;border-radius:14px;background:#1F4637;color:#FFF8EA;padding:14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#rpt .dl-it{background:#fff;border-radius:12px;padding:10px 12px}#rpt .dl-it b{display:block;font-family:var(--serif,'Noto Serif KR',serif);font-size:13.5px;line-height:1.5}#rpt .dl-it small{font-size:11.5px;color:#7A6C5D}
+.dlq{margin:8px 0;border:1px solid #E6DCC8;border-radius:12px;background:#FFFDF8;padding:8px 12px}.dlq summary{font-size:13px;font-weight:700;cursor:pointer}.dlq ul{margin:8px 0 2px;padding-left:18px;font-size:13px;line-height:1.6}.dlq li small{color:#7A6C5D}
+.dlpk{display:flex;flex-direction:column;gap:6px;margin:6px 0 2px}.dlpk>small{font-size:12px;color:#7A6C5D}.dlpk button{text-align:left;border:1px solid #E6DCC8;border-radius:10px;background:#FFFDF8;padding:8px 10px;font:inherit;font-size:13px;color:#2B2118;cursor:pointer}
 #rpt .rp-sf{display:flex;gap:12px;align-items:flex-start;background:#FFFFFF;border-radius:16px;padding:14px}
 #rpt .rp-sf>i{font-style:normal;font-size:20px;line-height:1.3}#rpt .rp-sf b{display:block;font-size:14px;line-height:1.5}#rpt .rp-sf small{font-size:12px;color:#7A6C5D;line-height:1.5}
 #rpt .rp-b.ok{background:#EE9A08;border-radius:14px}
@@ -3181,8 +3194,8 @@ const themePick=(cur,p)=>`<div class="themes" role="radiogroup" aria-label="앱 
 try{applyTheme(themeNow())}catch(e){}
 const GR=['중1','중2','중3'];
 /* 11-27 사용자 지시: 학생은 중1·중2·중3·기타, 성인은 부모·선생님·독서회원. 예전 '아빠'·'엄마'는 부모로 본다 */
-const STU=[['중1','중학교 1학년'],['중2','중학교 2학년'],['중3','중학교 3학년'],['기타','기타']],ADULT=[['부모','부모'],['선생님','선생님'],['독서회원','독서회원']];
-const SCHOOL=[...STU,...ADULT,['아빠','부모'],['엄마','부모']];const PARENTG=['아빠','엄마','선생님','부모'];const isParentG=g=>PARENTG.includes(g);
+const STU=[['중1','중학교 1학년'],['중2','중학교 2학년'],['중3','중학교 3학년'],['기타','기타']],ADULT=[['부모','부모'],['독서회원','독서회원']];/* 12-03 사용자 지시: 가입할 때 성인은 부모·독서회원 두 가지(선생님 제외). 이미 선생님으로 가입한 회원은 그대로 둔다 */
+const SCHOOL=[...STU,...ADULT,['선생님','선생님'],['아빠','부모'],['엄마','부모']];const PARENTG=['아빠','엄마','선생님','부모'];const isParentG=g=>PARENTG.includes(g);
 const ADULTG=[...PARENTG,'독서회원'];const isAdultG=g=>ADULTG.includes(String(g||''));
 /* 사진 첨부(11-27): 'image/*'만 적으면 일부 안드로이드·앱(TWA)에서 카메라가 바로 열림. 형식을 하나하나 적으면 사진 고르기(갤러리) 창이 열린다 */
 const GALLERY='image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif';
@@ -3196,7 +3209,7 @@ const gradeFields=(cur,p,etc)=>{const ad=isAdultG(cur);if(cur==='아빠'||cur===
   return `<div class="gkind"><span>구분</span><div style="margin-top:4px"><label ${rb}><input type="radio" name="${p}-kind" value="stu" data-gkind style="width:auto"${ad?'':' checked'}> 학생</label><label ${rb}><input type="radio" name="${p}-kind" value="adult" data-gkind style="width:auto"${ad?' checked':''}> 성인</label></div></div>`
   +`<label for="${p}-grade" data-gpane="stu"${ad?' hidden':''}>학년<select id="${p}-grade" name="grade"${ad?' disabled':''}>${STU.map(o(ad?'':cur)).join('')}</select></label>`
   +`<label for="${p}-etc" data-getc${ad||cur!=='기타'?' hidden':''}>기타 학년 직접 입력<input id="${p}-etc" name="gradeEtc" maxlength="10" placeholder="예: 초등 6학년, 고1, 홈스쿨" value="${esc(etc||'')}"></label>`
-  +`<label for="${p}-adult" data-gpane="adult"${ad?'':' hidden'}>성인 구분<select id="${p}-adult" name="grade"${ad?'':' disabled'}>${ADULT.map(o(ad?cur:'')).join('')}</select></label>`};
+  +`<label for="${p}-adult" data-gpane="adult"${ad?'':' hidden'}>성인 구분<select id="${p}-adult" name="grade"${ad?'':' disabled'}>${ADULT.concat(cur==='선생님'?[['선생님','선생님']]:[]).map(o(ad?cur:'')).join('')}</select></label>`};
 const SCODES=SCHOOL.map(x=>x[0]);const GENDERS=['여자','남자'];
 const genderOpts=cur=>`<option value=""${cur?'':' selected'} disabled>선택해 주세요</option>`+GENDERS.map(v=>`<option${v===cur?' selected':''}>${v}</option>`).join('');
 const REGIONS=['서울','부산','대구','인천','광주','대전','울산','세종','경기','강원','충북','충남','전북','전남','경북','경남','제주','해외'];
@@ -4286,6 +4299,13 @@ function rpDraw(){const r=S.rpt;let el=document.getElementById('rpt');if(!r){if(
   }else if(r.mode==='blkask'){
     h=head(`${esc(r.nick||r.target)}님을 차단할까요?`,'')+`<p class="rp-n" style="font-size:14px;color:#2B2118">차단하면 서로의 글·엽서·메시지가 보이지 않고 친구도 끊겨요. 상대에게는 알리지 않아요. 설정 &gt; 차단한 회원에서 풀 수 있어요.</p>
       <button type="button" class="rp-b" data-act="blkdo">차단하기</button><button type="button" class="rp-b g" data-act="rpclose">취소</button>`;
+  }else if(r.mode==='daily'){const it=items()[r.di];const L=dlyOf(r.di).slice().reverse();const td=L.find(x=>x.d===dlyDay())||{};
+    h=head('오늘의 한 문장',`「${esc(bTitle(it.book))}」에서 오늘 마음에 든 문장을 그대로 따라 써요.`)+`<label class="dl-f" for="dl-s">따라 쓴 문장<textarea id="dl-s" maxlength="300" placeholder="책에 있는 그대로 옮겨 적어요">${esc(td.s||'')}</textarea></label>
+      <label class="dl-up" for="dl-ph">📷 손글씨·책 사진으로 넣기<input id="dl-ph" type="file" accept="image/*" data-dlocr="1" hidden></label>
+      <label class="dl-f" for="dl-w"><span>왜 골랐나요? <small>(선택)</small></span><input type="text" id="dl-w" maxlength="120" placeholder="한 줄이면 돼요" value="${esc(td.w||'')}"></label>
+      <label class="dl-pg" for="dl-p">오늘 읽은 쪽<input id="dl-p" type="number" inputmode="numeric" min="1" max="4999" value="${td.p||''}"><small>쪽 (선택)</small></label>
+      <button type="button" class="dl-save" data-act="dlysave">${td.s?'고쳐서 저장':'오늘의 문장 저장'}</button>
+      ${L.length?`<p class="rp-l">이번 달에 모은 문장 ${L.length}개</p>${L.map(x=>`<div class="dl-it"><b>“${esc(x.s)}”</b><small>${esc(x.d.slice(5).replace('-','. ')+'.')}${x.p?' · '+x.p+'쪽':''}${x.w?' · '+esc(x.w):''}</small></div>`).join('')}<p class="rp-n">모은 문장은 기록하기와 글쓰기에서 다시 볼 수 있어요.</p>`:''}`;
   }else if(r.mode==='safe'){
     h=head('라운지를 쓰기 전에<br>함께 약속해요','친구와 글·엽서를 나누는 곳이에요. 나를 지키는 네 가지를 기억해요.')+SAFE_TIPS.map(([i,b,s])=>`<div class="rp-sf"><i aria-hidden="true">${i}</i><div><b>${b}</b><small>${s}</small></div></div>`).join('')+`<button type="button" class="rp-b ok" data-act="safeok">약속할게요</button>`;
   }else if(r.mode==='done'){
@@ -4582,6 +4602,30 @@ function todoStatsHTML(pct,ct){
   const c=(v,u,l)=>`<span class="ts-c"><b>${v}${v==='-'?'':`<small>${u}</small>`}</b><small>${l}</small></span>`;
   return `<button type="button" class="todo-s" data-act="scopen" aria-label="나의 성취 자세히 보기">${c(hx.all,'권','읽은 책')}${c(ct.f,'편','본 영화')}${c(en,'회','글쓰기 첨삭')}${c(avg==null?'-':avg,'점','평균 점수')}${c(pct,'%','3년 전체')}<i class="ts-go" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5L8 6l-3.5 3.5"/></svg></i></button>`;
 }
+/* 12-03 사용자 지시: 오늘의 한 문장 — 매일 그날 읽은 데서 문장 하나를 직접 골라 따라 쓴다(앱이 문장을 제공하지 않는다).
+   저장: progress.daily[월 키] = [{d:'YYYY-MM-DD'(한국 날짜), s:문장, w:이유, p:쪽, at}] · 하루 1개(같은 날 다시 쓰면 고쳐 쓰기), 달마다 45개까지 */
+const dlyDay=t=>new Date((t||Date.now())+9*3600e3).toISOString().slice(0,10);
+const dlyOf=(i,P)=>(((P||S.progress||{}).daily||{})[nk(i)]||[]);
+function dlyStreak(P){const D=new Set(Object.values(((P||S.progress||{}).daily)||{}).flat().map(x=>x&&x.d));let t=Date.now(),n=0;if(!D.has(dlyDay(t)))t-=864e5;while(D.has(dlyDay(t))){n++;t-=864e5}return n}
+function dlyHTML(){const i=homeIdx();if(i<0||!S.me||S.canWrite===false)return '';const it=items()[i];const L=dlyOf(i);const td=L.find(x=>x.d===dlyDay());const st=dlyStreak();const nm=esc(bTitle(it.book));
+  return `<section class="dly" aria-label="오늘의 한 문장"><div class="dly-h"><b>오늘의 한 문장</b>${st?`<span class="dly-st">${st}일째${td?' 이어 가는 중':''}</span>`:''}</div>
+    <div class="dly-m"><div class="dly-x">${td?`<strong>“${esc(td.s)}”</strong><small>「${nm}」${td.p?' · '+td.p+'쪽':''} · 이번 달 ${L.length}개</small>`:`<strong>오늘 읽은 데서 마음에 든 문장 하나를 따라 써요</strong><small>「${nm}」 · 2분이면 돼요</small>`}</div>
+    <button type="button" class="dly-b${td?' g':''}" data-act="dlyopen" data-i="${i}">${td?'모은 문장':'따라 쓰기'}</button></div></section>`}
+function dlySave(){const r=S.rpt;if(!r||r.mode!=='daily')return;const v=id=>{const e=document.getElementById(id);return e?String(e.value||'').trim():''};
+  const s=v('dl-s').replace(/\s+/g,' ').slice(0,300);if(s.length<5){toast('책에서 고른 문장을 따라 써 주세요.');return}
+  const pg=Math.round(Number(v('dl-p')));const k=nk(r.di);const D=S.progress.daily=S.progress.daily||{};const before=dlyStreak();
+  const L=(D[k]||[]).filter(x=>x.d!==dlyDay());L.push({d:dlyDay(),s,w:v('dl-w').slice(0,120),p:pg>0&&pg<5000?pg:0,at:Date.now()});D[k]=L.slice(-45);
+  saveProgress();rpClose();render();const n=dlyStreak();toast(n>1?`저장했어요. ${n}일째 이어 가고 있어요!`:'저장했어요. 내일도 한 문장 만나요!');
+  if(n>before&&[3,7,14,21,30].includes(n))dlyAlert(n)}
+/* 부모님께는 매일이 아니라 3·7·14·21·30일째에만 알린다(학생만) */
+async function dlyAlert(n){try{if(!S.id||!S.db||!S.me||isAdultG(S.me.grade))return;const at=Date.now();
+  await Promise.all(famParents().filter(x=>x&&x!==S.id).map(id=>S.db.doc('alerts/'+id+'_'+S.id+'_'+at+'_dly').set({to:id,from:S.id,fromNick:S.me.nick,title:'오늘의 한 문장',text:`${S.me.nick}님이 책 속 문장 따라 쓰기를 ${n}일째 이어 가고 있어요.`,at}).catch(()=>{})))}catch(e){}}
+async function dlyOcr(file){if(!S.sample){toast('사진 읽기를 쓸 수 없어요. 직접 적어 주세요.');return}toast('사진을 읽는 중이에요…');
+  try{const {text}=await S.sample('사진 속 글(책의 문장이나 손글씨)을 한국어 그대로 옮겨 적어라. 설명이나 머리말 없이 옮긴 글만 출력한다.',{images:[file],modelTier:'quick',cache:false});
+    const e=document.getElementById('dl-s');if(e){e.value=String(text||'').trim().slice(0,300);toast('칸에 채웠어요. 틀린 곳이 있으면 고쳐 주세요.')}}
+  catch(e){toast((e&&e.code==='rate_limited'?e.message:'사진을 읽지 못했어요.')+' 직접 적어 주세요.')}}
+function dlyPick(i,n){const x=dlyOf(i)[n];if(!x)return;const k=nk(i);const o=S.progress.notes[k]||{};S.progress.notes[k]=Object.assign({},o,{sentence:x.s},x.w&&!String(o.sreason||'').trim()?{sreason:x.w}:{});saveProgress();renderLayers()}
+const dlyQHTML=i=>{const L=dlyOf(i);return L.length?`<details class="dlq"><summary>내가 모은 문장 ${L.length}개 (글에 인용해 보세요)</summary><ul>${L.slice().reverse().map(x=>`<li>“${esc(x.s)}”${x.p?` <small>${x.p}쪽</small>`:''}</li>`).join('')}</ul></details>`:''};
 function todoHTML(pct,ct){
   const i=homeIdx();const sx=ct?todoStatsHTML(pct,ct):'';
   if(i<0)return sx?`<section class="todo" aria-label="나의 성취"><span class="todo-k">36개월 과정을 모두 마쳤어요. 정말 멋져요!</span>${sx}</section>`:'';
@@ -4608,6 +4652,7 @@ function courseHTML(){
   return `${S.canWrite===false?'<p class="warn" style="margin-bottom:14px">지금 계정은 기록을 저장할 수 없어요. 서재 주인에게 기여자 권한으로 초대해 달라고 해 주세요.</p>':''}
   ${visionBanner()}
   ${todoHTML(pct,ct)}
+  ${dlyHTML()}
   <div class="ghead"><div><h2>${String(S.grade).replace(/^중(\d)$/,'중학교 $1학년')}<small>${cur.pct}% 완료</small></h2><div class="bar"><i style="width:${cur.pct}%"></i></div></div>
     <div class="gsw">${GR.filter(g=>g!==S.grade).map(g=>`<button class="btn ghost small" style="padding:3px 10px;min-width:0" data-act="grade" data-g="${g}" aria-label="${g} 과정 보기">${g}</button>`).join('')}</div></div>
   <div class="cab"><span class="cabp">영원이북</span><div class="grid">${idxOf(S.grade).map(coverHTML).join('')}</div></div>
@@ -4863,7 +4908,7 @@ function monthHTML(i){
   const essay=svReady(i)?essayHTML(i):svLockHTML(i);
   const wDone=stepsOf(i)[0].done;const nDone=stepsOf(i)[1].done;
   const note=`${wDone&&!nDone?'<p class="mok">'+IC.check+'<span>1단계 끝! 이제 기록하기 차례예요</span></p>':''}<div class="note2"><h3>책에서 마음에 남은 문장</h3>
-      <label for="n-sentence">문장<textarea id="n-sentence" data-note="sentence" placeholder="마음에 남은 문장을 그대로 옮겨 적어요">${esc(n.sentence||'')}</textarea></label>
+      <label for="n-sentence">문장<textarea id="n-sentence" data-note="sentence" placeholder="마음에 남은 문장을 그대로 옮겨 적어요">${esc(n.sentence||'')}</textarea></label>${dlyOf(i).length?`<div class="dlpk"><small>매일 모은 문장에서 고르기</small>${dlyOf(i).map((x,n2)=>`<button type="button" data-act="dlypick" data-i="${i}" data-n="${n2}">“${esc(x.s)}”</button>`).slice(-6).join('')}</div>`:''}
       <label for="n-sreason">그 이유 <small class="opt">(선택)</small><textarea id="n-sreason" data-note="sreason" placeholder="왜 마음에 남았나요? 쓰지 않아도 돼요">${esc(n.sreason||'')}</textarea></label>
       <div class="ocr3"><label class="btn ghost small up" for="ph-sentence">📷 카메라로 찍기<input id="ph-sentence" type="file" accept="image/*" capture="environment" data-ocr="sentence"></label><label class="btn ghost small up" for="ph-sentence-g">🖼 사진 첨부<input id="ph-sentence-g" type="file" accept="${GALLERY}" data-ocr="sentence"></label></div></div>
     <div class="note2"><h3>영화에서 기억에 남은 장면</h3>
@@ -6580,7 +6625,7 @@ function essayHTML(i){
   const wsec=(S.progress.wtime||{})[key]||0;const has=!!(d.text&&d.text.trim());const off=S.essayOff&&S.essayOff.i===i;
   const now=busy?'선생님이 첨삭하고 있어요. 1~2분만 기다려요.':ev?(ev2?'2차 첨삭까지 마쳤어요. 결과를 확인해요.':'첨삭이 끝났어요. 결과를 확인하고, 3일 뒤 고쳐 쓰면 2차 점수를 받아요.'):['질문 세 개를 넘겨 읽고, 쓰고 싶은 질문 하나를 골라요.','헷갈리는 게 있으면 선생님께 물어봐요. 없으면 바로 다음으로 넘어가요.','주장·근거·맺음말을 한 문장씩 메모해요.',has||d.files.length?'다 썼으면 아래 \'제출하고 첨삭 받기\'를 눌러요.':'원고지를 열어 계획대로 글을 써요. 노트 사진으로 내도 돼요.'][st];
   const ci=ev||busy?3:st<=1?0:st===2?1:2;
-  const head=`<div class="esub" role="group" aria-label="글쓰기 순서">${['질문','계획','쓰기'].map((t,n)=>`<span class="${ci>n?'dn':ci===n?'on':''}"${ci===n?' aria-current="step"':''}>${ci>n?IC.check:'<i>'+(n+1)+'</i>'}${t}</span>`).join('')}${ev?`<span class="dn">${IC.check}첨삭</span>`:''}</div><p class="esnow">${esc(now)}</p>${ev?'':'<button class="exlink" data-act="exes">평가샘플 보기 ›</button>'+rbPreHTML(items()[i])}`;
+  const head=`<div class="esub" role="group" aria-label="글쓰기 순서">${['질문','계획','쓰기'].map((t,n)=>`<span class="${ci>n?'dn':ci===n?'on':''}"${ci===n?' aria-current="step"':''}>${ci>n?IC.check:'<i>'+(n+1)+'</i>'}${t}</span>`).join('')}${ev?`<span class="dn">${IC.check}첨삭</span>`:''}</div><p class="esnow">${esc(now)}</p>${ev?'':'<button class="exlink" data-act="exes">평가샘플 보기 ›</button>'+rbPreHTML(items()[i])+dlyQHTML(i)}`;
   const tm=picked?qTime(qs[d.q]):null;
   const chg=!ev&&!busy&&st>=1&&S.esQChg===i;
   const qline=picked?`<details class="es-q"${chg?' open':''}><summary><span class="qn">질문 ${d.q+1}</span>${esc(qs[d.q])}</summary>
@@ -8344,6 +8389,7 @@ function kidHTML(){
   const cnt={};log.forEach(x=>(x.tags||[]).forEach(t=>{cnt[t]=(cnt[t]||0)+1}));const weak=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,5);
   return `<div class="panel">${head}
     <div class="fstat"><div><b>${st.b}</b><small>읽은 책</small></div><div><b>${st.f}</b><small>본 영화</small></div><div><b>${st.pct}%</b><small>전체 진도</small></div><div><b>${(K.p.evalN||(K.p.evalLog||[]).length||0)}</b><small>첨삭 횟수</small></div></div>
+    ${(()=>{const A=Object.values((K.p.daily)||{}).flat().filter(x=>x&&x.s).sort((x,y)=>(y.at||0)-(x.at||0));const n=dlyStreak(K.p);return `<div class="sec"><h3>오늘의 한 문장</h3>${A.length?`<p class="hint">${n?n+'일째 이어 가는 중 · ':''}지금까지 ${A.length}개를 따라 썼어요.</p>${A.slice(0,5).map(x=>`<div class="rv"><b>“${esc(x.s)}”</b><span class="hint">${esc(x.d)}${x.w?' · '+esc(x.w):''}</span></div>`).join('')}`:'<p class="hint">아직 따라 쓴 문장이 없어요.</p>'}</div>`})()}
     <div class="sec"><h3>최근 첨삭 점수</h3><p class="hint">첨삭과 점수는 생성형 AI(Claude)가 매겼어요. 참고 자료로 봐 주세요.</p>${log.length?log.map(x=>`<div class="rv"><b>${esc(x.m||'')} 「${esc(x.title)}」 · ${esc(x.total)}점</b>${(x.improve||[]).length?`<span class="hint">고칠 점: ${esc((x.improve||[]).join(' / '))}</span>`:''}</div>`).join(''):'<p class="hint">아직 첨삭 기록이 없어요.</p>'}
       ${weak.length?`<p class="hint" style="margin-top:6px">자주 나온 약점</p><div class="chips">${weak.map(([t,n])=>`<span class="chip">${esc(t)} ${n}회</span>`).join('')}</div>`:''}</div>
     <div class="sec"><h3>자녀가 쓴 글쓰기</h3>${K.es.length?K.es.map(x=>`<details><summary>${esc(x.g||'')} ${esc(x.m||'')} 「${esc(x.book)}」 · ${fmtD(x.at)}</summary><p class="hint">${esc(x.question||'')}</p><p style="white-space:pre-wrap">${esc(x.text||'')}</p></details>`).join(''):'<p class="hint">아직 제출한 글쓰기가 없어요.</p>'}</div>
@@ -8804,6 +8850,7 @@ document.addEventListener('change',e=>{
   else if(el.id==='ad-file'&&el.files[0])readXlsx(el.files[0]);
   else if(el.id==='ad-bulk'&&el.files.length)bulkCovers([...el.files]);
   else if(el.id==='es-files'){S.essayDraft.files=[...el.files];renderLayers()}
+  else if(el.dataset&&el.dataset.dlocr&&el.files[0]){dlyOcr(el.files[0]);el.value=''}
   else if(el.dataset&&el.dataset.isbnphoto!==undefined&&el.files[0]){const f=el.files[0];toast('바코드를 읽는 중이에요…');isbnFromPhoto(f).then(v=>{const i=document.getElementById('mb-isbn');if(v){S.mbIsbn=v;if(i)i.value=v;toast('ISBN '+v+'을(를) 읽었어요.')}else toast('바코드를 읽지 못했어요. 숫자를 직접 적어 주세요.')});el.value=''}
   else if(el.dataset&&el.dataset.ocr&&el.files[0])ocr(el.dataset.ocr,el.files[0]);
   else if(el.dataset&&el.dataset.cover&&el.files[0])coverUpload(el.dataset.cover,el.files[0]);
@@ -8839,6 +8886,9 @@ document.addEventListener('click',async e=>{
     case 'rpmore':rpMenu(t,d.k);break;
     case 'rpclose':rpClose();break;
     case 'safeok':safeAck();break;
+    case 'dlyopen':rpMenuClose();S.rpt={mode:'daily',di:+d.i};rpDraw();break;
+    case 'dlysave':dlySave();break;
+    case 'dlypick':dlyPick(+d.i,+d.n);break;
     case 'rpreason':if(S.rpt){S.rpt.reason=d.v;const ck=document.getElementById('rp-blk');if(ck)S.rpt.blk=ck.checked;rpDraw()}break;
     case 'rpsend':rpSend();break;
     case 'blkask':rpOpen(d.k,'blkask');break;

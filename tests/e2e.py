@@ -149,7 +149,7 @@ with sync_playwright() as p:
     r = api('auth.login', None, id='tester01', pw='newpass999'); t1 = r['result']['session']['token']
     api('db.update', t1, path='members/tester01', data={'bio': '안녕', 'region': '경기', 'grade': '중1'})
     view = lambda: api('db.get', kid, path='members/tester01')['result']['data']
-    v = view(); ok('기본: 닉네임만 공개', set(v.keys()) <= {'id', 'nick', 'pub', 'avatar'} and v['nick'] == '테스터', ','.join(v.keys()))
+    v = view(); ok('기본: 닉네임과 회원 구분만 공개(12-01)', set(v.keys()) <= {'id', 'nick', 'pub', 'avatar', 'role', 'adult'} and v['nick'] == '테스터' and 'birth' not in v and 'grade' not in v, ','.join(v.keys()))
     api('db.update', t1, path='members/tester01', data={'pub': {'bio': True, 'region': False, 'grade': True, 'photo': False}})
     v = view(); ok('공개 켠 항목만 보임', v.get('bio') == '안녕' and v.get('grade') == '중1' and 'region' not in v, ','.join(v.keys()))
 

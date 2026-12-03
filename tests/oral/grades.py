@@ -39,7 +39,7 @@ with sync_playwright() as p:
     stu = pg.evaluate("[...document.querySelectorAll('select[name=grade]')][0] && [...[...document.querySelectorAll('select[name=grade]')][0].options].map(o=>o.value)")
     adu = pg.evaluate("[...document.querySelectorAll('select[name=grade]')][1] && [...[...document.querySelectorAll('select[name=grade]')][1].options].map(o=>o.value)")
     ok('가입: 학생 4종류(중1·중2·중3·기타)', stu == ['중1', '중2', '중3', '기타'], stu)
-    ok('가입: 성인 3종류(부모·선생님·독서회원)', adu == ['부모', '선생님', '독서회원'], adu)
+    ok('가입: 성인 2종류(부모·독서회원, 12-03 선생님 제외)', adu == ['부모', '독서회원'], adu)
     pg.evaluate("(()=>{const s=document.querySelector('form[data-form=signup] select[name=grade]:not([disabled])');s.value='기타';s.dispatchEvent(new Event('change',{bubbles:true}))})()"); time.sleep(.3)
     ok('가입: 학생 기타를 고르면 직접 입력 칸', pg.evaluate("(()=>{const l=document.querySelector('form[data-form=signup] [data-getc]');return !!l&&!l.hidden})()"))
     pg.evaluate("(()=>{const s=document.querySelector('form[data-form=signup] select[name=grade]:not([disabled])');s.value='중2';s.dispatchEvent(new Event('change',{bubbles:true}))})()"); time.sleep(.3)
