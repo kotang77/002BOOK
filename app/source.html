@@ -2811,27 +2811,28 @@ html .auth:has(form.loan) .lpocket{border-top:0!important;box-shadow:inset 0 .5p
 .rm-row span{display:block;min-width:23px;height:35px;padding:0 2px;box-sizing:border-box;text-align:center;font-size:24px;line-height:35px;font-weight:700;background-image:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,0) 50%,rgba(0,0,0,.1))}
 .rm-row i{width:11px}
 .rm-dream{position:absolute;left:16px;top:68px;width:358px;height:104px;transform:rotate(-.6deg);z-index:3}
-.rm-dream .rm-pp{border-radius:2px;padding:0 15px;background:linear-gradient(transparent 26.5px,rgba(217,83,79,.55) 26.5px,rgba(217,83,79,.55) 27.4px,transparent 27.4px),repeating-linear-gradient(transparent 0,transparent 50.4px,rgba(111,163,200,.45) 50.4px,rgba(111,163,200,.45) 51px,transparent 51px,transparent 74.4px),linear-gradient(rgba(253,248,234,.8),rgba(244,236,214,.84)),url(shelf/paper.webp) center/cover #FBF4E2}
-.rm-lb{position:absolute;left:15px;top:6px;font-size:14px;font-weight:700;color:#B4472A}
-.rm-dd,.rm-dt{position:absolute;top:6px;height:17px;line-height:18px;padding:0 9px;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap}
+.rm-dream .rm-pp{border-radius:1px;background:linear-gradient(#1B1B1D,#2A2A2D 11px,#111 12.4px,rgba(0,0,0,.18) 13px,transparent 15px),linear-gradient(90deg,transparent 28px,rgba(214,96,74,.6) 28px,rgba(214,96,74,.6) 28.8px,transparent 28.8px,transparent 31px,rgba(214,96,74,.6) 31px,rgba(214,96,74,.6) 31.8px,transparent 31.8px),repeating-linear-gradient(transparent 0,transparent 23.3px,rgba(92,112,128,.5) 23.3px,rgba(92,112,128,.5) 24px) 0 13px/100% 24px,linear-gradient(100deg,rgba(255,255,255,.16),rgba(255,255,255,0) 45%,rgba(120,110,20,.1)),linear-gradient(rgba(246,240,132,.84),rgba(240,232,112,.86)),url(shelf/paper.webp) center/cover #F3EC80}
+.rm-lb{position:absolute;left:40px;top:17px;font-size:14px;line-height:19px;font-weight:700;color:#B4472A}
+.rm-dd,.rm-dt{position:absolute;top:17px;height:17px;line-height:18px;padding:0 9px;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap}
 .rm-dd{right:112px;color:#fff;background:linear-gradient(#1F6B50,#17513C 50%,#103B2B);border-radius:2px;transform:rotate(-1.5deg);box-shadow:.4px .8px 1px rgba(20,10,0,.45)}
-.rm-dt{right:14px;color:#4A3A08;background:rgba(255,216,77,.8);transform:rotate(2deg);box-shadow:.3px .6px .8px rgba(20,10,0,.28)}
-.rm-dream p{margin:0;padding-top:30px;font-size:18px;font-weight:700;line-height:24px;color:#1F2A44;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.rm-dt{right:14px;color:#4A3A08;background:rgba(255,255,255,.72);transform:rotate(2deg);box-shadow:.3px .6px .8px rgba(20,10,0,.28)}
+.rm-dream p{margin:0;padding:37px 10px 0 40px;font-size:18px;font-weight:700;line-height:24px;color:#1F2A44;word-break:keep-all;max-height:48px;overflow:hidden;box-sizing:content-box}
 .rm-pol{position:absolute;width:162px;height:171px;z-index:4}.rm-pol.fin{height:180px}
-.rm-pol .rm-pp{padding:10px 10px 0;border-radius:1.5px;background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,0) 40%,rgba(120,100,70,.08)),linear-gradient(rgba(254,253,249,.8),rgba(240,236,226,.84)),url(shelf/paper.webp) center/cover #FBF9F3}
+.rm-pol .rm-pp{display:flex;flex-direction:column;padding:10px 10px 0;border-radius:1.5px;background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,0) 40%,rgba(120,100,70,.08)),linear-gradient(rgba(254,253,249,.8),rgba(240,236,226,.84)),url(shelf/paper.webp) center/cover #FBF9F3}
 .rm-gold{position:absolute;inset:-5px;border-radius:2px;transform:rotate(1.2deg);background:linear-gradient(135deg,#F8DC7A,#E9B93A 30%,#FCE9A3 55%,#D9A32B 80%,#F3D46C);box-shadow:.6px 1px 1.4px rgba(40,20,5,.5),3px 6px 10px rgba(40,20,5,.3)}
-.rm-im{position:relative;height:100px;overflow:hidden;border-radius:.5px;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+.rm-cap{flex:1;min-height:0;overflow:hidden;padding:6px 1px 0;margin-bottom:5px}
+.rm-im{position:relative;flex:none;height:100px;overflow:hidden;border-radius:.5px;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
 .rm-im img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.9) contrast(.96)}
 .rm-im span{display:flex;width:100%;height:100%;align-items:center;justify-content:center}.rm-im span i{font-style:normal;font-size:38px}
 .rm-im::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,0) 40%,rgba(0,0,0,.08));box-shadow:inset 0 1px 3px rgba(0,0,0,.38)}
-.rm-pol b{display:block;margin-top:7px;font-size:16.5px;line-height:20px;font-weight:700;letter-spacing:-.04em;color:#1F2A44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rm-pol em{display:block;margin-top:3px;font-style:normal;font-size:12.5px;line-height:15px;font-weight:400;letter-spacing:-.04em;color:#4A4F63;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-pol b{display:block;font-size:calc(16.5px*var(--z,1));line-height:calc(19px*var(--z,1));font-weight:700;letter-spacing:-.04em;color:#1F2A44;word-break:keep-all;overflow-wrap:anywhere}
+.rm-pol em{display:block;margin-top:2px;font-style:normal;font-size:calc(12.5px*var(--z,1));line-height:calc(15px*var(--z,1));font-weight:400;letter-spacing:-.04em;color:#4A4F63;word-break:keep-all;overflow-wrap:anywhere}
 .rm-po{position:absolute;width:158px;height:74px;z-index:4}
 .rm-po .rm-pp{padding:8px 12px 0;box-shadow:.5px .8px 1.2px rgba(40,20,5,.42),3px 5px 8px rgba(40,20,5,.24)}
 .rm-po.blue .rm-pp{background:linear-gradient(rgba(0,0,0,.07),rgba(0,0,0,.02) 16%,rgba(0,0,0,0) 20%,rgba(255,255,255,0) 72%,rgba(255,255,255,.24) 90%,rgba(0,0,0,.08)),linear-gradient(rgba(187,217,239,.86),rgba(187,217,239,.86)),url(shelf/paper.webp) center/cover #BBD9EF}
 .rm-po.pink .rm-pp{background:linear-gradient(rgba(0,0,0,.07),rgba(0,0,0,.02) 16%,rgba(0,0,0,0) 20%,rgba(255,255,255,0) 72%,rgba(255,255,255,.24) 90%,rgba(0,0,0,.08)),linear-gradient(rgba(246,179,198,.86),rgba(246,179,198,.86)),url(shelf/paper.webp) center/cover #F6B3C6}
 .rm-po small{display:block;font-size:12px;font-weight:700;line-height:15px;color:#3A5F7D;opacity:.85}.rm-po.pink small{color:#8A3550}
-.rm-po b{display:block;margin-top:4px;font-size:17px;line-height:21px;font-weight:700;letter-spacing:-.04em;color:#1F2A44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-po b{display:block;margin-top:3px;max-height:42px;overflow:hidden;font-size:17px;line-height:21px;font-weight:700;letter-spacing:-.04em;color:#1F2A44;word-break:keep-all;overflow-wrap:anywhere}
 .rm-th{position:absolute;left:0;top:0;width:390px;height:844px;z-index:6;pointer-events:none}.rm-th path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .rm-bd{position:absolute;width:46px;height:46px;z-index:7;filter:drop-shadow(.5px 1px 1px rgba(40,20,5,.5)) drop-shadow(2px 3px 3px rgba(40,20,5,.25))}.rm-bd.fin{width:58px;height:58px}
 .rm-bd svg{position:absolute;inset:0;width:100%;height:100%}
@@ -3759,8 +3760,10 @@ function cvFit(){document.querySelectorAll('.cvrow[data-fit]').forEach(r=>{const
   if(im&&!rt&&!im.dataset.fw){im.dataset.fw=1;im.addEventListener('load',cvFit,{once:true})}
   for(let n=0;n<3;n++){const h=s.offsetHeight;if(!h)return;const mx=Math.round(r.clientWidth*.42);let w=Math.round(h*(rt||.72));if(w>mx)w=mx;c.style.width=w+'px';c.style.height=(rt?Math.round(w/rt):h)+'px'}
   if(im){im.style.width='100%';im.style.height='100%';im.style.objectFit=rt?'contain':'cover'}})}
-/* 로드맵 보드의 손글씨가 한 줄에 안 들어가면 들어갈 때까지 글자를 줄인다(그래도 넘치면 말줄임) */
-function vbRmFit(root){(root||document).querySelectorAll('.vrm .rm-pol b,.vrm .rm-pol em,.vrm .rm-po b').forEach(e=>{if(!e.clientWidth||e.scrollWidth<=e.clientWidth+1)return;let z=parseFloat(getComputedStyle(e).fontSize)||14;while(e.scrollWidth>e.clientWidth+1&&z>10.5){z-=.5;e.style.fontSize=z+'px'}})}
+/* 로드맵 보드: 사진 밑 글은 흰 여백 전체에 줄바꿈해 쓰고, 넘치면 다 들어갈 때까지 글자를 줄인다(말줄임 없음). 포스트잇은 두 줄까지 쓴다 */
+function vbRmFit(root){root=root||document;root.querySelectorAll('.vrm .rm-po b').forEach(e=>{if(!e.clientHeight)return;let z=parseFloat(getComputedStyle(e).fontSize)||17;while(e.scrollHeight>e.clientHeight+1&&z>10){z-=.5;e.style.fontSize=z+'px';e.style.lineHeight=(z*1.24).toFixed(1)+'px'}});
+  root.querySelectorAll('.vrm .rm-cap').forEach(c=>{if(!c.clientHeight)return;let z=+c.dataset.z||1;while(c.scrollHeight>c.clientHeight+1&&z>.5){z=+(z-.04).toFixed(2);c.style.setProperty('--z',z)}c.dataset.z=z});
+  root.querySelectorAll('.vrm .rm-dream p').forEach(e=>{if(!e.clientHeight)return;let z=parseFloat(getComputedStyle(e).fontSize)||18;while(e.scrollHeight>e.clientHeight+1&&z>12){z-=.5;e.style.fontSize=z+'px'}})}
 try{document.fonts&&document.fonts.ready.then(()=>setTimeout(()=>vbRmFit(),60))}catch(e){}
 function vbFit(){cvFit();document.querySelectorAll('.vpw').forEach(w=>{const p=w.firstElementChild,s=w.clientWidth/(+w.dataset.w||960);if(p&&s>0)p.style.transform=`scale(${s})`});document.querySelectorAll('.vphw').forEach(vbFill);vbScatter();vbRmFit()}
 /* 11-28 사용자 지시: 핸드폰마다 화면 비율이 달라도 비전보드를 자르지 않고 화면 전체에 맞춤.
@@ -3812,7 +3815,7 @@ function vbPhoneHTML(v){
   const cards=L.map((it,k)=>{const [x,y,r]=RMPOS[k];const fin=k===L.length-1&&L.length>1;
     const pic=it.img?`<img src="${it.img}" alt="" crossorigin="anonymous">`:`<span style="background:linear-gradient(150deg,${PAS[k%PAS.length]},${PAS[(k+2)%PAS.length]})"><i>${esc(it.emoji||it.e)}</i></span>`;
     const sub=it.step?'첫걸음 · '+it.step:it.line;
-    return `<div class="rm-pol${fin?' fin':''}" style="left:${x}px;top:${y}px;transform:rotate(${r}deg)">${fin?'<i class="rm-gold"></i>':''}<div class="rm-pp"><div class="rm-im">${pic}</div><b>${esc(it.head)}</b>${sub?`<em>${esc(sub)}</em>`:''}</div></div>`}).join('');
+    return `<div class="rm-pol${fin?' fin':''}" style="left:${x}px;top:${y}px;transform:rotate(${r}deg)">${fin?'<i class="rm-gold"></i>':''}<div class="rm-pp"><div class="rm-im">${pic}</div><div class="rm-cap"><b>${esc(it.head)}</b>${sub?`<em>${esc(sub)}</em>`:''}</div></div></div>`}).join('');
   const P=RMPT.slice(0,L.length);let d='';P.forEach((q,i)=>{if(!i){d='M'+q[0]+' '+q[1];return}const a=P[i-1];d+=` Q${(a[0]+q[0])/2+(i%2?5:-5)} ${(a[1]+q[1])/2+4} ${q[0]} ${q[1]}`});
   const thread=P.length>1?`<svg class="rm-th" viewBox="0 0 390 844" aria-hidden="true"><path d="${d}" transform="translate(2 3)" stroke="rgba(26,10,0,.38)" stroke-width="3.2"/><path d="${d}" stroke="#7C1218" stroke-width="3.3"/><path d="${d}" stroke="#C92A30" stroke-width="2.4"/><path d="${d}" stroke="#F2877E" stroke-width="1" stroke-dasharray="1.5 2.8" opacity=".85"/></svg>`:'';
   const scal=(R,r,n)=>{let h=`<circle r="${R}"/>`;for(let i=0;i<n;i++){const t=i*2*Math.PI/n;h+=`<circle cx="${(Math.cos(t)*R*.98).toFixed(1)}" cy="${(Math.sin(t)*R*.98).toFixed(1)}" r="${r}"/>`}return h};
