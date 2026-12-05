@@ -2360,6 +2360,8 @@ html img.pth.fitd.fitd{height:auto!important;aspect-ratio:152/225!important;obje
 .vpg.vbzb .vbwin .vb{gap:4px}.vpg.vbzb .vbwin .vbmore:not([open]) summary{padding:10px 0 8px!important}
 .vpg.vbzb .vphw{width:100%;max-width:none;height:auto;aspect-ratio:390/844;border-radius:10px}
 @media (min-width:720px){.vpg.vbzb{align-items:center}}
+/* 12-05 사용자 지시: 휴대폰에서는 비전보드를 화면 폭에 맞춰 넓힌다(높이에 맞춰 줄이지 않음). 화면보다 길어진 만큼은 창 안에서 위아래로 넘긴다 */
+@media (max-width:719px){.vpg.vbzb{padding:6px 0}.vpg.vbzb .vbwin{--bw:calc(100vw - 14px)}}
 .vbz-tr{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:10px 32px 18px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .vbz-tr::-webkit-scrollbar{display:none}
 .vbz-c{flex:0 0 calc(100% - 4px);max-width:420px;scroll-snap-align:center;position:relative;background:#FBF8EE;border-radius:6px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:10px;
@@ -2818,29 +2820,30 @@ html .auth:has(form.loan) .lpocket{border-top:0!important;box-shadow:inset 0 .5p
 .rm-row{display:flex;gap:3px;align-items:center;filter:drop-shadow(.6px 1px .8px rgba(40,20,5,.55)) drop-shadow(2px 3px 3px rgba(40,20,5,.28))}
 .rm-row span{display:block;min-width:23px;height:35px;padding:0 2px;box-sizing:border-box;text-align:center;font-size:24px;line-height:35px;font-weight:700;background-image:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,0) 50%,rgba(0,0,0,.1))}
 .rm-row i{width:11px}
-.rm-dream{position:absolute;left:16px;top:68px;width:358px;height:104px;transform:rotate(-.6deg);z-index:3}
+.rm-dream{position:absolute;left:16px;top:68px;width:358px;transform:rotate(-.6deg);z-index:3}
 .rm-dream .rm-pp{border-radius:1px;background:linear-gradient(#1B1B1D,#2A2A2D 11px,#111 12.4px,rgba(0,0,0,.18) 13px,transparent 15px),linear-gradient(90deg,transparent 28px,rgba(214,96,74,.6) 28px,rgba(214,96,74,.6) 28.8px,transparent 28.8px,transparent 31px,rgba(214,96,74,.6) 31px,rgba(214,96,74,.6) 31.8px,transparent 31.8px),repeating-linear-gradient(transparent 0,transparent 23.3px,rgba(92,112,128,.5) 23.3px,rgba(92,112,128,.5) 24px) 0 13px/100% 24px,linear-gradient(100deg,rgba(255,255,255,.16),rgba(255,255,255,0) 45%,rgba(120,110,20,.1)),linear-gradient(rgba(246,240,132,.84),rgba(240,232,112,.86)),url(shelf/paper.webp) center/cover #F3EC80}
 .rm-lb{position:absolute;left:40px;top:17px;font-size:14px;line-height:19px;font-weight:700;color:#B4472A}
 .rm-dd,.rm-dt{position:absolute;top:17px;height:17px;line-height:18px;padding:0 9px;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap}
 .rm-dd{right:112px;color:#fff;background:linear-gradient(#1F6B50,#17513C 50%,#103B2B);border-radius:2px;transform:rotate(-1.5deg);box-shadow:.4px .8px 1px rgba(20,10,0,.45)}
 .rm-dt{right:14px;color:#4A3A08;background:rgba(255,255,255,.72);transform:rotate(2deg);box-shadow:.3px .6px .8px rgba(20,10,0,.28)}
-.rm-dream p{margin:0;padding:37px 10px 0 40px;font-size:18px;font-weight:700;line-height:24px;color:#1F2A44;word-break:keep-all;max-height:48px;overflow:hidden;box-sizing:content-box}
-.rm-pol{position:absolute;width:162px;height:171px;z-index:4}.rm-pol.fin{height:180px}
-.rm-pol .rm-pp{display:flex;flex-direction:column;padding:10px 10px 0;border-radius:1.5px;background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,0) 40%,rgba(120,100,70,.08)),linear-gradient(rgba(254,253,249,.8),rgba(240,236,226,.84)),url(shelf/paper.webp) center/cover #FBF9F3}
+.rm-dream .rm-pp{height:auto;min-height:88px}
+.rm-dream p{margin:0;padding:37px 10px 19px 40px;font-size:18px;font-weight:700;line-height:24px;color:#1F2A44;word-break:keep-all;overflow-wrap:anywhere}
+.rm-pol{position:absolute;width:162px;z-index:4}
+.rm-pol .rm-pp{height:auto;padding:10px 10px 10px;border-radius:1.5px;background:linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,0) 40%,rgba(120,100,70,.08)),linear-gradient(rgba(254,253,249,.8),rgba(240,236,226,.84)),url(shelf/paper.webp) center/cover #FBF9F3}
 .rm-gold{position:absolute;inset:-5px;border-radius:2px;transform:rotate(1.2deg);background:linear-gradient(135deg,#F8DC7A,#E9B93A 30%,#FCE9A3 55%,#D9A32B 80%,#F3D46C);box-shadow:.6px 1px 1.4px rgba(40,20,5,.5),3px 6px 10px rgba(40,20,5,.3)}
-.rm-cap{flex:1;min-height:0;overflow:hidden;padding:6px 1px 0;margin-bottom:5px}
+.rm-cap{padding:6px 1px 0;min-height:22px}
 .rm-im{position:relative;flex:none;height:100px;overflow:hidden;border-radius:.5px;box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
 .rm-im img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.9) contrast(.96)}
 .rm-im span{display:flex;width:100%;height:100%;align-items:center;justify-content:center}.rm-im span i{font-style:normal;font-size:38px}
 .rm-im::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,0) 40%,rgba(0,0,0,.08));box-shadow:inset 0 1px 3px rgba(0,0,0,.38)}
 .rm-pol b{display:block;font-size:calc(16.5px*var(--z,1));line-height:calc(19px*var(--z,1));font-weight:700;letter-spacing:-.04em;color:#1F2A44;word-break:keep-all;overflow-wrap:anywhere}
 .rm-pol em{display:block;margin-top:2px;font-style:normal;font-size:calc(12.5px*var(--z,1));line-height:calc(15px*var(--z,1));font-weight:400;letter-spacing:-.04em;color:#4A4F63;word-break:keep-all;overflow-wrap:anywhere}
-.rm-po{position:absolute;width:158px;height:74px;z-index:4}
-.rm-po .rm-pp{padding:8px 12px 0;box-shadow:.5px .8px 1.2px rgba(40,20,5,.42),3px 5px 8px rgba(40,20,5,.24)}
+.rm-po{position:absolute;width:158px;z-index:4}
+.rm-po .rm-pp{height:auto;min-height:62px;padding:8px 12px 12px;box-shadow:.5px .8px 1.2px rgba(40,20,5,.42),3px 5px 8px rgba(40,20,5,.24)}
 .rm-po.blue .rm-pp{background:linear-gradient(rgba(0,0,0,.07),rgba(0,0,0,.02) 16%,rgba(0,0,0,0) 20%,rgba(255,255,255,0) 72%,rgba(255,255,255,.24) 90%,rgba(0,0,0,.08)),linear-gradient(rgba(187,217,239,.86),rgba(187,217,239,.86)),url(shelf/paper.webp) center/cover #BBD9EF}
 .rm-po.pink .rm-pp{background:linear-gradient(rgba(0,0,0,.07),rgba(0,0,0,.02) 16%,rgba(0,0,0,0) 20%,rgba(255,255,255,0) 72%,rgba(255,255,255,.24) 90%,rgba(0,0,0,.08)),linear-gradient(rgba(246,179,198,.86),rgba(246,179,198,.86)),url(shelf/paper.webp) center/cover #F6B3C6}
 .rm-po small{display:block;font-size:12px;font-weight:700;line-height:15px;color:#3A5F7D;opacity:.85}.rm-po.pink small{color:#8A3550}
-.rm-po b{display:block;margin-top:3px;max-height:42px;overflow:hidden;font-size:17px;line-height:21px;font-weight:700;letter-spacing:-.04em;color:#1F2A44;word-break:keep-all;overflow-wrap:anywhere}
+.rm-po b{display:block;margin-top:3px;font-size:calc(17px*var(--z,1));line-height:calc(21px*var(--z,1));font-weight:700;letter-spacing:-.04em;color:#1F2A44;word-break:keep-all;overflow-wrap:anywhere}
 .rm-th{position:absolute;left:0;top:0;width:390px;height:844px;z-index:6;pointer-events:none}.rm-th path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .rm-bd{position:absolute;width:46px;height:46px;z-index:7;filter:drop-shadow(.5px 1px 1px rgba(40,20,5,.5)) drop-shadow(2px 3px 3px rgba(40,20,5,.25))}.rm-bd.fin{width:58px;height:58px}
 .rm-bd svg{position:absolute;inset:0;width:100%;height:100%}
@@ -2851,6 +2854,19 @@ html .auth:has(form.loan) .lpocket{border-top:0!important;box-shadow:inset 0 .5p
 .chg-box{width:min(360px,100%);background:#FFF9F0;border-radius:16px;padding:20px 18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);color:#2B241F}
 .chg-box h3{margin:0 0 8px;font:700 19px/1.3 'Nanum Myeongjo',serif}.chg-box p,.ntc-chg p{margin:6px 0;font-size:14px;line-height:1.55}
 .chg-mv{padding:8px 10px;border-radius:10px;background:#F4EAD6}.chg-bt{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.chg-bt .btn{flex:1;min-width:120px}
+/* 앱의 노트는 모두 비전보드의 노란 리갈 패드로(2026-12-05 사용자 지시): 검은 제본 띠 + 빨간 세로 두 줄 + 회청색 가로줄 + 노란 종이 결.
+   가로줄은 글 줄 간격이 일정한 곳(오늘의 한 문장·나의 다짐·성장 노트)에만 긋고, 글 계획·002BOOK 이야기 쪽지는 줄 없이 종이만 바꾼다 */
+:root{--padband:linear-gradient(#1B1B1D,#2A2A2D 11px,#111 12.4px,rgba(0,0,0,.18) 13px,transparent 15px);--padpaper:linear-gradient(100deg,rgba(255,255,255,.16),rgba(255,255,255,0) 45%,rgba(120,110,20,.1)),linear-gradient(rgba(246,240,132,.84),rgba(240,232,112,.86)),url(shelf/paper.webp) center/cover #F3EC80;--padrule:rgba(92,112,128,.5);--padred:rgba(214,96,74,.6)}
+#rpt .dl-note{padding:26px 16px 12px 36px;border-radius:1px;background:var(--padband),linear-gradient(90deg,transparent 22px,var(--padred) 22px,var(--padred) 22.8px,transparent 22.8px,transparent 25px,var(--padred) 25px,var(--padred) 25.8px,transparent 25.8px),var(--padpaper)}
+#rpt .dl-tape{display:none}
+#rpt .dl-note textarea{background:repeating-linear-gradient(transparent 0,transparent 29.2px,var(--padrule) 29.2px,var(--padrule) 30px) local}
+#rpt #dl-w,#rpt .dl-pg input{border-bottom-color:var(--padrule)}#rpt .dl-note textarea::placeholder,#rpt .dl-note input::placeholder{color:#A49C5E}#rpt .dl-pg{color:#8A8350}
+.vpl{padding:28px 18px 14px 40px;background:var(--padband),linear-gradient(90deg,transparent 26px,var(--padred) 26px,var(--padred) 26.8px,transparent 26.8px,transparent 29px,var(--padred) 29px,var(--padred) 29.8px,transparent 29.8px),repeating-linear-gradient(transparent 0 27px,var(--padrule) 27px 28px) 0 12px,var(--padpaper)}
+.vpl::before{display:none}
+.pp-lined{background:linear-gradient(#1B1B1D,#2A2A2D 6px,#111 7.4px,transparent 8.5px),linear-gradient(90deg,transparent 15px,var(--padred) 15px,var(--padred) 15.8px,transparent 15.8px,transparent 18px,var(--padred) 18px,var(--padred) 18.8px,transparent 18.8px),repeating-linear-gradient(transparent 0 17px,var(--padrule) 17px 18px),var(--padpaper)}
+.memo{border:0;border-radius:1px;padding:28px 14px 14px 32px;background:var(--padband),linear-gradient(90deg,transparent 18px,var(--padred) 18px,var(--padred) 18.8px,transparent 18.8px,transparent 21px,var(--padred) 21px,var(--padred) 21.8px,transparent 21.8px),var(--padpaper);box-shadow:.6px 1px 1.4px rgba(40,20,5,.4),3px 6px 10px rgba(40,20,5,.2)}
+.memo::before{display:none}.memo textarea{border-color:rgba(150,140,60,.5)}
+.cso-note{padding:34px 18px 22px 34px;background:var(--padband),linear-gradient(90deg,transparent 20px,var(--padred) 20px,var(--padred) 20.8px,transparent 20.8px,transparent 23px,var(--padred) 23px,var(--padred) 23.8px,transparent 23.8px),radial-gradient(120% 90% at 50% 45%,rgba(255,255,255,0) 60%,rgba(150,130,30,.12)),var(--padpaper)!important}
 /* 로그인 첫 화면의 개인정보처리방침 링크(개인정보 보호법 시행령 31조: 첫 화면 또는 연결 화면에 게재) */
 .auth .lpv{position:relative;z-index:2;display:block;width:max-content;margin:7px auto 0;font-size:10.5px;font-weight:700;color:rgba(255,246,232,.85);text-decoration:underline;text-underline-offset:2px;text-shadow:0 1px 3px rgba(20,14,8,.8)}
 .auth:has(form.loan):not(.played) .lpv{animation:pocketIn .5s ease .5s both}
@@ -3773,10 +3789,20 @@ function cvFit(){document.querySelectorAll('.cvrow[data-fit]').forEach(r=>{const
   if(im&&!rt&&!im.dataset.fw){im.dataset.fw=1;im.addEventListener('load',cvFit,{once:true})}
   for(let n=0;n<3;n++){const h=s.offsetHeight;if(!h)return;const mx=Math.round(r.clientWidth*.42);let w=Math.round(h*(rt||.72));if(w>mx)w=mx;c.style.width=w+'px';c.style.height=(rt?Math.round(w/rt):h)+'px'}
   if(im){im.style.width='100%';im.style.height='100%';im.style.objectFit=rt?'contain':'cover'}})}
-/* 로드맵 보드: 사진 밑 글은 흰 여백 전체에 줄바꿈해 쓰고, 넘치면 다 들어갈 때까지 글자를 줄인다(말줄임 없음). 포스트잇은 두 줄까지 쓴다 */
-function vbRmFit(root){root=root||document;root.querySelectorAll('.vrm .rm-po b').forEach(e=>{if(!e.clientHeight)return;let z=parseFloat(getComputedStyle(e).fontSize)||17;while(e.scrollHeight>e.clientHeight+1&&z>10){z-=.5;e.style.fontSize=z+'px';e.style.lineHeight=(z*1.24).toFixed(1)+'px'}});
-  root.querySelectorAll('.vrm .rm-cap').forEach(c=>{if(!c.clientHeight)return;let z=+c.dataset.z||1;while(c.scrollHeight>c.clientHeight+1&&z>.5){z=+(z-.04).toFixed(2);c.style.setProperty('--z',z)}c.dataset.z=z});
-  root.querySelectorAll('.vrm .rm-dream p').forEach(e=>{if(!e.clientHeight)return;let z=parseFloat(getComputedStyle(e).fontSize)||18;while(e.scrollHeight>e.clientHeight+1&&z>12){z-=.5;e.style.fontSize=z+'px'}})}
+function vbRmFit(root){(root||document).querySelectorAll('.vrm').forEach(B=>{
+  /* 종이 크기는 글 길이에 맞춘다(2026-12-05 사용자 지시): 사진 밑 흰 여백·포스트잇·노란 노트가 글만큼 늘고 줄며, 글은 잘리지 않는다.
+     왼쪽 줄(꿈 1·3·5)과 오른쪽 줄(이겨 낼 것·꿈 2·4·오늘의 한 걸음)을 위에서부터 쌓고 남는 높이를 사이사이에 고르게 나눈다. 다 안 들어가면 글자를 조금씩 줄인다 */
+  const dr=B.querySelector('.rm-dream');if(!dr||!dr.offsetHeight)return;
+  const C=[...B.querySelectorAll('.rm-pol')].sort((a,b)=>a.dataset.k-b.dataset.k);const blue=B.querySelector('.rm-po.blue'),pink=B.querySelector('.rm-po.pink');
+  const colL=C.filter((_,k)=>k%2===0),colR=[blue,...C.filter((_,k)=>k%2===1),pink].filter(Boolean);
+  const BOT=830;let z=1,top0=0;const need=col=>col.reduce((a,e)=>a+e.offsetHeight,0)+10*Math.max(0,col.length-1);
+  for(;;){B.style.setProperty('--z',z);top0=dr.offsetTop+dr.offsetHeight+14;if(z<=.56||(need(colL)<=BOT-top0&&need(colR)<=BOT-top0-2))break;z=+(z-.04).toFixed(2)}
+  const lay=(col,y0)=>{const H=col.reduce((a,e)=>a+e.offsetHeight,0),n=col.length;const gap=n>1?Math.max(8,Math.min(46,(BOT-y0-H)/(n-1))):0;let y=y0;col.forEach(e=>{e.style.top=y.toFixed(1)+'px';y+=e.offsetHeight+gap})};
+  lay(colL,top0);lay(colR,top0+2);
+  const P=C.map((e,k)=>k%2?[e.offsetLeft+7,e.offsetTop-2]:[e.offsetLeft+150,e.offsetTop+11]);
+  B.querySelectorAll('.rm-bd').forEach(e=>{const q=P[+e.dataset.k];if(q){e.style.left=q[0]+'px';e.style.top=q[1]+'px'}});
+  let d='';P.forEach((q,i)=>{if(!i){d='M'+q[0]+' '+q[1];return}const a=P[i-1];d+=` Q${(a[0]+q[0])/2+(i%2?5:-5)} ${(a[1]+q[1])/2+4} ${q[0]} ${q[1]}`});
+  if(d)B.querySelectorAll('.rm-th path').forEach(e=>e.setAttribute('d',d))})}
 try{document.fonts&&document.fonts.ready.then(()=>setTimeout(()=>vbRmFit(),60))}catch(e){}
 function vbFit(){cvFit();document.querySelectorAll('.vpw').forEach(w=>{const p=w.firstElementChild,s=w.clientWidth/(+w.dataset.w||960);if(p&&s>0)p.style.transform=`scale(${s})`});document.querySelectorAll('.vphw').forEach(vbFill);vbScatter();vbRmFit()}
 /* 11-28 사용자 지시: 핸드폰마다 화면 비율이 달라도 비전보드를 자르지 않고 화면 전체에 맞춤.
@@ -3828,7 +3854,7 @@ function vbPhoneHTML(v){
   const cards=L.map((it,k)=>{const [x,y,r]=RMPOS[k];const fin=k===L.length-1&&L.length>1;
     const pic=it.img?`<img src="${it.img}" alt="" crossorigin="anonymous">`:`<span style="background:linear-gradient(150deg,${PAS[k%PAS.length]},${PAS[(k+2)%PAS.length]})"><i>${esc(it.emoji||it.e)}</i></span>`;
     const sub=it.step?'첫걸음 · '+it.step:it.line;
-    return `<div class="rm-pol${fin?' fin':''}" style="left:${x}px;top:${y}px;transform:rotate(${r}deg)">${fin?'<i class="rm-gold"></i>':''}<div class="rm-pp"><div class="rm-im">${pic}</div><div class="rm-cap"><b>${esc(it.head)}</b>${sub?`<em>${esc(sub)}</em>`:''}</div></div></div>`}).join('');
+    return `<div class="rm-pol${fin?' fin':''}" data-k="${k}" style="left:${x}px;top:${y}px;transform:rotate(${r}deg)">${fin?'<i class="rm-gold"></i>':''}<div class="rm-pp"><div class="rm-im">${pic}</div><div class="rm-cap"><b>${esc(it.head)}</b>${sub?`<em>${esc(sub)}</em>`:''}</div></div></div>`}).join('');
   const P=RMPT.slice(0,L.length);let d='';P.forEach((q,i)=>{if(!i){d='M'+q[0]+' '+q[1];return}const a=P[i-1];d+=` Q${(a[0]+q[0])/2+(i%2?5:-5)} ${(a[1]+q[1])/2+4} ${q[0]} ${q[1]}`});
   const thread=P.length>1?`<svg class="rm-th" viewBox="0 0 390 844" aria-hidden="true"><path d="${d}" transform="translate(2 3)" stroke="rgba(26,10,0,.38)" stroke-width="3.2"/><path d="${d}" stroke="#7C1218" stroke-width="3.3"/><path d="${d}" stroke="#C92A30" stroke-width="2.4"/><path d="${d}" stroke="#F2877E" stroke-width="1" stroke-dasharray="1.5 2.8" opacity=".85"/></svg>`:'';
   const scal=(R,r,n)=>{let h=`<circle r="${R}"/>`;for(let i=0;i<n;i++){const t=i*2*Math.PI/n;h+=`<circle cx="${(Math.cos(t)*R*.98).toFixed(1)}" cy="${(Math.sin(t)*R*.98).toFixed(1)}" r="${r}"/>`}return h};
@@ -3836,7 +3862,7 @@ function vbPhoneHTML(v){
   const badges=L.map((it,k)=>{const [x,y]=RMPT[k];const fin=k===L.length-1&&L.length>1;const yv=+it.when||0;const lab=fin?'꿈 도착':yv?(yv<=now?'지금':(yv-now)+'년 뒤'):'꿈';const num=yv||k+1;const c=RMCOL[k%RMCOL.length];const rot=[-5,4,-3,6,-4][k];
     const art=fin?`<svg viewBox="-30 -30 60 60" aria-hidden="true"><defs><linearGradient id="rmg${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE58A"/><stop offset=".4" stop-color="#F2B824"/><stop offset=".62" stop-color="#FFF0B0"/><stop offset="1" stop-color="#D9981A"/></linearGradient></defs><polygon points="${star(26)}" fill="#FFFDF8" stroke="#FFFDF8" stroke-width="7" stroke-linejoin="round"/><polygon points="${star(23)}" fill="url(#rmg${k})" stroke="url(#rmg${k})" stroke-width="3" stroke-linejoin="round"/></svg>`
       :`<svg viewBox="-24 -24 48 48" aria-hidden="true"><g fill="#FFFDF8">${scal(19,4.6,14)}</g><g fill="${c[0]}">${scal(16,3.9,14)}</g></svg>`;
-    return `<div class="rm-bd${fin?' fin':''}" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%) rotate(${rot}deg);color:${fin?'#5A3A00':c[1]}">${art}<p><small>${lab}</small>${num}</p></div>`}).join('');
+    return `<div class="rm-bd${fin?' fin':''}" data-k="${k}" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%) rotate(${rot}deg);color:${fin?'#5A3A00':c[1]}">${art}<p><small>${lab}</small>${num}</p></div>`}).join('');
   const LET=[['v',"'Abril Fatface',serif",'#F4B6C6','#2A2A2A',-4],['i',"'Courier Prime',monospace",'#1F1F1F','#FFF',3],['s',"'Noto Sans KR',sans-serif",'#C8B5E6','#2A2A2A',-2],['i',"'Nanum Myeongjo',serif",'#B9CBA0','#23331C',4],['o',"'Abril Fatface',serif",'#F6C9A8','#3A2416',-3],['n',"'Permanent Marker',cursive",'#151515','#FFF4CC',2],0,['b',"'Noto Sans KR',sans-serif",'#A8C3A0','#1E2B1A',4],['o',"'Abril Fatface',serif",'#FFF6DE','#B3262E',-3],['a',"'Courier Prime',monospace",'#FFFFFF','#1B1B1B',3],['r',"'Nanum Myeongjo',serif",'#17483A','#FFF',-4],['d',"'Abril Fatface',serif",'#F2A7BC','#2A1820',2]];
   const row=LET.map((t,i)=>t?`<span style="font-family:${t[1]};background-color:${t[2]};color:${t[3]};transform:rotate(${t[4]}deg) translateY(${i%2?3:-1}px);clip-path:${vbTorn(i*5+2,3.5)}">${t[0]}</span>`:'<i></i>').join('');
   const dream=String(b.statement||b.pledge||(v.a&&v.a.word)||'').slice(0,50);
