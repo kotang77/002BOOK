@@ -94,7 +94,7 @@ with sync_playwright() as p:
     # 12-03 라운지 앱 공유하기
     pg.evaluate("document.querySelector('nav.nav [data-v=friends]').click()"); time.sleep(1.5)
     if pg.evaluate("!!document.querySelector('#rpt [data-act=safeok]')"): pg.evaluate("document.querySelector('#rpt [data-act=safeok]').click()"); time.sleep(.8)
-    ok('라운지에 앱 공유하기', pg.evaluate("!!document.querySelector('.apsh [data-act=appshare]') && document.querySelector('.apsh').getBoundingClientRect().right<=innerWidth"))
+    ok('라운지에 앱 공유하기', pg.evaluate("(()=>{const b=document.querySelector('.lead>button.apsh[data-act=appshare]');if(!b)return false;const r=b.getBoundingClientRect();return r.width<=40&&r.height<=40&&r.right<=innerWidth&&r.top>=0&&b.getAttribute('aria-label')==='앱 공유하기'&&!document.body.innerText.includes('영원이북을 함께 해요')})()"))
     pg.evaluate("document.querySelector('[data-act=appshare]').click()"); time.sleep(.8)
     t = pg.evaluate("(document.querySelector('#toast')||{}).textContent||''")
     ok('공유 창이 없으면 앱 링크 복사 안내', '복사' in t or 'play.google.com' in t, t[-120:])
