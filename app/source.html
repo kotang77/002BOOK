@@ -1253,11 +1253,19 @@ html body main .todo>.todo-d{grid-column:1/-1}
 .dly-m{display:flex;align-items:center;gap:12px}.dly-x{flex:1;min-width:0}.dly-x strong{font-family:var(--serif,'Noto Serif KR',serif);font-size:15px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dly-x small{display:block;font-size:12px;color:#7A6C5D;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dly-b{flex:none;border-radius:999px;padding:9px 16px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:#1F4637;border:1.5px solid #1F4637;color:#FFF8EA}.dly-b.g{background:#fff;color:#1F4637}
-#rpt .dl-f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700}#rpt .dl-f small{font-weight:400;color:#7A6C5D}
-#rpt .dl-f input[type=text]{width:100%;border:1.5px solid #E6DCC8;border-radius:10px;background:#FFFDF8;padding:12px 14px;font:inherit;font-size:14px;font-weight:400;color:#2B2118}
-#rpt .dl-up{align-self:flex-start;display:inline-flex;border-radius:999px;border:1.5px solid #1F4637;background:#fff;color:#1F4637;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer}
-#rpt .dl-pg{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:13px;font-weight:700}#rpt .dl-pg input{width:76px;border:1.5px solid #E6DCC8;border-radius:10px;background:#FFFDF8;padding:8px 10px;font:inherit;font-size:14px;text-align:center}#rpt .dl-pg small{font-weight:400;color:#7A6C5D}
-#rpt .dl-save{border:0;border-radius:14px;background:#1F4637;color:#FFF8EA;padding:14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#rpt .dl-note{position:relative;margin:10px 2px 0;padding:14px 18px 12px;border-radius:2px;background:linear-gradient(rgba(255,253,246,.86),rgba(255,253,246,.86)),url(shelf/paper.webp) center/cover #FFFDF6;box-shadow:.5px 1px 1.4px rgba(40,20,5,.3),2px 6px 14px rgba(40,20,5,.16)}
+#rpt .dl-tape{position:absolute;left:50%;top:-9px;width:68px;height:18px;margin-left:-34px;transform:rotate(-2deg);background:rgba(233,201,160,.85);box-shadow:.3px .6px .8px rgba(40,20,5,.25)}
+#rpt .dl-note textarea{display:block;width:100%;height:120px;border:0;outline:0;resize:none;padding:0;background:repeating-linear-gradient(transparent 0,transparent 29.2px,rgba(160,180,196,.6) 29.2px,rgba(160,180,196,.6) 30px) local;font:700 21px/30px 'Gaegu','Nanum Pen Script',cursive;letter-spacing:-.03em;color:#1F2A44;caret-color:#2B6B55}
+#rpt .dl-note textarea::placeholder,#rpt .dl-note input::placeholder{color:#B9B0A0;font-weight:400}
+#rpt #dl-w{display:none;width:100%;margin-top:6px;border:0;border-bottom:1px solid rgba(160,180,196,.6);outline:0;background:transparent;padding:2px 0;font:400 16px/24px 'Gaegu','Nanum Pen Script',cursive;color:#5B6074}
+#rpt .dl-note.w #dl-w{display:block}
+#rpt .dl-pg{display:none;justify-content:flex-end;align-items:center;gap:2px;margin-top:6px;font:400 14px 'Gaegu','Nanum Pen Script',cursive;color:#9A917F}#rpt .dl-note.p .dl-pg{display:flex}
+#rpt .dl-pg input{width:52px;border:0;border-bottom:1px solid rgba(160,180,196,.6);outline:0;background:transparent;padding:0 2px;font:inherit;color:#6B6558;text-align:left;-moz-appearance:textfield}#rpt .dl-pg input::-webkit-outer-spin-button,#rpt .dl-pg input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#rpt .dl-tools{display:flex;align-items:center;gap:10px;margin:2px 2px 0;flex-wrap:wrap}#rpt .dl-tools i{width:1px;height:12px;background:#D8CDB8}
+#rpt .dl-t{border:0;background:none;padding:6px 0;font:inherit;font-size:12.5px;font-weight:400;color:#8A7B68;cursor:pointer}
+#rpt .dl-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px}#rpt .dl-foot small{font-size:12px;color:#A39680}
+#rpt .dl-save{flex:none;border:0;border-radius:999px;background:#1F4A3B;color:#fff;padding:10px 24px;font:inherit;font-size:14px;font-weight:500;cursor:pointer;transition:opacity .2s}
+#rpt .dl-note:has(textarea:placeholder-shown)~.dl-foot .dl-save{opacity:.35}
 #rpt .dl-it{background:#fff;border-radius:12px;padding:10px 12px}#rpt .dl-it b{display:block;font-family:var(--serif,'Noto Serif KR',serif);font-size:13.5px;line-height:1.5}#rpt .dl-it small{font-size:11.5px;color:#7A6C5D}
 .dlq{margin:8px 0;border:1px solid #E6DCC8;border-radius:12px;background:#FFFDF8;padding:8px 12px}.dlq summary{font-size:13px;font-weight:700;cursor:pointer}.dlq ul{margin:8px 0 2px;padding-left:18px;font-size:13px;line-height:1.6}.dlq li small{color:#7A6C5D}
 .dlpk{display:flex;flex-direction:column;gap:6px;margin:6px 0 2px}.dlpk>small{font-size:12px;color:#7A6C5D}.dlpk button{text-align:left;border:1px solid #E6DCC8;border-radius:10px;background:#FFFDF8;padding:8px 10px;font:inherit;font-size:13px;color:#2B2118;cursor:pointer}
@@ -4378,12 +4386,15 @@ function rpDraw(){const r=S.rpt;let el=document.getElementById('rpt');if(!r){if(
     h=head(`${esc(r.nick||r.target)}님을 차단할까요?`,'')+`<p class="rp-n" style="font-size:14px;color:#2B2118">차단하면 서로의 글·엽서·메시지가 보이지 않고 친구도 끊겨요. 상대에게는 알리지 않아요. 설정 &gt; 차단한 회원에서 풀 수 있어요.</p>
       <button type="button" class="rp-b" data-act="blkdo">차단하기</button><button type="button" class="rp-b g" data-act="rpclose">취소</button>`;
   }else if(r.mode==='daily'){const it=items()[r.di];const L=dlyOf(r.di).slice().reverse();const td=L.find(x=>x.d===dlyDay())||{};
-    h=head('오늘의 한 문장',`「${esc(bTitle(it.book))}」에서 오늘 마음에 든 문장을 그대로 따라 써요.`)+`<label class="dl-f" for="dl-s">따라 쓴 문장<textarea id="dl-s" maxlength="300" placeholder="책에 있는 그대로 옮겨 적어요">${esc(td.s||'')}</textarea></label>
-      <label class="dl-up" for="dl-ph">📷 손글씨·책 사진으로 넣기<input id="dl-ph" type="file" accept="image/*" data-dlocr="1" hidden></label>
-      <label class="dl-f" for="dl-w"><span>왜 골랐나요? <small>(선택)</small></span><input type="text" id="dl-w" maxlength="120" placeholder="한 줄이면 돼요" value="${esc(td.w||'')}"></label>
-      <label class="dl-pg" for="dl-p">오늘 읽은 쪽<input id="dl-p" type="number" inputmode="numeric" min="1" max="4999" value="${td.p||''}"><small>쪽 (선택)</small></label>
-      <button type="button" class="dl-save" data-act="dlysave">${td.s?'고쳐서 저장':'오늘의 문장 저장'}</button>
-      ${L.length?`<p class="rp-l">이번 달에 모은 문장 ${L.length}개</p>${L.map(x=>`<div class="dl-it"><b>“${esc(x.s)}”</b><small>${esc(x.d.slice(5).replace('-','. ')+'.')}${x.p?' · '+x.p+'쪽':''}${x.w?' · '+esc(x.w):''}</small></div>`).join('')}<p class="rp-n">모은 문장은 기록하기와 글쓰기에서 다시 볼 수 있어요.</p>`:''}`;
+    /* 12-05 사용자 지시(Figma '12-05 오늘의 한 문장 v2'): 양식이 아니라 쪽지 한 장. 날짜가 제목, 줄 공책 쪽지에 한 문장만, 사진·한마디·페이지는 누를 때만 열린다 */
+    const dn=new Date(Date.now()+9*3600e3);const dstr=`${dn.getUTCMonth()+1}월 ${dn.getUTCDate()}일 ${'일월화수목금토'[dn.getUTCDay()]}요일`;
+    h=head(dstr,`「${esc(bTitle(it.book))}」을 읽다가`)+`<div class="dl-note${td.w?' w':''}${td.p?' p':''}"><em class="dl-tape" aria-hidden="true"></em>
+      <textarea id="dl-s" maxlength="300" aria-label="오늘 마음에 남은 한 문장" placeholder="오늘, 마음에 남은 한 문장">${esc(td.s||'')}</textarea>
+      <input type="text" id="dl-w" maxlength="120" aria-label="덧붙이는 한마디" placeholder="― 덧붙이는 한마디" value="${esc(td.w||'')}">
+      <label class="dl-pg" for="dl-p">p.<input id="dl-p" type="number" inputmode="numeric" min="1" max="4999" aria-label="페이지" value="${td.p||''}"></label></div>
+      <div class="dl-tools"><label class="dl-t" for="dl-ph">사진으로 담기<input id="dl-ph" type="file" accept="image/*" data-dlocr="1" hidden></label><i aria-hidden="true"></i><button type="button" class="dl-t" data-act="dlymore" data-v="w">한마디 덧붙이기</button><i aria-hidden="true"></i><button type="button" class="dl-t" data-act="dlymore" data-v="p">페이지</button></div>
+      <div class="dl-foot"><small>쓰고 싶은 날에만 남겨도 괜찮아요</small><button type="button" class="dl-save" data-act="dlysave">남기기</button></div>
+      ${L.length?`<p class="rp-l">이번 달에 모은 문장 ${L.length}개</p>${L.map(x=>`<div class="dl-it"><b>“${esc(x.s)}”</b><small>${esc(x.d.slice(5).replace('-','. ')+'.')}${x.p?' · p.'+x.p:''}${x.w?' · '+esc(x.w):''}</small></div>`).join('')}<p class="rp-n">모은 문장은 기록하기와 글쓰기에서 다시 볼 수 있어요.</p>`:''}`;
   }else if(r.mode==='safe'){
     h=head('라운지를 쓰기 전에<br>함께 약속해요','친구와 글·엽서를 나누는 곳이에요. 나를 지키는 네 가지를 기억해요.')+SAFE_TIPS.map(([i,b,s])=>`<div class="rp-sf"><i aria-hidden="true">${i}</i><div><b>${b}</b><small>${s}</small></div></div>`).join('')+`<button type="button" class="rp-b ok" data-act="safeok">약속할게요</button>`;
   }else if(r.mode==='done'){
@@ -4693,10 +4704,10 @@ function dlyHTML(){const i=homeIdx();if(i<0||!S.me||S.canWrite===false)return ''
 function dlyRowHTML(){const i=homeIdx();if(i<0||!S.me||S.canWrite===false)return '';const L=dlyOf(i);const td=L.find(x=>x.d===dlyDay());const st=dlyStreak();
   return `<button type="button" class="todo-d${td?' on':''}" data-act="dlyopen" data-i="${i}" aria-label="오늘의 한 문장 ${td?'모은 문장 보기':'따라 쓰기'}"><i aria-hidden="true">✎</i><span class="${td?'q':''}"><mark>${td?'“'+esc(td.s)+'”':'오늘의 한 문장 따라 쓰기'}</mark>${td?'':' <small>· 2분</small>'}</span><em>${st?st+'일째 ':''}›</em></button>`}
 function dlySave(){const r=S.rpt;if(!r||r.mode!=='daily')return;const v=id=>{const e=document.getElementById(id);return e?String(e.value||'').trim():''};
-  const s=v('dl-s').replace(/\s+/g,' ').slice(0,300);if(s.length<5){toast('책에서 고른 문장을 따라 써 주세요.');return}
+  const s=v('dl-s').replace(/\s+/g,' ').slice(0,300);if(s.length<5){toast('한 문장을 적어 주세요.');return}
   const pg=Math.round(Number(v('dl-p')));const k=nk(r.di);const D=S.progress.daily=S.progress.daily||{};const before=dlyStreak();
   const L=(D[k]||[]).filter(x=>x.d!==dlyDay());L.push({d:dlyDay(),s,w:v('dl-w').slice(0,120),p:pg>0&&pg<5000?pg:0,at:Date.now()});D[k]=L.slice(-45);
-  saveProgress();rpClose();render();const n=dlyStreak();toast(n>1?`저장했어요. ${n}일째 이어 가고 있어요!`:'저장했어요. 내일도 한 문장 만나요!');
+  saveProgress();rpClose();render();const n=dlyStreak();toast(n>1?`남겼어요. ${n}일째예요.`:'남겼어요.');
   if(n>before&&[3,7,14,21,30].includes(n))dlyAlert(n)}
 /* 부모님께는 매일이 아니라 3·7·14·21·30일째에만 알린다(학생만) */
 async function dlyAlert(n){try{if(!S.id||!S.db||!S.me||isAdultG(S.me.grade))return;const at=Date.now();
@@ -9022,6 +9033,7 @@ document.addEventListener('click',async e=>{
     case 'appshare':appShare();break;
     case 'dlyopen':rpMenuClose();S.rpt={mode:'daily',di:+d.i};rpDraw();break;
     case 'dlysave':dlySave();break;
+    case 'dlymore':{const n=document.querySelector('#rpt .dl-note');if(n){n.classList.add(d.v==='p'?'p':'w');const e=document.getElementById(d.v==='p'?'dl-p':'dl-w');if(e)e.focus()}break}
     case 'dlypick':dlyPick(+d.i,+d.n);break;
     case 'rpreason':if(S.rpt){S.rpt.reason=d.v;const ck=document.getElementById('rp-blk');if(ck)S.rpt.blk=ck.checked;rpDraw()}break;
     case 'rpsend':rpSend();break;

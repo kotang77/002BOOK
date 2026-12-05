@@ -39,6 +39,8 @@ with sync_playwright() as p:
     pg.screenshot(path=OUT + 'sheet.png')
     J("document.querySelector('.dl-save').click()"); time.sleep(.4)
     ok('빈 문장은 저장 안 됨', J("!!document.querySelector('#rpt #dl-s')"))
+    ok('한마디·페이지 칸은 누르기 전에는 숨김', J("getComputedStyle(document.querySelector('#dl-w')).display==='none' && getComputedStyle(document.querySelector('.dl-pg')).display==='none' && !document.querySelector('#rpt').textContent.includes('(선택)')"))
+    J("document.querySelector('[data-act=dlymore][data-v=w]').click()"); J("document.querySelector('[data-act=dlymore][data-v=p]').click()"); time.sleep(.3)
     pg.fill('#dl-s', S1); pg.fill('#dl-w', '변화는 당연한 일이라서'); pg.fill('#dl-p', '42')
     J("document.querySelector('.dl-save').click()"); time.sleep(1.5)
     ok('저장 뒤 시트 닫힘, 카드에 오늘 문장', J("!document.querySelector('#rpt') && document.querySelector('.todo-d span.q').textContent.includes('치즈')"))
