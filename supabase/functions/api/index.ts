@@ -340,6 +340,11 @@ async function resetTest(ctx: Ctx, b: Record<string, unknown>) {
   const what = String(b.what ?? 'both'); const keep = !!b.keep;
   if (!['essay', 'oral', 'both'].includes(what)) fail('bad_request', '무엇을 다시 열지 골라 주세요.');
   if (!(await account(id))) fail('no_user', '회원을 찾지 못했어요.');
+  return resetCore(id, key, what, keep, ctx.uid, '');
+}
+/* relog(회원 재시험·책 교체 보관): 누적 기록(evalLog·oralLog·errs)을 지우지 않고 키를 '<키>@<시각>'으로 바꿔 지난 회차로 남긴다 → 재시험을 보면 시험이 2개 존재하고 누적 관리된다 */
+async function resetCore(id: string, key: string, what: string, keep: boolean, by: string, relog: string) {
+  const ctx = { uid: by };
   const at = Date.now(); const done: string[] = [];
   const kinds = what === 'both' ? ['essay', 'oral'] : [what];
   for (const kind of kinds) {
@@ -368,16 +373,75 @@ async function resetTest(ctx: Ctx, b: Record<string, unknown>) {
     const P = { ...pr.data } as Record<string, unknown>;
     const omit = (o: unknown, ...ks: string[]) => { const x = { ...((o as Record<string, unknown>) ?? {}) }; for (const k of ks) delete x[k]; return x; };
     const drop = (a: unknown, f: (x: Record<string, unknown>) => boolean) => (Array.isArray(a) ? a : []).filter((x) => !f((x ?? {}) as Record<string, unknown>));
+    const old = (a: unknown, f: string) => (Array.isArray(a) ? a : []).map((x) => (x && (x as Record<string, unknown>)[f] === key) ? { ...(x as Record<string, unknown>), [f]: key + '@' + at, old: 1 } : x);
     if (kinds.includes('essay')) {
-      P.evDone = omit(P.evDone, key); P.evalLog = drop(P.evalLog, (x) => x.key === key);
-      P.errs = drop(P.errs, (x) => x.k === key); P.wtime = omit(P.wtime, key, 'r2:' + key);
+      P.evDone = omit(P.evDone, key); P.evalLog = relog ? old(P.evalLog, 'key') : drop(P.evalLog, (x) => x.key === key);
+      P.errs = relog ? old(P.errs, 'k') : drop(P.errs, (x) => x.k === key); P.wtime = omit(P.wtime, key, 'r2:' + key);
     }
-    if (kinds.includes('oral')) { P.orDone = omit(P.orDone, key); P.oralLog = drop(P.oralLog, (x) => x.key === key); P.oqs = omit(P.oqs, key); }
+    if (kinds.includes('oral')) { P.orDone = omit(P.orDone, key); P.oralLog = relog ? old(P.oralLog, 'key') : drop(P.oralLog, (x) => x.key === key); P.oqs = omit(P.oqs, key); }
+    if (relog) { P.qs = omit(P.qs, key); P.picks = omit(P.picks, key); P.drafts = omit(P.drafts, key); P.drafts2 = omit(P.drafts2, key); P.sig = omit(P.sig, key); P.chgSeen = omit(P.chgSeen, key); }
     P.rv = Number(P.rv ?? 0) + 1;
-    P.testResets = [...(Array.isArray(P.testResets) ? P.testResets : []), { key, what, keep, at, by: ctx.uid }].slice(-50);
+    P.testResets = [...(Array.isArray(P.testResets) ? P.testResets : []), { key, what, keep, at, by: ctx.uid, ...(relog ? { why: relog } : {}) }].slice(-50);
     await writeRow('progress/' + id, P, id, pr);
   }
   return { ok: true, done, keep, rv: pr ? Number(pr.data.rv ?? 0) + 1 : 0 };
+}
+
+/* ================================================================
+ * 책·영화가 바뀐 달 (2026-12-05 사용자 지시)
+ * - test.retake: 본인이 그 달의 글쓰기·말하기 결과를 보관(archive)하고 다시 연다. 영화가 바뀌어 재시험을 고른 경우(why=movie)와
+ *   예전 책이 코스에서 빠진 경우(why=book). 한 달에 3번까지. 누적 기록은 지난 회차로 남는다(relog)
+ * - test.move: 책이 다른 칸으로 옮겨 갔을 때 그 달의 시험 결과·진도를 책이 있는 칸으로 옮긴다. 옮겨 갈 칸에 시험 기록이 없을 때만
+ * 기본코스(b) 칸만 다룬다. 특허 구현부(평가·잠금·점수 산식)는 건드리지 않는다
+ * ================================================================ */
+async function retakeTest(ctx: Ctx, b: Record<string, unknown>) {
+  const id = need(ctx); const key = checkKey(b.key); const why = b.why === 'book' ? 'book' : 'movie';
+  if (key[0] !== 'b') fail('bad_request', '기본코스의 달만 다시 볼 수 있어요.');
+  const pr = await readRow('progress/' + id);
+  const mine = (Array.isArray(pr?.data.testResets) ? pr!.data.testResets as Record<string, unknown>[] : []).filter((x) => x && x.key === key && x.by === id);
+  if (mine.length >= 3) fail('too_many', '이 달은 더 다시 볼 수 없어요. 관리자에게 문의해 주세요.');
+  const r = await resetCore(id, key, 'both', true, id, why);
+  if (!r.done.length) fail('not_found', '이 달에는 보관할 시험 기록이 없어요.');
+  return r;
+}
+async function moveTest(ctx: Ctx, b: Record<string, unknown>) {
+  const id = need(ctx); const from = checkKey(b.from); const to = checkKey(b.to);
+  if (from[0] !== 'b' || to[0] !== 'b' || from === to) fail('bad_request', '잘못된 요청이에요.');
+  const sfx = ['', '_r2', '_a'];
+  const paths = (k: string) => [...sfx.slice(0, 2).map((x) => `evals/${id}_${k}${x}`), ...sfx.map((x) => `orals/${id}_${k}${x}`), `oralst/${id}_${k}`];
+  if ((await Promise.all(paths(to).map(readRow))).some(Boolean)) fail('conflict', '옮겨 갈 달에 이미 시험 기록이 있어요.');
+  const src = paths(from), dst = paths(to); let n = 0;
+  for (let i = 0; i < src.length; i++) {
+    const r = await readRow(src[i]); if (!r) continue;
+    const d = { ...r.data } as Record<string, unknown>; if (d.key === from) d.key = to;
+    await writeRow(dst[i], d, id, null); n++;
+  }
+  const pre = `${id}_${from}_`;
+  const { data: au } = await sb.from('docs').select('path, id, data').eq('parent', 'orauds').like('id', pre.replace(/_/g, '\\_') + '%');
+  for (const r of (au ?? []) as { path: string; id: string; data: Record<string, unknown> }[]) {
+    if (!r.id.startsWith(pre)) continue;
+    await writeRow(`orauds/${id}_${to}_${r.id.slice(pre.length)}`, { ...r.data, ...(r.data.key === from ? { key: to } : {}) }, id, null);
+    await sb.from('docs').delete().eq('path', r.path);
+  }
+  await sb.from('docs').delete().in('path', src);
+  const pr = await readRow('progress/' + id);
+  if (pr) {
+    const P = { ...pr.data } as Record<string, unknown>;
+    const nm = (k: string) => k === from ? to : k.startsWith(from + ':') ? to + k.slice(from.length) : k === 'r2:' + from ? 'r2:' + to : '';
+    for (const f of Object.keys(P)) {
+      const v = P[f];
+      if (Array.isArray(v)) P[f] = v.map((x) => { if (!x || typeof x !== 'object') return x; const y = { ...(x as Record<string, unknown>) }; if (y.key === from) y.key = to; if (y.k === from) y.k = to; return y; });
+      else if (v && typeof v === 'object') {
+        const o = { ...(v as Record<string, unknown>) }; let ch = false;
+        for (const k of Object.keys(o)) { const t = nm(k); if (t) { o[t] = o[k]; delete o[k]; ch = true; } }
+        if (ch) P[f] = o;
+      }
+    }
+    P.rv = Number(P.rv ?? 0) + 1;
+    P.testMoves = [...(Array.isArray(P.testMoves) ? P.testMoves : []), { from, to, at: Date.now() }].slice(-50);
+    await writeRow('progress/' + id, P, id, pr);
+  }
+  return { ok: true, moved: n, rv: pr ? Number(pr.data.rv ?? 0) + 1 : 0 };
 }
 
 async function deleteAll(id: string) {
@@ -549,6 +613,8 @@ async function handle(req: Request, b: Record<string, unknown>) {
       return { ok: true, ids: [ADMIN_ID, ...ids] };
     }
     case 'admin.resetTest': return resetTest(ctx, b);
+    case 'test.retake': return retakeTest(ctx, b);
+    case 'test.move': return moveTest(ctx, b);
     case 'admin.setPassword': {
       needAdmin(ctx); const id = String(b.id ?? ''); const pw = String(b.pw ?? '');
       if (id !== ctx.uid && ctx.uid !== ADMIN_ID && await isAdm(id)) fail('forbidden', '다른 관리자의 비밀번호는 최고 관리자만 바꿀 수 있어요.', 403);

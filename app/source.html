@@ -2838,6 +2838,11 @@ html .auth:has(form.loan) .lpocket{border-top:0!important;box-shadow:inset 0 .5p
 .rm-bd svg{position:absolute;inset:0;width:100%;height:100%}
 .rm-bd p{position:absolute;left:0;right:0;top:50%;margin:0;transform:translateY(-50%);text-align:center;font-size:14.5px;font-weight:700;line-height:14px}.rm-bd.fin p{margin-top:2px}
 .rm-bd small{display:block;font-size:9.5px;line-height:10px;font-weight:700;opacity:.85}
+/* 영화 변경 재시험 알림 */
+#chgask{position:fixed;inset:0;z-index:400;background:rgba(26,18,11,.55);display:grid;place-items:center;padding:20px}
+.chg-box{width:min(360px,100%);background:#FFF9F0;border-radius:16px;padding:20px 18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);color:#2B241F}
+.chg-box h3{margin:0 0 8px;font:700 19px/1.3 'Nanum Myeongjo',serif}.chg-box p,.ntc-chg p{margin:6px 0;font-size:14px;line-height:1.55}
+.chg-mv{padding:8px 10px;border-radius:10px;background:#F4EAD6}.chg-bt{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.chg-bt .btn{flex:1;min-width:120px}
 /* 로그인 첫 화면의 개인정보처리방침 링크(개인정보 보호법 시행령 31조: 첫 화면 또는 연결 화면에 게재) */
 .auth .lpv{position:relative;z-index:2;display:block;width:max-content;margin:7px auto 0;font-size:10.5px;font-weight:700;color:rgba(255,246,232,.85);text-decoration:underline;text-underline-offset:2px;text-shadow:0 1px 3px rgba(20,14,8,.8)}
 .auth:has(form.loan):not(.played) .lpv{animation:pocketIn .5s ease .5s both}
@@ -4247,7 +4252,7 @@ function shellHTML(){
     <div class="tbr"><button class="brand" data-act="story" aria-label="002BOOK을 만든 이유 보기"><span>002BOOK</span></button></div>
     <div class="seg" role="group" aria-label="코스 선택"><button data-act="basemode" aria-pressed="${S.mode==='base'}">기본</button><button data-act="custommode" aria-pressed="${S.mode==='custom'}">맞춤</button></div>
     <i class="tsep" aria-hidden="true"></i>
-    <button class="x bell ti" data-act="notices" aria-label="알림${unread()?' (새 알림 있음)':''}">${IC.bell}${unread()||frAlerts().n>0?'<i class="dot"></i>':''}</button>
+    <button class="x bell ti" data-act="notices" aria-label="알림${unread()?' (새 알림 있음)':''}">${IC.bell}${unread()||frAlerts().n>0||(S.chgAsk||[]).length?'<i class="dot"></i>':''}</button>
     <button class="who ti" data-act="profile" aria-label="설정 (${esc((S.me&&S.me.nick)||S.id)})">${IC.gear}</button>
     <button class="lo ti" data-act="logout" aria-label="로그아웃" title="로그아웃">${IC.out}</button></header>
     <div class="dtabs">${tabs.map(([k,n])=>`<button data-act="view" data-v="${k}" aria-pressed="${v===k}">${n}${k==='friends'?'<i class="fbd" data-tot hidden></i>':''}</button>`).join('')}</div>
@@ -5967,11 +5972,51 @@ function lgLvHTML(){
   const B=[['시작','40~47'],['발전','48~62'],['도달','63~77'],['숙달','78~92'],['탁월','93~100']];
   return `<section>${lgSec('영역마다 1점 단위로')}<div class="lglv">${B.map(([n,r])=>`<span>${n}<small>${r}</small></span>`).join('')}</div><p class="lgsm2">영역마다 40~100점 사이를 1점 단위로 받아요. 예: 30점 영역에서 86점을 받으면 30 × 0.86 = 25.8점이에요. 학년 기대 수준은 '도달'이에요.</p></section>`;
 }
+/* 책·영화가 바뀐 달(2026-12-05 사용자 지시): 시험을 끝낸 뒤 코스의 책·영화가 바뀌면
+   ① 책이 다른 달로 옮겨 갔으면 시험 결과도 그 달로 옮기고(test.move) ② 책이 코스에서 빠졌으면 지난 책 기록으로 보관하고 그 달을 새 책으로 다시 열고(test.retake why=book)
+   ③ 책은 그대로이고 영화만 바뀌었으면 "재시험을 볼까요?" 알림을 띄운다. 재시험을 고르면 예전 결과는 지난 회차로 보관되고(누적 기록에 남음) 글쓰기·말하기를 새로 본다.
+   시험 볼 때의 영화는 progress.sig[키]에 적는다. 그 전에 본 시험은 아래 변경 이력으로 되짚는다. 기본코스만 다룬다 */
+const CHGLOG=[['스쿨 오브 락','스윙걸즈','2026-12-04T19:40:00+09:00'],['패터슨','물랑루즈','2026-12-02T00:00:00+09:00'],['파인딩 포레스터','노트북','2026-12-02T00:00:00+09:00'],['조조 래빗','블라인드 사이드','2026-12-02T00:00:00+09:00'],['혹성탈출: 진화의 시작','터미네이터','2026-12-02T00:00:00+09:00']];
+const CHGGONE=['금난새와 떠나는'+' 클래식 여행'];
+function chgSig(key,it){if(!/^b\d+$/.test(key)||!it)return;S.progress.sig=Object.assign({},S.progress.sig,{[key]:{m1:String(it.m1||''),m2:String(it.m2||'')}})}
+const chgNow=it=>String(it.m1||'')+'|'+String(it.m2||'');
+async function chgReload(){const p=await S.db.doc('progress/'+S.id).get();S.progress=Object.assign({done:{},notes:{},qs:{},evalLog:[],drafts:{},picks:{}},p.exists?clone(p.data()):{});S.evals={};S.evals2={};S.orals={};S.orals2={};S.odoc={};S.oLoad={};render()}
+async function chgCheck(){
+  if(!S.id||!Array.isArray(S.course)||!S.course.length)return;const P=S.progress;const first={};
+  [...(P.evalLog||[]),...(P.oralLog||[])].forEach(x=>{if(x&&/^b\d+$/.test(x.key||'')&&!x.old&&(!first[x.key]||(x.at||0)<first[x.key].at))first[x.key]={at:x.at||0,title:String(x.title||'')}});
+  const ask=[];let moved=0,kept=0,dirty=false;const srv=window.__002&&window.__002.server;
+  for(const key of Object.keys(first)){const i=+key.slice(1),it=S.course[i];if(!it)continue;const f=first[key];
+    const rt=bTitle(CHGGONE.includes(f.title)?f.title:(TFIX[f.title]||f.title)),cur=bTitle(it.book);
+    const nz=t=>String(t).replace(/[^0-9A-Za-z가-힣]/g,'');/* 제목 표기만 조금 바뀐 것은 같은 책으로 본다 */
+    if(rt&&cur&&rt!==cur&&!(nz(rt).length>2&&nz(cur).length>2&&(nz(rt).includes(nz(cur))||nz(cur).includes(nz(rt))))){if(!srv)continue;const j=S.course.findIndex(c=>bTitle(c.book)===rt);
+      try{if(j>=0&&!first['b'+j]){await flushNow();await srv.call('test.move',{from:key,to:'b'+j});moved++}else{await flushNow();await srv.call('test.retake',{key,why:'book'});kept++}}catch(e){}
+      continue}
+    let sg=(P.sig||{})[key];
+    if(!sg){const g=t=>{const c=CHGLOG.find(x=>x[0]===t&&f.at<Date.parse(x[2]));return c?c[1]:String(t||'')};sg={m1:g(it.m1),m2:g(it.m2)};P.sig=Object.assign({},P.sig,{[key]:sg});dirty=true}
+    const ks=['m1','m2'].filter(k=>sg[k]&&sg[k]!==String(it[k]||''));
+    if(ks.length&&(P.chgSeen||{})[key]!==chgNow(it))ask.push({key,i,ks,from:ks.map(k=>sg[k]),to:ks.map(k=>it[k])})}
+  if(moved||kept){await chgReload();toast(moved?'코스의 책 자리가 바뀌어, 시험 결과를 책을 따라 옮겼어요.':'코스의 책이 바뀌어, 지난 책의 시험 결과는 기록으로 보관했어요.')}
+  else if(dirty)saveProgress();
+  S.chgAsk=ask;if(ask.length)chgShow()}
+async function flushNow(){try{if(typeof pDirty!=='undefined'&&pDirty){clearTimeout(pT);await flush()}}catch(e){}}
+function chgCardHTML(a){const it=S.course[a.i];return `<p><b>${esc(it.g+' '+it.m)} 「${esc(bTitle(it.book))}」</b> 달의 영화가 바뀌었어요.</p><p class="chg-mv">${a.from.map((f,k)=>`${esc(f)} → <b>${esc(a.to[k])}</b>`).join('<br>')}</p><p class="hint">새 영화를 보고 글쓰기·말하기를 다시 볼 수 있어요. 재시험을 보면 지금 결과는 지난 회차로 보관되고, 두 번의 시험이 모두 누적 기록에 남아요.</p><div class="chg-bt"><button class="btn" data-act="chgyes" data-key="${a.key}" ${S.chgBusy?'disabled':''}>재시험 볼게요</button><button class="btn ghost" data-act="chgno" data-key="${a.key}" ${S.chgBusy?'disabled':''}>지금 결과 그대로</button></div>`}
+function chgShow(){let d=document.getElementById('chgask');const a=(S.chgAsk||[])[0];if(!a){if(d)d.remove();return}
+  if(!d){d=document.createElement('div');d.id='chgask';document.body.appendChild(d)}
+  d.innerHTML=`<div class="chg-box" role="dialog" aria-modal="true" aria-label="영화 변경 알림"><h3>영화가 바뀌었어요</h3>${chgCardHTML(a)}</div>`}
+async function chgAnswer(key,yes){const a=(S.chgAsk||[]).find(x=>x.key===key);if(!a||S.chgBusy)return;const it=S.course[a.i];
+  if(!yes){S.progress.chgSeen=Object.assign({},S.progress.chgSeen,{[key]:chgNow(it)});saveProgress();S.chgAsk=S.chgAsk.filter(x=>x.key!==key);chgShow();renderLayers();toast('지금 결과를 그대로 둘게요.');return}
+  S.chgBusy=true;chgShow();
+  try{await flushNow();await window.__002.server.call('test.retake',{key,why:'movie'});await chgReload();
+    a.ks.forEach(k=>{delete S.progress.done['b'+a.i+':'+k]});S.progress.chgSeen=Object.assign({},S.progress.chgSeen,{[key]:chgNow(it)});saveProgress();
+    S.chgAsk=S.chgAsk.filter(x=>x.key!==key);toast('재시험을 열었어요. 새 영화를 보고 다시 도전해요.')}
+  catch(e){toast(e&&e.code==='too_many'?'이 달은 더 다시 볼 수 없어요. 관리자에게 문의해 주세요.':'재시험을 열지 못했어요. 잠시 뒤 다시 눌러 주세요.')}
+  S.chgBusy=false;chgShow();render()}
 function noticesHTML(){
   const mine=myNotices();const seen=S.noticeSeenPrev||0;
   const A=frAlerts();const fra=A.n?`<div class="ntc new"><b>친구·가족 알림</b><p>${[A.req?`받은 친구 요청 ${A.req}건`:'',A.fam?`받은 가족 요청 ${A.fam}건`:'',A.msg?`읽지 않은 메시지 ${A.msg}개`:''].filter(Boolean).join(' · ')}</p><button class="chip" data-act="view" data-v="friends">친구 페이지로 가기</button></div>`:'';
+  const chg=(S.chgAsk||[]).map(a=>`<div class="ntc new ntc-chg"><b>영화가 바뀌었어요</b>${chgCardHTML(a)}</div>`).join('');
   return `<div class="panel"><div class="ph"><h2>알림</h2><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>
-  ${fra}<div>${mine.length?mine.map(n=>/^002BOOK 이야기/.test(n.title||'')?`<div class="ntc ntc-story${n.at>seen?' new':''}"><b>${esc(n.title)}</b>${storyNoteHTML()}<span class="hint">${fmtD(n.at)}</span></div>`:`<div class="ntc${n.at>seen?' new':''}"><b>${esc(n.title||'알림')}</b><p>${esc(n.text)}</p><span class="hint">${fmtD(n.at)}</span></div>`).join(''):'<p class="hint">받은 알림이 없어요.</p>'}</div></div>`;
+  ${fra}${chg}<div>${mine.length?mine.map(n=>/^002BOOK 이야기/.test(n.title||'')?`<div class="ntc ntc-story${n.at>seen?' new':''}"><b>${esc(n.title)}</b>${storyNoteHTML()}<span class="hint">${fmtD(n.at)}</span></div>`:`<div class="ntc${n.at>seen?' new':''}"><b>${esc(n.title||'알림')}</b><p>${esc(n.text)}</p><span class="hint">${fmtD(n.at)}</span></div>`).join(''):'<p class="hint">받은 알림이 없어요.</p>'}</div></div>`;
 }
 const payUrl=u=>/^https:\/\/[^\s"'<>]+$/.test(String(u||'').trim())?String(u).trim():'';
 function subStatus(){const st=S.sub&&S.sub.status;return isAdmin()?'admin':isPaid()?(st==='cancel_requested'?'cancel':'paid'):(st==='requested'?'req':'free')}
@@ -6489,7 +6534,7 @@ async function enter(id,member){
   S.grade=GR.includes(S.me.grade)?S.me.grade:'중1';S.view='course';S.sheet=null;S.info=null;coursePersonal();fillAuto();setTimeout(()=>{cheerSend().catch(()=>{})},4000);setTimeout(()=>{vbFixCap().catch(()=>{})},2500);setTimeout(iosHint,3000);setTimeout(()=>{vbFixSay().catch(()=>{})},6000);try{if(actMark())saveProgress()}catch(e){}
   S.adm={sec:null,sub:null,members:null,prog:{},open:null,to:'all',resets:[],tmp:{},adminIds:[]};
   S.fr=frNew();S.fam=famNew();S.gd={};S.askDraft='';S.askBusy=false;S.roadOpen=-1;frLast='';
-  S.blk={};S.rpt=null;render();loadCovers();blkLoad();loadFriends(false);loadVideos();loadSbook();
+  S.blk={};S.rpt=null;S.chgAsk=[];render();setTimeout(()=>{chgCheck().catch(()=>{})},3500);loadCovers();blkLoad();loadFriends(false);loadVideos();loadSbook();
   {/* 12-01 재방문 지표: 방문한 날짜(최근 60일치)를 함께 적는다 */const d=new Date(),day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const vs=Array.isArray(S.me.visits)?S.me.visits.filter(x=>typeof x==='string'):[];
     const up={seen:Date.now()};if(vs[vs.length-1]!==day){up.visits=[...vs.filter(x=>x!==day),day].slice(-60);S.me.visits=up.visits}
     S.db.doc('members/'+id).update(up).catch(()=>{})}
@@ -6974,7 +7019,7 @@ async function evaluate(i,round){
     try{await S.db.doc('evals/'+S.id+'_'+key).set(clone(rec))}catch(e){try{errReport('첨삭 기록 덧쓰기 실패: '+(e&&e.code||'')+' '+(e&&e.message||''),'evaluate')}catch(x){}}
     try{await S.db.doc('essays/'+hid(it.book)+'_'+S.id).set({hid:hid(it.book),book:it.book,g:it.g,m:it.m,nick:S.me.nick,uid:S.id,question,text:String(ev.transcript).slice(0,6000),at})}catch(e){}
     S.progress.evalN=(S.progress.evalN||(S.progress.evalLog||[]).length)+1;
-    S.progress.evalLog=[...(S.progress.evalLog||[]),{at,key,title:it.book,m:it.g+' '+it.m,total,tags:(ev.tags||[]).map(String).slice(0,4),improve:(ev.improvements||[]).map(String).slice(0,3)}].slice(-10);
+    S.progress.evalLog=[...(S.progress.evalLog||[]),{at,key,title:it.book,m:it.g+' '+it.m,total,tags:(ev.tags||[]).map(String).slice(0,4),improve:(ev.improvements||[]).map(String).slice(0,3)}].slice(-10);chgSig(key,it);
     S.progress.evDone=Object.assign({},S.progress.evDone,{[key]:1});S.evals[key]=rec;saveProgress();S.essayBusy='';
     await loadMonthData(i);
     S.evalView={key,i};renderLayers();
@@ -7823,7 +7868,7 @@ async function oralEval(i){
     const log=(S.progress.oralLog||[]).filter(x=>x.key!==key||x.t2!=null);
     log.push({at,key,title:it.book,m:it.g+' '+it.m,total:rec.total,t1:rec.total,sc:rec.scores,tags:(ev.tags||[]).map(String).slice(0,4),improve:(ev.improvements||[]).map(String).slice(0,3)});
     S.progress.oralLog=log.slice(-100);
-    S.progress.orDone=Object.assign({},S.progress.orDone,{[key]:1});saveProgress();
+    S.progress.orDone=Object.assign({},S.progress.orDone,{[key]:1});chgSig(key,it);saveProgress();
     S.orals[key]=rec;S.oralBusy='';orOpen(S.id,key,1,i);toast('1차 말하기 평가가 끝났어요. 모범 답안을 따라 읽고 2차 도전을 해 봐요.');
   }catch(e){S.oralBusy='';orErr(e,'말하기 평가를 하지 못했어요. 잠시 뒤 다시 눌러 주세요.')}
 }
@@ -9238,6 +9283,8 @@ document.addEventListener('click',async e=>{
       try{await S.db.doc('config/course').delete();S.course=DEFAULT;S.source='기본 계획표';S.admin=null;toast('처음 계획표로 되돌렸어요.');render()}
       catch(err){toast('되돌리지 못했어요. 이 계정에 편집 권한이 있는지 확인해 주세요.')}
       break;
+    case 'chgyes':chgAnswer(d.key,true);break;
+    case 'chgno':chgAnswer(d.key,false);break;
     case 'stab':if(OREC&&d.v!=='oral')orStop();if(d.v!=='oral')orSayStop();S.sheetTab=d.v;if(d.v==='essay'&&S.sheet&&S.sheet.type==='month'&&qStale(S.sheet.i))genQs(S.sheet.i);renderLayers();break;
     case 'edugo':eduLoad(+d.i,d.f==='1');break;
     case 'prego':preLoad(+d.i,d.f==='1');break;
