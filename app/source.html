@@ -2873,6 +2873,9 @@ html .auth:has(form.loan) .lpocket{border-top:0!important;box-shadow:inset 0 .5p
 /* 배너의 나의 다짐: 한 줄, 말줄임 없음, 오늘의 한 문장과 같은 형광펜(색은 무작위) */
 html body div.vban2 .vbct p{display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;-webkit-line-clamp:unset}
 html body div.vban2 .vbct p span{background:linear-gradient(transparent 52%,var(--hl2,#FFE27A) 52%,var(--hl2,#FFE27A) 92%,transparent 92%);padding:0 3px}
+/* 12-06 사용자 지시: '나를 찾아서' 꿈 제목은 검정 반전이 아니라 형광펜. 색은 오늘의 한 문장·나의 다짐과 같은 무작위 두 색을 번갈아 */
+html body .vdtx b{background:linear-gradient(transparent 50%,var(--hl1,#FFE27A) 50%,var(--hl1,#FFE27A) 93%,transparent 93%);color:#1F1A16;font-weight:800;padding:0 3px;line-height:1.7}
+html body .vdi:nth-of-type(even) .vdtx b{background:linear-gradient(transparent 50%,var(--hl2,#FFC9D9) 50%,var(--hl2,#FFC9D9) 93%,transparent 93%)}
 /* 로그인 첫 화면의 개인정보처리방침 링크(개인정보 보호법 시행령 31조: 첫 화면 또는 연결 화면에 게재) */
 .auth .lpv{position:relative;z-index:2;display:block;width:max-content;margin:7px auto 0;font-size:10.5px;font-weight:700;color:rgba(255,246,232,.85);text-decoration:underline;text-underline-offset:2px;text-shadow:0 1px 3px rgba(20,14,8,.8)}
 .auth:has(form.loan):not(.played) .lpv{animation:pocketIn .5s ease .5s both}
