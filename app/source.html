@@ -448,6 +448,8 @@ section.dash .dl2 .bar{flex:1}
 .ortx{display:flex;flex-direction:column;gap:4px;font-size:13.5px}.ortx textarea{min-height:88px;font-size:15px;line-height:1.6}
 .orrec{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.orrec b{font-variant-numeric:tabular-nums;font-size:16px;min-width:96px}.orrec b.late{color:#C0392B}
 .ordot{width:12px;height:12px;border-radius:50%;background:#C0392B;animation:ordot 1s ease-in-out infinite}
+.orlv{display:flex;align-items:center;justify-content:center;gap:3px;height:36px;width:100%}.orlv i{display:block;width:5px;height:4px;border-radius:3px;background:var(--mint-d,#557257);transition:height .09s linear}
+.orlvx{margin:4px 0 0;font-size:13px;line-height:1.5;color:var(--muted);min-height:0}.orlvx.ok{color:var(--mint-d,#557257)}.orlvx.warn{color:#9A5B12}.orlvx.bad{color:#C0392B;font-weight:700}
 @keyframes ordot{50%{opacity:.25}}@media (prefers-reduced-motion:reduce){.ordot{animation:none}}
 .orbar{flex:1;min-width:120px;height:6px;border-radius:3px;background:rgba(62,47,38,.12);overflow:hidden}.orbar i{display:block;height:100%;width:0;background:#C0392B;transition:width .25s linear}
 .orlive{margin:0;min-height:44px;padding:8px 10px;border-radius:8px;background:rgba(194,154,75,.08);font-size:15px;line-height:1.6;color:var(--ink)}
@@ -714,6 +716,8 @@ div.vban2 .vbct small,div.vban2.empty .vbct p{display:none}div.vban2 .vbct b{fon
 .mcb h4{margin:0;text-align:center;font-size:16px;font-weight:700;line-height:22px;padding-top:2px;color:#1c7a3a;}
 .mcm{position:absolute;left:8px;right:8px;font-size:13.5px;line-height:17px;color:#1c7a3a;overflow-wrap:anywhere}
 .mcm b{font:700 10px/14px 'Noto Sans KR',sans-serif;background:#1c7a3a;color:#fff;border-radius:50%;display:inline-block;width:14px;height:14px;text-align:center;margin-right:3px;vertical-align:1px}
+.mcm.fxn{color:#B4470F}.mcm.fxn b,.bd.fxn{background:#C2500F;border-radius:3px}
+.mlg{position:absolute;left:0;right:0;top:25px;margin:0;display:flex;justify-content:center;gap:9px;font:700 10.5px/14px 'Noto Sans KR',sans-serif;color:#1c7a3a}.mlg span{display:inline-flex;align-items:center;gap:3px}.mlg i{width:9px;height:9px;border-radius:50%;background:#1c7a3a}.mlg .fxn{color:#B4470F}.mlg .fxn i{background:#C2500F;border-radius:2px}
 .mg200{position:absolute;left:0;width:44px;text-align:right;font:10px/10px 'Noto Sans KR',sans-serif;color:#888}
 .mtb{position:relative;margin:12px 23px 0;height:118px;border:1.6px solid #333;border-radius:18px;padding:8px 16px;color:#1c7a3a;font-size:15px;line-height:21px;overflow:hidden}
 .mtb.mtn{border:0;height:auto;margin-top:8px;text-align:right;font-size:13px;color:#888}
@@ -761,7 +765,9 @@ details.dye{border-bottom:1px solid var(--line);padding:9px 0}details.dye summar
 form.fsend{display:flex;flex-direction:row;gap:8px;align-items:center}.fsend input{flex:1;min-width:0}
 .fchips{display:flex;flex-wrap:wrap;gap:6px}
 .fstat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}.fstat b{display:block;font-size:20px;font-family:var(--f-disp,serif)}.fstat small{color:var(--muted);font-size:12px}
-.sc{display:grid;grid-template-columns:96px 1fr 80px;gap:8px;align-items:center;font-size:14px}.sc>span{font-size:13px;line-height:1.3;word-break:keep-all}.sc>b{white-space:nowrap}
+.sc{display:grid;grid-template-columns:96px 1fr minmax(80px,auto);gap:8px;align-items:center;font-size:14px}
+.scd{font-style:normal;font-size:11.5px;font-weight:700;margin-left:4px;color:#1c7a3a}.scd.dn{color:#C0392B}.scd.eq{color:var(--muted)}
+.scws{margin-top:8px;display:grid;gap:3px}.scw{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}.sc>span{font-size:13px;line-height:1.3;word-break:keep-all}.sc>b{white-space:nowrap}
 .ev-lv{margin:0 0 4px;font-size:13.5px;color:var(--muted)}.ev-lv b{color:var(--ink,#2B241F);font-size:16px}
 .sc .bar{margin:0;height:3px}
 details{border-top:1px solid var(--line);padding:8px 0}
@@ -6987,7 +6993,10 @@ const rbReach=sc=>Object.values(sc||{}).filter(v=>scv(v)>=63).length;
 const RB_LVTXT='영역마다 40~100 사이의 정수 점수를 1점 단위로 매긴다(단계 번호 1~5를 쓰지 않는다). 순서: ① 학생의 글·답에서 그 영역의 근거가 되는 대목을 찾는다. ② 아래 단계 설명 1~5와 견주어 단계를 정한다. 1 시작(핵심 요소가 대부분 보이지 않아 기초부터 지도가 필요), 2 발전(기대 수준에 가까워지는 중. 핵심 요소 일부가 빠지거나 약함), 3 도달(그 학년의 기대 수준에 도달. 성취기준이 요구하는 바를 해냄), 4 숙달(기대 수준을 안정적으로 충족하고 일부에서 넘어섬), 5 탁월(기대 수준을 뚜렷하게 넘어서 한 학년 위의 요구까지 충족). ③ 그 단계의 점수대 안에서 점수를 정한다. 시작 40~47, 발전 48~62, 도달 63~77, 숙달 78~92, 탁월 93~100. 점수대 가운데(발전 55, 도달 70, 숙달 85)가 그 단계 설명에 꼭 들어맞는 경우다. 그 단계의 요건을 겨우 채웠거나 일부가 흔들리면 가운데보다 3~7점 낮게, 요건을 넉넉히 채우고 윗단계 요건을 일부 보이면 3~7점 높게 준다. 근거 하나하나(구체적인 사례의 수, 작품 인용의 정확성, 분량, 문단·말의 짜임, 오류의 빈도)에 따라 1~2점씩 조정한다. 55·70·85 같은 가운데 값이나 5의 배수만 쓰지 않는다. 영역은 서로 따로 판단하고, 두 영역이 같은 점수가 되면 정말 같은 정도인지 다시 견주어 본다. 잘한 영역과 부족한 영역의 차이가 점수에 드러나야 한다. 학생을 격려하려고 점수를 올려 주지 않는다. 격려는 칭찬과 다음 단계 안내로 한다. 70점이 "그 학년에서 보통 이상 잘한" 기준이다.';
 /* 11-29 밤(사용자 지시: 세 학생이 65·65·67로 차이가 없음 → 기준 재점검): 글쓰기는 0.5 단위 수준을 받는다. 서버 rbLvH와 짝 */
 const ES_LVADD='분량·작품 인용·근거의 구체성처럼 글마다 실제로 다른 점을 점수에 그대로 반영한다. 문항이 요구한 요소(예: 근거 두 가지, 예상 반론과 답, 두 작품 비교)를 먼저 하나씩 확인한다. 빠진 요소는 관련 영역(주장과 근거·구성·생각의 깊이)에서 요소마다 5~8점 낮추고 scoreWhy의 minus에 무엇이 빠졌는지 밝힌다. 반대로 요구 요소를 채우지 못했더라도 논리가 뚜렷하게 정교하거나 자기만의 관점이 분명한 글은 그 강점을 해당 영역(주장과 근거·생각의 깊이)에서 평범한 글보다 5점 이상 높게 드러낸다. 서로 다른 글이 같은 총점이 되는 것은 드문 일이어야 한다.';
-const ES_MINOR='어문 규범에서 다음은 감점 근거로 쓰지 않는다: ① 공백이 두 칸 이상 이어진 것, ② 작품 제목을 「」 대신 다른 괄호나 따옴표로 쓴 것, ③ 마침표·쉼표 뒤 띄어쓰기를 빠뜨린 것. 이런 입력 실수는 종류마다 spelling에 1건으로만 묶어 가볍게 안내하고(여러 번 나와도 1건), marks에도 종류마다 한 번만 표시한다. 어문 규범 수준은 뜻 전달을 방해하는 맞춤법·띄어쓰기 오류가 얼마나 자주 나오는지로 정한다.';
+const ES_MINOR='[12-06 회원 점검 반영] 문장 부호와 표기 기호는 점수에 넣지 않는다. 다음은 어문 규범을 비롯한 어떤 영역에서도 감점 근거로 쓰지 않고, scoreWhy의 minus·improvements·tags·comment·teacher·cumulative에도 쓰지 않는다: ① 작품 제목에 낫표(「」·『』)를 쓰지 않았거나 다른 괄호·따옴표로 쓴 것, ② 마침표·쉼표·물음표·따옴표 같은 문장 부호를 빠뜨리거나 다르게 쓴 것, ③ 공백이 두 칸 이상 이어진 것, 마침표·쉼표 뒤 띄어쓰기를 빠뜨린 것 같은 입력 실수. 이런 것은 spelling에 종류마다 1건으로만 묶어 why를 "참고(점수와 무관): "으로 시작해 가볍게 안내하고(여러 번 나와도 1건), marks에는 표시하지 않는다. 어문 규범 점수는 뜻 전달을 방해하는 맞춤법·띄어쓰기 오류가 얼마나 자주 나오는지로만 정한다.';
+/* 12-06 회원 점검 반영: 말로 한 지적의 무게와 점수가 어긋나지 않게 한다 */
+const ES_FAIR='[지적과 점수의 일치] "가장 큰 약점", "중대한 감점", "꼭 고쳐야 할 점"처럼 무겁게 지적하는 것은 실제로 그 영역 점수를 크게 낮춘 이유일 때만 그렇게 쓴다(그 영역 scoreWhy의 minus 첫 줄에 같은 내용이 있어야 한다). 점수에 거의 영향을 주지 않은 것은 "더 좋아지려면" 정도로 가볍게 쓴다. improvements는 점수를 많이 깎은 순서로 쓴다.';
+
 const RB_ESD0=`① 작품 이해와 활용(배점 20): 문항이 묻는 바를 정확히 파악하고 책·영화 내용을 바르게 이해해 끌어왔는가.
   1 문항을 벗어났거나 작품 내용이 거의 없음 / 2 문항 일부에만 답함. 작품을 줄거리 수준으로 언급하거나 사실 오류 / 3 문항에 답함. 작품 내용을 바르게 이해하고 한 곳 이상 구체적으로 끌어옴 / 4 문항 요구를 빠짐없이 다룸. 두 작품 이상의 장면·인물을 정확히 들어 주장과 연결 / 5 문항의 숨은 쟁점까지 짚음. 작품들의 공통점과 차이를 스스로 해석해 논의의 재료로 씀
 ② 주장과 근거(배점 30): 주장이 분명한가. 근거가 타당하고 충분하며 구체적인가.
@@ -6996,8 +7005,8 @@ const RB_ESD0=`① 작품 이해와 활용(배점 20): 문항이 묻는 바를 �
   1 문단 구분 없이 떠오른 순서대로 / 2 처음·가운데·끝 가운데 하나가 빠지거나 한 문단에 여러 생각이 섞임 / 3 처음·가운데·끝을 갖추고 문단마다 중심 생각이 있음 / 4 문단 순서에 이유가 있고 접속 표현으로 자연스럽게 이어지며 결론이 본론에서 나옴 / 5 글 전체가 하나의 논리로 짜이고 비약이 없으며 분량 배분이 알맞음
 ④ 표현(배점 10): 문장의 정확성과 자연스러움, 알맞은 어휘, 주장하는 글에 맞는 어조.
   1 뜻이 통하지 않는 문장이 많고 말하듯 씀 / 2 주어·서술어 호응 오류나 지나치게 긴 문장이 잦고 같은 낱말을 되풀이 / 3 문장이 대체로 정확하고 문어체를 씀 / 4 문장이 간결·정확하고 뜻에 맞는 낱말을 고르며 단정과 유보를 구분 / 5 문장 길이와 짜임에 변화가 있고 읽는 이를 고려한 표현이 돋보임
-⑤ 어문 규범(배점 10): 맞춤법, 띄어쓰기, 문장 부호, 원고지 사용.
-  1 오류가 많아 읽기를 방해 / 2 같은 유형의 오류가 되풀이됨 / 3 오류가 가끔 있으나 읽기를 방해하지 않음 / 4 오류가 드물고 문장 부호·원고지 사용이 바름 / 5 오류가 거의 없음
+⑤ 어문 규범(배점 10): 맞춤법, 띄어쓰기(문장 부호·낫표 같은 표기 기호는 점수에 넣지 않고 참고로만 안내).
+  1 오류가 많아 읽기를 방해 / 2 같은 유형의 오류가 되풀이됨 / 3 오류가 가끔 있으나 읽기를 방해하지 않음 / 4 오류가 드묾 / 5 오류가 거의 없음
 ⑥ 생각의 깊이(배점 10): 다른 입장을 헤아렸는가, 자기 경험·사회와 연결했는가, 자기만의 관점이 있는가.
   1 답을 되풀이할 뿐 자기 생각이 없음 / 2 "좋다, 나쁘다" 수준의 판단에 머묾 / 3 자기 경험이나 주변 사례와 연결해 생각을 넓힘 / 4 자신과 다른 입장을 언급하고 그에 대한 생각을 밝힘 / 5 예상 반론을 들어 다시 반박하거나 문제를 새로운 관점에서 봄`;
 let RB_ESD=RB_ESD0;
@@ -7031,8 +7040,8 @@ function esFacts(text,g,label){const c=esCount(text);if(!c.n)return '';const L=e
 const esOldScale=e=>{const v=Object.values((e&&e.scores)||{}).map(Number);return v.length>0&&v.every(x=>[40,55,70,85,100].includes(x))};
 function esR2x(e1,text2,g){const old=esOldScale(e1);const keys=RB_ES.map(([k])=>k);const sc1=Object.fromEntries(keys.map(k=>[k,Number((e1.scores||{})[k])||0]));
   const zero=JSON.stringify(Object.fromEntries(keys.map(k=>[k,0]))),dz=JSON.stringify(Object.fromEntries(keys.map(k=>[k,{d:0,why:''}])));
-  return `\n\n[2차 평가 안내]\n이 글은 학생이 1차 첨삭과 모범 답안을 읽고 고쳐 쓴 2차 글이다. 1차에서 지적한 고칠 점: ${(e1.improvements||[]).join(' / ')}.\n1차 글:\n${String(e1.transcript||'').slice(0,2500)}${esFacts(e1.transcript,g,'1차 글')}${text2?esFacts(text2,g,'2차 글'):''}\n\n[2차 채점 방법: 1차와 같은 자로 잰다]\n① 기준 점수 base: ${old?`1차 점수(${JSON.stringify(sc1)})는 예전 5단계 방식이라 거칠다. 먼저 위 1차 글을 지금 기준(40~100 1점 단위, 문항 요구 요소 점검, 코드가 센 사실 반영)으로 영역마다 다시 매겨 base에 쓴다.`:`1차 영역 점수는 ${JSON.stringify(sc1)}이다. 이 값을 base에 그대로 옮겨 쓴다.`}\n② 2차 scores는 영역마다 base에서 출발한다. 1차 글과 2차 글을 나란히 비교해 delta에 {d:바뀐 점수(정수), why:근거 한 문장}을 쓰고, scores[영역]=base[영역]+d가 되게 한다.\n- 그 영역에서 달라진 것이 없으면 d는 0이다. 같은 글귀를 다시 읽고 다르게 매기지 않는다.\n- 나아졌으면 나아진 만큼만 올린다: 조금 2~4점, 뚜렷이 5~9점, 1차에 빠졌던 문항 요구 요소를 새로 갖추었으면 관련 영역 6~12점. why에 2차 글의 해당 표현을 짚는다.\n- 내리는 것은 2차 글에 새로 생긴 문제(새 오류, 지워진 근거, 줄어든 분량)가 있을 때만이고, why에 그 부분을 따옴표로 인용한다. 1차에도 있던 약점은 base에 이미 반영됐으므로 다시 깎지 않는다.\n- 1차 지적을 고치지 않은 것은 d를 0으로 두고 improvements에 다시 쓴다.\n③ 좋아진 부분은 구체적으로 크게 칭찬한다. progress에 1차 대비 변화를 2~3문장으로 쓴다. models는 빈 배열 []로 두고 모범 답안은 쓰지 않는다(9번은 무시).\n④ 출력 JSON에 "base":${zero}, "delta":${dz} 를 scores 앞에 넣는다.`}
-function esPromptOf(it,question,fmx,r2x,text,images,prev,prepTxt,facts){return `너는 대한민국 대치동에서 20년 넘게 고등학교 서·논술형 평가와 대학 논술의 기초를 지도해 온 최고의 논술 강사다. 중학생 제자의 논술 과제를 정성껏, 그러나 정확하게 첨삭하라. 칭찬은 구체적으로 하고, 지적은 숨기지 말고 이유와 고치는 방법까지 쓴다. 말투는 존댓말로 따뜻하되 단호하게 한다.\n\n[과제]\n- 학년: ${it.g}\n- 책: 「${it.book}」\n- 영화: ${mvQ(it)}\n- 이달의 주제: ${it.topic}\n- 논술 질문: ${question}${fmx}${r2x}\n\n[학생 글]\n${String(text||'').trim()?'직접 쓴 글:\n'+String(text).trim().replace(/[ \t\u3000]{2,}/g,' '):'직접 쓴 글: 없음'}${facts}\n${images?'첨부한 사진은 학생이 손으로 쓴 노트다. 사진 속 글을 판독해 학생의 글 전체를 transcript로 옮겨 적는다(직접 쓴 글이 있으면 함께 이어 붙인다). 오탈자나 맞춤법 오류는 고치지 말고 원문 그대로 옮긴다. 판독이 불확실한 글자는 [?]로 표시하고 unreadable에 적는다.':'transcript에는 직접 쓴 글을 그대로 넣는다.'}\n\n[최근 첨삭 기록(최대 5회)]\n${prev.length?prev.map(x=>`- ${x.m} 「${x.title}」 총점 ${x.total}, 약점: ${(x.tags||[]).join(', ')}, 개선 과제: ${(x.improve||[]).join(' / ')}`).join('\n'):'없음 (첫 첨삭)'}${prepTxt}\n\n[주제 일치 확인: 가장 먼저 한다]\n학생 글이 논술 질문이나 이달의 책·영화 주제와 전혀 상관없거나 질문과 동떨어진 동문서답이면(예: 질문과 무관한 일기, 낙서, 장난, 다른 주제의 글) 첨삭하지 말고 {"offTopic":true,"reason":"왜 주제와 맞지 않는지 학생에게 다정하게 1~2문장","transcript":""}만 출력한다. 질문에 부분적으로라도 답하거나 책·영화와 연결되는 글이면 offTopic이 아니다. 조금 부족해도 주제 안에 있으면 정상적으로 첨삭한다.\n\n[첨삭 기준]\n1. spelling: 오탈자, 맞춤법, 띄어쓰기. 최대 12개. 원문 그대로 orig, 올바른 표현 fix, 이유 why(짧게). ${ES_MINOR}\n2. sentences: 문장별 평가. 글의 앞부분부터 고르게 골라 최대 8개(잘 쓴 문장 2개 포함). 각각 orig(transcript에 있는 그대로의 한 문장), grade("잘함"|"보통"|"고침" 중 하나), why(왜 그렇게 평가했는지 한두 문장: 주어와 서술어 호응, 길이, 접속어, 근거의 분명함 등), fix(다시 쓴 문장. "잘함"이면 빈 문자열).\n3. paragraphs: 문단 구성(서론-본론-결론, 문단 나누기, 논리 흐름)을 3~5문장으로 평가. 그리고 paraReview: transcript의 문단마다 하나씩(최대 5개) {no(문단 번호), role(이 문단의 역할 한 구절), good(잘한 점 한 문장), problem(고칠 점 한 문장), rewrite(이 문단을 학생의 논지를 그대로 살려 더 논리적으로 다시 쓴 글. 원래 분량의 100~130%, 중학생이 쓸 수 있는 문체)}.\n4. scores: 아래 여섯 영역마다 점수를 매긴다. ${RB_LVTXT}\n${ES_LVADD}\n${RB_ESD}\n학년 기대 수준: ${ES_GRADE[RB_GN(it.g)]} 분량이 학년 권장 분량보다 많이 모자라면 구성과 주장과 근거에서 그만큼 반영한다.\n4-0. process: 쓰기 과정 지표. 점수에 넣지 않는다. 글이 아니라 [과제 준비 과정]을 보고 {"plan":"충실"|"부분"|"없음", "note":"쓰기 전에 주장·근거·맺음말 계획을 세웠고 글이 계획을 따랐는지 한 문장"}으로 쓴다. 자료가 거의 없으면 plan은 "없음"이다.\n4-1. scoreWhy: 여섯 영역 각각 왜 그 점수인지 {plus:[잘한 점 1~2개], minus:[한 단계 위로 가려면 고칠 점 1~2개]}로 쓴다. 각 요인은 학생 글에 실제로 나온 표현이나 구조를 짚어 한 문장(45자 안팎)으로 쓰고 점수와 어긋나지 않게 한다. minus에는 고치는 방법을 덧붙인다. 5(탁월)이면 minus에 더 다듬을 점을 쓴다. 둘 다 비워 두지 않는다.\n5. comment: 총평 3~4문장.\n5-1. praise: 이 학생의 글에서 실제로 잘한 부분(글 속 표현이나 생각을 구체적으로 짚어서)을 칭찬하고 앞으로도 계속 쓰도록 독려하는 따뜻한 멘트 3~4문장. 반드시 쓴다. 빈 문자열 금지.\n6. strengths: 잘한 점 3개. improvements: 고칠 점 3개(구체적인 방법 포함). 배점이 큰 영역(${rbTop(RB_ES)})의 과제를 앞에 둔다.\n7. tags: 이번 글의 대표 약점 유형 키워드 최대 4개(예: "근거 부족", "띄어쓰기", "문단 나누기", "긴 문장").\n8. cumulative: 최근 기록과 이번 글을 합쳐 반복되는 실수와 단점, 앞으로 개선할 사항을 4~6문장으로 쓴다. 기록이 없으면 첫 첨삭이라고 밝히고 이번 글의 우선 과제를 쓴다.\n9. models: 같은 질문에 대한 모범 답안 2편. 서로 다른 입장이나 구성으로 쓴다. 각각 {title, text}이고 text는 ${esLen(it.g)[0]}~${esLen(it.g)[1]}자(${it.g} 권장 분량). 중학생이 이해할 수 있되 최상위권 학생의 글처럼 논리가 분명해야 한다.\n10. marks: 학생 글을 원고지에 옮긴 뒤 그 위에 직접 쓰는 첨삭 표시. 최대 16개. 각각 find(transcript에 있는 그대로의 짧은 구절 2~10자. 글 전체에서 한 번만 나오는 구절이 좋다. 문장 전체를 쓰지 않는다), kind, fix, note. kind는 "delete"(빼도 되는 군더더기), "replace"(오탈자·맞춤법·어색한 표현을 fix로 고침), "insert"(find 앞에 fix를 넣음), "space"(띄어쓰기. fix에 올바른 띄어쓰기), "circle"(눈여겨볼 단어나 문장부호), "wave"(어색하거나 논리가 약한 부분. fix 없음), "good"(잘 쓴 표현), "note"(문단·문장 단위 지도) 중 하나. note는 여백에 쓰는 선생님의 짧은 한 줄 지도(20자 안팎, 이유나 방법). 글의 앞부분부터 끝까지 고르게 나눠 표시한다.\n11. teacher: 선생님 한마디. 구체적인 칭찬과 격려 한 문장과 가장 중요한 개선점 한두 문장, 총 3문장 이내.\n12. transcript는 문단이 바뀔 때 줄바꿈(\n)을 넣는다.\n\nJSON 객체 하나만 출력한다. 정상 첨삭 형식:\n{"offTopic":false,"praise":"","progress":"","transcript":"","unreadable":[],"scores":${JSON.stringify(Object.fromEntries(RB_ES.map(([k])=>[k,0])))},"process":{"plan":"부분","note":""},"scoreWhy":${JSON.stringify(Object.fromEntries(RB_ES.map(([k])=>[k,{plus:[""],minus:[""]}])))},"comment":"","spelling":[{"orig":"","fix":"","why":""}],"sentences":[{"orig":"","grade":"고침","why":"","fix":""}],"paragraphs":"","paraReview":[{"no":1,"role":"","good":"","problem":"","rewrite":""}],"strengths":[],"improvements":[],"tags":[],"cumulative":"","marks":[{"find":"","kind":"replace","fix":"","note":""}],"teacher":"","models":[{"title":"","text":""},{"title":"","text":""}]}`}
+  return `\n\n[2차 평가 안내]\n이 글은 학생이 1차 첨삭과 모범 답안을 읽고 고쳐 쓴 2차 글이다. 1차에서 지적한 고칠 점: ${(e1.improvements||[]).join(' / ')}.\n1차 글:\n${String(e1.transcript||'').slice(0,2500)}${esFacts(e1.transcript,g,'1차 글')}${text2?esFacts(text2,g,'2차 글'):''}\n\n[2차 채점 방법: 1차와 같은 자로 잰다]\n① 기준 점수 base: ${old?`1차 점수(${JSON.stringify(sc1)})는 예전 5단계 방식이라 거칠다. 먼저 위 1차 글을 지금 기준(40~100 1점 단위, 문항 요구 요소 점검, 코드가 센 사실 반영)으로 영역마다 다시 매겨 base에 쓴다.`:`1차 영역 점수는 ${JSON.stringify(sc1)}이다. 이 값을 base에 그대로 옮겨 쓴다.`}\n② 2차 scores는 영역마다 base에서 출발한다. 1차 글과 2차 글을 나란히 비교해 delta에 {d:바뀐 점수(정수), why:근거 한 문장}을 쓰고, scores[영역]=base[영역]+d가 되게 한다.\n- 그 영역에서 달라진 것이 없으면 d는 0이다. 같은 글귀를 다시 읽고 다르게 매기지 않는다.\n- 나아졌으면 나아진 만큼만 올린다: 조금 2~4점, 뚜렷이 5~9점, 1차에 빠졌던 문항 요구 요소를 새로 갖추었으면 관련 영역 6~12점. why에 2차 글의 해당 표현을 짚는다.\n- 내리는 것은 2차 글에 새로 생긴 문제(새 오류, 지워진 근거, 줄어든 분량)가 있을 때만이고, why에 그 부분을 따옴표로 인용한다. 1차에도 있던 약점은 base에 이미 반영됐으므로 다시 깎지 않는다.\n- 1차에서 지적한 고칠 점 가운데 앞에 놓인 것(가장 무겁게 지적한 것)을 2차 글이 실제로 고쳤으면, 그 지적이 깎았던 영역의 d는 6~12점으로 분명하게 올린다. 무겁게 지적해 놓고 고친 뒤에 1~2점만 올리지 않는다. 고친 정도가 부분적이면 3~5점으로 하고 why에 무엇이 아직 모자란지 쓴다.\n- 1차 지적을 고치지 않은 것은 d를 0으로 두고 improvements에 다시 쓴다.\n③ 좋아진 부분은 구체적으로 크게 칭찬한다. progress에 1차 대비 변화를 2~3문장으로 쓴다. models는 빈 배열 []로 두고 모범 답안은 쓰지 않는다(9번은 무시).\n④ 출력 JSON에 "base":${zero}, "delta":${dz} 를 scores 앞에 넣는다.`}
+function esPromptOf(it,question,fmx,r2x,text,images,prev,prepTxt,facts){return `너는 대한민국 대치동에서 20년 넘게 고등학교 서·논술형 평가와 대학 논술의 기초를 지도해 온 최고의 논술 강사다. 중학생 제자의 논술 과제를 정성껏, 그러나 정확하게 첨삭하라. 칭찬은 구체적으로 하고, 지적은 숨기지 말고 이유와 고치는 방법까지 쓴다. 말투는 존댓말로 따뜻하되 단호하게 한다.\n\n[과제]\n- 학년: ${it.g}\n- 책: 「${it.book}」\n- 영화: ${mvQ(it)}\n- 이달의 주제: ${it.topic}\n- 논술 질문: ${question}${fmx}${r2x}\n\n[학생 글]\n${String(text||'').trim()?'직접 쓴 글:\n'+String(text).trim().replace(/[ \t\u3000]{2,}/g,' '):'직접 쓴 글: 없음'}${facts}\n${images?'첨부한 사진은 학생이 손으로 쓴 노트다. 사진 속 글을 판독해 학생의 글 전체를 transcript로 옮겨 적는다(직접 쓴 글이 있으면 함께 이어 붙인다). 오탈자나 맞춤법 오류는 고치지 말고 원문 그대로 옮긴다. 판독이 불확실한 글자는 [?]로 표시하고 unreadable에 적는다.':'transcript에는 직접 쓴 글을 그대로 넣는다.'}\n\n[최근 첨삭 기록(최대 5회)]\n${prev.length?prev.map(x=>`- ${x.m} 「${x.title}」 총점 ${x.total}, 약점: ${(x.tags||[]).join(', ')}, 개선 과제: ${(x.improve||[]).join(' / ')}`).join('\n'):'없음 (첫 첨삭)'}${prepTxt}\n\n[주제 일치 확인: 가장 먼저 한다]\n학생 글이 논술 질문이나 이달의 책·영화 주제와 전혀 상관없거나 질문과 동떨어진 동문서답이면(예: 질문과 무관한 일기, 낙서, 장난, 다른 주제의 글) 첨삭하지 말고 {"offTopic":true,"reason":"왜 주제와 맞지 않는지 학생에게 다정하게 1~2문장","transcript":""}만 출력한다. 질문에 부분적으로라도 답하거나 책·영화와 연결되는 글이면 offTopic이 아니다. 조금 부족해도 주제 안에 있으면 정상적으로 첨삭한다.\n\n[첨삭 기준]\n1. spelling: 오탈자, 맞춤법, 띄어쓰기. 최대 12개. 원문 그대로 orig, 올바른 표현 fix, 이유 why(짧게). ${ES_MINOR}\n${ES_FAIR}\n2. sentences: 문장별 평가. 글의 앞부분부터 고르게 골라 최대 8개(잘 쓴 문장 2개 포함). 각각 orig(transcript에 있는 그대로의 한 문장), grade("잘함"|"보통"|"고침" 중 하나), why(왜 그렇게 평가했는지 한두 문장: 주어와 서술어 호응, 길이, 접속어, 근거의 분명함 등), fix(다시 쓴 문장. "잘함"이면 빈 문자열).\n3. paragraphs: 문단 구성(서론-본론-결론, 문단 나누기, 논리 흐름)을 3~5문장으로 평가. 그리고 paraReview: transcript의 문단마다 하나씩(최대 5개) {no(문단 번호), role(이 문단의 역할 한 구절), good(잘한 점 한 문장), problem(고칠 점 한 문장), rewrite(이 문단을 학생의 논지를 그대로 살려 더 논리적으로 다시 쓴 글. 원래 분량의 100~130%, 중학생이 쓸 수 있는 문체)}.\n4. scores: 아래 여섯 영역마다 점수를 매긴다. ${RB_LVTXT}\n${ES_LVADD}\n${RB_ESD}\n학년 기대 수준: ${ES_GRADE[RB_GN(it.g)]} 분량이 학년 권장 분량보다 많이 모자라면 구성과 주장과 근거에서 그만큼 반영한다.\n4-0. process: 쓰기 과정 지표. 점수에 넣지 않는다. 글이 아니라 [과제 준비 과정]을 보고 {"plan":"충실"|"부분"|"없음", "note":"쓰기 전에 주장·근거·맺음말 계획을 세웠고 글이 계획을 따랐는지 한 문장"}으로 쓴다. 자료가 거의 없으면 plan은 "없음"이다.\n4-1. scoreWhy: 여섯 영역 각각 왜 그 점수인지 {plus:[잘한 점 1~2개], minus:[한 단계 위로 가려면 고칠 점 1~2개]}로 쓴다. 각 요인은 학생 글에 실제로 나온 표현이나 구조를 짚어 한 문장(45자 안팎)으로 쓰고 점수와 어긋나지 않게 한다. minus에는 고치는 방법을 덧붙인다. 5(탁월)이면 minus에 더 다듬을 점을 쓴다. 둘 다 비워 두지 않는다.\n5. comment: 총평 3~4문장.\n5-1. praise: 이 학생의 글에서 실제로 잘한 부분(글 속 표현이나 생각을 구체적으로 짚어서)을 칭찬하고 앞으로도 계속 쓰도록 독려하는 따뜻한 멘트 3~4문장. 반드시 쓴다. 빈 문자열 금지.\n6. strengths: 잘한 점 3개. improvements: 고칠 점 3개(구체적인 방법 포함). 배점이 큰 영역(${rbTop(RB_ES)})의 과제를 앞에 둔다.\n7. tags: 이번 글의 대표 약점 유형 키워드 최대 4개(예: "근거 부족", "띄어쓰기", "문단 나누기", "긴 문장").\n8. cumulative: 최근 기록과 이번 글을 합쳐 반복되는 실수와 단점, 앞으로 개선할 사항을 4~6문장으로 쓴다. 기록이 없으면 첫 첨삭이라고 밝히고 이번 글의 우선 과제를 쓴다.\n9. models: 같은 질문에 대한 모범 답안 2편. 서로 다른 입장이나 구성으로 쓴다. 각각 {title, text}이고 text는 ${esLen(it.g)[0]}~${esLen(it.g)[1]}자(${it.g} 권장 분량). 중학생이 이해할 수 있되 최상위권 학생의 글처럼 논리가 분명해야 한다.\n10. marks: 학생 글을 원고지에 옮긴 뒤 그 위에 직접 쓰는 첨삭 표시. 최대 16개. 각각 find(transcript에 있는 그대로의 짧은 구절 2~10자. 글 전체에서 한 번만 나오는 구절이 좋다. 문장 전체를 쓰지 않는다), kind, fix, note. kind는 "delete"(빼도 되는 군더더기), "replace"(오탈자·맞춤법·어색한 표현을 fix로 고침), "insert"(find 앞에 fix를 넣음), "space"(띄어쓰기. fix에 올바른 띄어쓰기), "circle"(눈여겨볼 단어나 문장부호), "wave"(어색하거나 논리가 약한 부분. fix 없음), "good"(잘 쓴 표현), "note"(문단·문장 단위 지도) 중 하나. note는 여백에 쓰는 선생님의 짧은 한 줄 지도(20자 안팎, 이유나 방법). 글의 앞부분부터 끝까지 고르게 나눠 표시한다.\n11. teacher: 선생님 한마디. 구체적인 칭찬과 격려 한 문장과 가장 중요한 개선점 한두 문장, 총 3문장 이내.\n12. transcript는 문단이 바뀔 때 줄바꿈(\n)을 넣는다.\n\nJSON 객체 하나만 출력한다. 정상 첨삭 형식:\n{"offTopic":false,"praise":"","progress":"","transcript":"","unreadable":[],"scores":${JSON.stringify(Object.fromEntries(RB_ES.map(([k])=>[k,0])))},"process":{"plan":"부분","note":""},"scoreWhy":${JSON.stringify(Object.fromEntries(RB_ES.map(([k])=>[k,{plus:[""],minus:[""]}])))},"comment":"","spelling":[{"orig":"","fix":"","why":""}],"sentences":[{"orig":"","grade":"고침","why":"","fix":""}],"paragraphs":"","paraReview":[{"no":1,"role":"","good":"","problem":"","rewrite":""}],"strengths":[],"improvements":[],"tags":[],"cumulative":"","marks":[{"find":"","kind":"replace","fix":"","note":""}],"teacher":"","models":[{"title":"","text":""},{"title":"","text":""}]}`}
 async function evaluate(i,round){
   const r2=round===2;
   if(S.essayBusy||!S.sample)return;
@@ -7191,13 +7200,13 @@ function mnPage(ev,lines,marks,p,total,geo){
       if(si===0){
         const fx=m.fix&&['replace','insert','space','circle'].includes(K)?String(m.fix):'';
         if(fx){const lw=Math.max(w,fx.length*14);const lx=Math.max(0,Math.min(cols*cw-lw,x+w/2-lw/2));over+=`<span class="fx" style="left:${lx}px;top:${y}px;width:${lw}px">${esc(fx)}</span>`}
-        if(m.note){over+=`<b class="bd" style="left:${x+w-7}px;top:${y+sh-8}px">${m.n}</b>`;notes.push({n:m.n,y:y,t:String(m.note)})}
+        if(m.note){const gd=K==='good';over+=`<b class="bd${gd?'':' fxn'}" style="left:${x+w-7}px;top:${y+sh-8}px">${m.n}</b>`;notes.push({n:m.n,y:y,t:String(m.note),gd})}
       }
     });
   });
-  let bottom=24;
+  let bottom=42;
   const cm=notes.sort((a,b)=>a.y-b.y).map(nt=>{const h=Math.ceil(nt.t.length/11)*17+4;const y=Math.max(nt.y,bottom+2);bottom=y+h;
-    return `<div class="mcm" style="top:${y}px"><b>${nt.n}</b>${esc(nt.t)}</div>`}).join('');
+    return `<div class="mcm${nt.gd?'':' fxn'}" style="top:${y}px" title="${nt.gd?'잘한 점':'고칠 점'}"><b>${nt.n}</b>${esc(nt.t)}</div>`}).join('');
   const last=p===total-1;const sc=ev.scores||{};
   const box=last?`<div class="mtb"><u>선생님 한마디</u><br>${esc(ev.teacher||ev.comment||'')}<div class="msc">총점 ${esc(ev.total)} / 100${Object.keys(sc).map(k=>` · ${esc(k)} ${scv(sc[k])}`).join('')}</div></div>`
     :`<div class="mtb mtn">다음 장에 이어집니다 ▸</div>`;
@@ -7210,7 +7219,7 @@ function mnPage(ev,lines,marks,p,total,geo){
     <div class="mq"><i>글쓰기 질문</i><p style="font-size:${geo.fs}px">${qShowHTML(ev)}</p></div></div>
     <div class="mbody" style="height:${rows*RH}px">${g200}
       <div class="mgrid" style="left:${GL}px;top:0;width:${cols*cw+1}px;height:${rows*RH}px">${cells}${over}</div>
-      <div class="mcb" style="left:${GL+cols*cw+11}px;top:0;width:${794-23-(GL+cols*cw+11)}px;height:${rows*RH}px"><h4>첨삭 지도</h4>${cm}</div></div>${box}</div>`;
+      <div class="mcb" style="left:${GL+cols*cw+11}px;top:0;width:${794-23-(GL+cols*cw+11)}px;height:${rows*RH}px"><h4>첨삭 지도</h4><p class="mlg"><span><i></i>잘한 점</span><span class="fxn"><i></i>고칠 점</span></p>${cm}</div></div>${box}</div>`;
 }
 function fitMn(){document.querySelectorAll('.mnw').forEach(w=>{const p=w.firstElementChild;if(p)p.style.zoom=Math.max(w.clientWidth/794,innerWidth<720?.4:.72)})}
 window.addEventListener('resize',fitMn);
@@ -7415,14 +7424,19 @@ function evalHTML(){
   /* 12-06: 2차 기록에 같은 기준으로 다시 매긴 1차 총점(baseTotal)이 있으면 그것과 비교한다 */
   const t1=r2?(ev.baseTotal!=null&&Number(ev.baseTotal)!==Number(ev.firstTotal)?Number(ev.baseTotal):Number(ev.firstTotal)):0;const t1re=r2&&t1!==Number(ev.firstTotal);
   const df=r2?Number(ev.total)-t1:0;
+  /* 12-06 회원 점검: 2차는 영역마다 1차 대비 증감과 이유를 보여 준다. 같은 기준으로 다시 잰 1차(base)가 있으면 그것과, 없으면 1차 기록의 영역 점수와 견준다 */
+  const b1=r2?(ev.base&&typeof ev.base==='object'?ev.base:((S.evals[v.key]||{}).scores||null)):null;
+  const dOf=k=>{if(!b1||b1[k]==null)return null;const a=scv(b1[k]),b=scv(sc[k]);return isFinite(a)&&isFinite(b)?Math.round(b-a):null};
+  const dTag=k=>{const d=dOf(k);return d==null?'':` <em class="scd ${d>0?'up':d<0?'dn':'eq'}">${d>0?'▲'+d:d<0?'▼'+Math.abs(d):'–'}</em>`};
+  const dWhy=k=>{const d=dOf(k),w=ev.delta&&ev.delta[k]&&ev.delta[k].why;return d&&w?`<p class="scw">${esc(k)} ${d>0?'▲'+d:'▼'+Math.abs(d)} · ${esc(w)}</p>`:''};
   return `<div class="panel ev pk"><div class="ph"><h2><span class="hl">${esc(ev.g)} ${esc(ev.m)} 글쓰기 ${r2?'2차 ':''}첨삭</span><br><small style="font-size:14px;font-weight:400;color:var(--muted)">「${esc(ev.title)}」 · ${new Date(ev.at).toLocaleDateString('ko-KR')}</small></h2><button class="x" data-act="close2" aria-label="닫기">${IC.x}</button></div>${v.ex?exBanner():''}
   <div class="ev-sum"><div class="ev-s1">
       ${ev.rb?`<p class="ev-lv"><b>${rbReach(sc)}</b>/${Object.keys(sc).length}개 영역이 학년 기대 수준(도달)에 닿았어요${ev.process?` · 쓰기 과정: 계획 ${esc(ev.process.plan)}`:''}</p>`:''}<p class="tot">${esc(ev.total)}<small> / 100</small>${r2?` <span class="ev-df ${df>=0?'up':'dn'}">1차 ${esc(t1)} → ${esc(ev.total)} ${df>=0?'▲':'▼'}${Math.abs(df)}</span>`:''}</p>${t1re?`<p class="hint">1차 글은 처음에 예전 채점 방식으로 ${esc(ev.firstTotal)}점이었어요. 2차와 같은 기준으로 다시 재면 ${esc(t1)}점이라, 이 점수와 비교했어요.</p>`:''}
-      ${Object.keys(sc).map(k=>`<div class="sc"><span>${esc(k)}</span><div class="bar"><i style="width:${Math.max(0,Math.min(100,scv(sc[k])))}%"></i></div><b>${scv(sc[k])}${grd(sc[k])?` <small>${grd(sc[k])}</small>`:''}</b></div>`).join('')}</div>
+      ${Object.keys(sc).map(k=>`<div class="sc"><span>${esc(k)}</span><div class="bar"><i style="width:${Math.max(0,Math.min(100,scv(sc[k])))}%"></i></div><b>${scv(sc[k])}${grd(sc[k])?` <small>${grd(sc[k])}</small>`:''}${dTag(k)}</b></div>`).join('')}${r2&&b1?`<div class="scws"><small class="hint">▲▼는 1차와 견준 영역별 변화예요.</small>${Object.keys(sc).map(dWhy).join('')}</div>`:''}</div>
     <div class="ev-s2">${ev.praise?`<div class="praise"><b>칭찬과 응원</b><p>${hk(ev.praise)}</p></div>`:''}${r2&&ev.progress?`<p class="ev-prog">${hk(ev.progress)}</p>`:''}${PX.html(ev)}${ev.teacher?`<blockquote class="ev-t">${hk(ev.teacher)}</blockquote>`:''}</div></div>
   ${v.ex?`<div class="ev-act"><button class="btn ghost" data-act="exor">말하기 평가 샘플도 보기</button><small class="hint">글을 제출하면 이런 첨삭을 받아요. 2차(다시 쓰기) 점수는 3일 뒤 고쳐 쓰면 받을 수 있어요.</small></div>`:`<div class="ev-act"><button class="btn ghost" data-act="pdf" ${S.downloads?'':'disabled'}>PDF로 저장</button>${r2?`<button class="btn ghost" data-act="vieweval" data-i="${v.i}">1차 첨삭 보기</button>`:rwBtn(v.i,ev,rwLeft(ev)?'다시 쓰기':'고쳐 쓰고 2차 점수 받기',rwLeft(ev)?'ghost':'')}${!r2&&S.evals2[v.key]?`<button class="btn ghost" data-act="viewe2" data-i="${v.i}">2차 첨삭 보기</button>`:''}
     ${!r2&&rwLeft(ev)?`<small class="hint">${esc(rwHint(ev))}</small>`:''}${S.downloads?'':'<small class="hint">이 화면에서는 PDF 저장을 쓸 수 없어요.</small>'}</div>`}
-  ${D('원고지 첨삭',`<p class="evq">${qShowHTML(ev)}</p>${ev.writeSec||ev.asked!=null?`<p class="hint">${ev.asked!=null?'쓰기 전 질문 '+ev.asked+'개 · 계획 작성 · ':''}쓴 시간 ${ev.writeSec?fmtSw(ev.writeSec):'기록 없음'}</p>`:''}<p class="hint">파란색은 고친 곳, 초록색은 선생님 메모예요. 손가락으로 크게 볼 수 있어요.</p>${mnSheets(ev).map(h=>`<div class="mnw">${h}</div>`).join('')}`,'',innerWidth>=720)}
+  ${D('원고지 첨삭',`<p class="evq">${qShowHTML(ev)}</p>${ev.writeSec||ev.asked!=null?`<p class="hint">${ev.asked!=null?'쓰기 전 질문 '+ev.asked+'개 · 계획 작성 · ':''}쓴 시간 ${ev.writeSec?fmtSw(ev.writeSec):'기록 없음'}</p>`:''}<p class="hint">파란색은 고친 곳이에요. 선생님 메모는 초록색 동그라미가 잘한 점, 주황색 네모가 고칠 점이에요. 손가락으로 크게 볼 수 있어요.</p>${mnSheets(ev).map(h=>`<div class="mnw">${h}</div>`).join('')}`,'',innerWidth>=720)}
   ${D('점수 이유',`${ev.comment?`<p>${hk(ev.comment)}</p>`:''}${why||'<p class="hint">항목별 이유가 없어요.</p>'}`)}
   ${D('맞춤법',pr(ev.spelling),cnt(ev.spelling))}
   ${D('문장 고치기',sr(ev.sentences),cnt(ev.sentences))}
@@ -7447,6 +7461,7 @@ function pdfBlocks(ev){
   add(`<table>${Object.keys(sc).map(k=>`<tr><td style="width:30%">${esc(k)}${ev.rb&&rbW(RB_ES,k)?` <small style="color:#777">(배점 ${rbW(RB_ES,k)})</small>`:''}</td><td>${grd(sc[k])?grd(sc[k])+' · ':''}${scv(sc[k])}%</td></tr>`).join('')}</table>`);
   if(Object.keys(sc).some(k=>swList(ev,k))){H('항목별 점수 이유');Object.keys(sc).forEach(k=>{const w=swList(ev,k);if(!w)return;add(`<p><b>${esc(k)} ${scv(sc[k])}점</b></p><ul>${w.plus.map(x=>`<li><b style="color:#2f6b3a">＋ 가점</b> ${esc(x)}</li>`).join('')}${w.minus.map(x=>`<li><b style="color:#a04a1a">－ 감점</b> ${esc(x)}</li>`).join('')}</ul>`)})}
   if(ev.round===2)add(`<p><b>1차 ${esc(ev.baseTotal!=null?ev.baseTotal:ev.firstTotal)}점${ev.baseTotal!=null&&Number(ev.baseTotal)!==Number(ev.firstTotal)?'(같은 기준으로 다시 잼)':''} → 2차 ${esc(ev.total)}점</b>${ev.progress?'<br>'+esc(ev.progress):''}</p>`);
+  if(ev.round===2&&ev.base&&ev.scores){const ds=Object.keys(ev.scores).map(k=>{const d=Math.round(Number(ev.scores[k])-Number(ev.base[k]));return isFinite(d)?`${k} ${d>0?'▲'+d:d<0?'▼'+Math.abs(d):'–'}`:''}).filter(Boolean);if(ds.length)add(`<p style="font-size:13px;color:#555">영역별 변화(1차 대비): ${esc(ds.join(' · '))}</p>`)}
   paras(ev.comment).forEach(t=>add(`<p>${esc(t)}</p>`));
   if(ev.praise)add(`<p style="background:#EEF5EC;border-left:4px solid #557257;padding:8px 12px"><b>칭찬과 응원</b><br>${esc(ev.praise)}</p>`);
   H('오탈자와 맞춤법');
@@ -7657,6 +7672,11 @@ async function orStart(i,n,mode,retry){
   const qt=mode==='s'?String(E1.answers[n].model||''):mode===2?String(E1.answers[n].q||''):q.shown[n];
   const R={i,key,n,mode,q:qt,max:OR_MAXS[mode],stream,rec,chunks:[],done:[],cur:[],interim:'',t0:Date.now(),mime:rec.mimeType||mime||'audio/webm',sr:null,stop:false,retry};
   rec.ondataavailable=e=>{if(e.data&&e.data.size)R.chunks.push(e.data)};
+  /* 12-06 회원 점검: 마이크에 소리가 들어오는지 막대로 보여 준다. 막대는 움직이는데 글자가 안 나오면 음성 인식 문제, 막대가 안 움직이면 마이크 문제 */
+  try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=new AC();const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(stream).connect(an);
+    const buf=new Uint8Array(an.fftSize);R.ac=ac;R.hist=Array(18).fill(0);R.loud=0;R.peak=0;
+    R.lvT=setInterval(()=>{if(R.stop)return;try{if(ac.state==='suspended')ac.resume()}catch(e){}an.getByteTimeDomainData(buf);let q=0;for(let k=0;k<buf.length;k++){const x=(buf[k]-128)/128;q+=x*x}
+      const lv=Math.min(1,Math.sqrt(q/buf.length)*5);R.hist.push(lv);R.hist.shift();R.peak=Math.max(R.peak,lv);if(lv>.12)R.loud++;orLevel()},90)}}catch(e){}
   /* 마이크가 저절로 끊기면(다른 앱·음성 인식이 마이크를 가져감) 빈 답으로 저장하지 않고 다시 시도한다 */
   const lost=()=>{if(!R.stop){R.lost=true;orStop()}};
   rec.onstop=()=>{if(!R.stop)lost();else orFinish(R)};
@@ -7671,6 +7691,16 @@ async function orStart(i,n,mode,retry){
   OREC=R;if(retry)setTimeout(srGo,700);else srGo();R.timer=setInterval(()=>{if((Date.now()-R.t0)/1000>=R.max){orStop();toast(R.max/60+'분이 지나 녹음을 마쳤어요.')}else orLive()},250);
   renderLayers();
 }
+function orLevel(){
+  const R=OREC;if(!R||!R.hist)return;const el=$('#or-lv');
+  if(el){const b=el.children;for(let k=0;k<b.length;k++)b[k].style.height=Math.round(4+(R.hist[k]||0)*30)+'px'}
+  const dx=$('#or-dx');if(!dx)return;const s=(Date.now()-R.t0)/1000;const tx=(orSRText(R)+' '+R.interim).trim();
+  let m='',c='';
+  if(s>=4&&R.peak<.06){m='마이크에 소리가 들어오지 않아요. 주소창 옆 자물쇠에서 마이크 허용을 확인하고, 다른 앱·탭이 마이크를 쓰고 있지 않은지, 이어폰 마이크가 아닌지 봐 주세요.';c='bad'}
+  else if(R.loud>=40&&!tx&&R.sr){m=R.mode==='s'?'목소리는 잘 들어오고 있어요. 글자로 바뀌지 않는 건 음성 인식 문제예요. 걱정 말고 모범 답안을 끝까지 읽으면 읽은 시간으로 확인해요.':'목소리는 잘 들어오고 있어요. 글자로 바뀌지 않는 건 음성 인식 문제예요. 녹음은 되고 있으니 끝까지 말한 뒤 내용을 직접 적어 주세요.';c='warn'}
+  else if(R.loud>=6){m='목소리가 들어오고 있어요.';c='ok'}
+  if(dx.dataset.m!==m){dx.dataset.m=m;dx.textContent=m;dx.className='orlvx '+c}
+}
 function orLive(){
   const R=OREC;if(!R)return;const s=Math.min(R.max,(Date.now()-R.t0)/1000);
   const t=$('#or-t'),b=$('#or-b'),l=$('#or-live');
@@ -7679,6 +7709,7 @@ function orLive(){
 }
 function orStop(discard){
   const R=OREC;if(!R||R.stop)return;R.stop=true;R.discard=!!discard;clearInterval(R.timer);R.sec=Math.min(R.max,Math.round((Date.now()-R.t0)/1000));
+  clearInterval(R.lvT);try{R.ac&&R.ac.close()}catch(e){}
   R.srDone=new Promise(res=>{R.srWait=res;setTimeout(res,R.lost?300:1500)});
   if(R.sr){try{R.sr.stop()}catch(e){R.srWait()}}else R.srWait();
   try{R.rec.state!=='inactive'?R.rec.stop():orFinish(R)}catch(e){orFinish(R)}
@@ -7770,7 +7801,7 @@ function oralHTML(i){
   return wrap('r1',oralR1HTML(i));
 }
 function orRecBox(R){const t=R.mode==='s'?'따라 읽는 중':R.mode===2?'다시 대답하는 중':'대답하는 중';
-  return `<div class="orrec" role="status"><div class="orrech"><span class="ordot" aria-hidden="true"></span><b>${t}</b>${R.retry>0?'<span class="orpill">마이크 다시 연결됨</span>':''}</div><b id="or-t">${R.stop?'저장하는 중…':'0:00 / '+orMS(R.max)}</b><div class="orbar"><i id="or-b"></i></div><button class="btn orbig" data-act="orstop" ${R.stop?'disabled':''}>다 말했어요</button></div><p class="orlive" id="or-live" aria-live="polite"></p>`}
+  return `<div class="orrec" role="status"><div class="orrech"><span class="ordot" aria-hidden="true"></span><b>${t}</b>${R.retry>0?'<span class="orpill">마이크 다시 연결됨</span>':''}</div><b id="or-t">${R.stop?'저장하는 중…':'0:00 / '+orMS(R.max)}</b><div class="orbar"><i id="or-b"></i></div>${R.hist&&!R.stop?`<div class="orlv" id="or-lv" aria-hidden="true">${'<i></i>'.repeat(18)}</div>`:''}<button class="btn orbig" data-act="orstop" ${R.stop?'disabled':''}>다 말했어요</button></div>${R.hist&&!R.stop?'<p class="orlvx" id="or-dx" aria-live="polite"></p>':''}<p class="orlive" id="or-live" aria-live="polite"></p>`}
 function orTxBox(i,n,a,mode){const e=!String(a.text||'').trim();return `<label class="ortx${e?' need':''}">${mode===2?'다시 한 말 확인하기':'내가 한 말 확인하기'} <small class="hint">${a.raw?'잘못 알아들은 낱말만 고쳐요':'들어 보면서 말한 그대로 적어 주세요'}</small><textarea data-ortx="${n}" data-m="${mode}" data-i="${i}" rows="3" placeholder="말한 내용을 그대로 적어 주세요">${esc(a.text||'')}</textarea></label>`}
 /* ---------- 질문을 AI 목소리로 읽어 주기 (브라우저 음성 합성) · 처음 듣기 + 다시 듣기 1회 ---------- */
 const OR_TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
@@ -7884,7 +7915,7 @@ function oralR2HTML(i){
       Rt=recS?orRecBox(OREC):pend?'<div class="orbusy sm" role="status"><span class="orspin" aria-hidden="true"></span><b>정확도를 확인하는 중이에요…</b></div>'
         :`${fail?`<div class="orfail" role="alert">${fail.acc!=null?`<b>${fail.acc}% 같았어요 — ${fail.need}%가 넘어야 해요.</b> 모범 답안을 보며 천천히 다시 읽어 봐요.`:'<b>모범 답안을 끝까지 소리 내어 읽어 주세요.</b>'}
             ${fail.empty||fail.tries>=2?`<p class="ormic">말한 글자가 잘 나오지 않으면 확인해 보세요: ① 주소창 옆 자물쇠에서 마이크 '허용' ② 다른 앱·탭이 마이크를 쓰고 있지 않은지 ③ 이어폰 마이크라면 빼고 휴대폰 마이크로 ④ 조용한 곳에서 휴대폰을 입 가까이</p>`:''}
-            ${fail.tries>=fail.skipAt?`<p class="ormic">${fail.tries}번 시도했어요. 마이크나 음성 인식 문제로 계속 안 되면 이 질문의 따라 읽기를 건너뛸 수 있어요. 건너뛴 기록은 리포트에 표시돼요.</p><button class="btn ghost small" data-act="orshskip" data-i="${i}" data-n="${n}" ${OREC||evb?'disabled':''}>따라 읽기 건너뛰기</button>`:''}</div>`:''}
+            ${fail.tries>=fail.skipAt?`<p class="ormic">${fail.empty&&fail.tries<3?'말한 글자가 하나도 받아 적히지 않았어요. 음성 인식이 안 되는 기기라면':fail.tries+'번 시도했어요. 마이크나 음성 인식 문제로 계속 안 되면'} 이 질문의 따라 읽기를 건너뛸 수 있어요. 건너뛴 기록은 리포트에 표시돼요.</p><button class="btn ghost small" data-act="orshskip" data-i="${i}" data-n="${n}" ${OREC||evb?'disabled':''}>따라 읽기 건너뛰기</button>`:''}</div>`:''}
           <div class="orsv"><button class="btn orbig" data-act="orrec" data-i="${i}" data-n="${n}" data-m="s" ${OREC||evb?'disabled':''}>${OR_MIC}따라 읽기 시작</button><small class="hint">또박또박 소리 내어 읽어요 · 50% 넘게 같으면 통과 · 최대 3분</small></div>`;
     }else{
       L=`<div class="orsv orline"><span class="tagk">따라 읽기 ${sh.skip?'건너뜀':sh.acc!=null?sh.acc+'% ✓':orMS(sh.sec)+' ✓'}</span>${sh.audio?orPB(orAud(S.id,key,n,'s'),'들어 보기'):''}</div>

@@ -179,7 +179,7 @@ const checkN = (n: unknown) => { const v = Number(n); if (!Number.isInteger(v) |
 const str = (v: unknown, max: number) => String(v ?? '').slice(0, max);
 const arr = (v: unknown) => (Array.isArray(v) ? v : []);
 const SKIP_TRIES = 3;   // 따라 읽기 건너뛰기를 보여 주는 실패 횟수 (11-30)
-type St = { uid: string; key: string; st: number[]; sh: (Record<string, unknown> | null)[]; ans2: (Record<string, unknown> | null)[]; tries: number[]; think: number; thinkMin?: number; at: number };
+type St = { uid: string; key: string; st: number[]; sh: (Record<string, unknown> | null)[]; ans2: (Record<string, unknown> | null)[]; tries: number[]; emp?: number[]; think: number; thinkMin?: number; at: number };
 
 async function loadState(io: OralIO, uid: string, key: string) {
   const p = `oralst/${uid}_${key}`;
@@ -252,8 +252,10 @@ export async function oralOp(op: string, uid: string, b: Record<string, unknown>
     if (clean(text)) { acc = lcs(clean(M), clean(text)) / Math.max(1, clean(M).length); ok = acc >= ORAL.TS; }
     else ok = sec >= ORAL.TS * (clean(M).length / (ORAL.CSTAR / 60)); // 음성 인식이 없으면 예상 낭독 시간의 비율로 판단
     s.tries[n] = (s.tries[n] ?? 0) + 1;
+    // 12-06 회원 점검: 받아 적은 글자가 전혀 없는 시도(음성 인식 불가)는 따로 세어, 한 번만 실패해도 건너뛸 수 있게 한다
+    if (!clean(text)) { const e = s.emp ?? [0, 0, 0]; e[n] = (e[n] ?? 0) + 1; s.emp = e; }
     const accP = acc == null ? null : Math.round(acc * 100);
-    if (!ok) { await saveState(io, uid, key, s, row); return { ok: false, acc: accP, need: Math.round(ORAL.TS * 100), tries: s.tries[n], skipAt: SKIP_TRIES }; }
+    if (!ok) { await saveState(io, uid, key, s, row); return { ok: false, acc: accP, need: Math.round(ORAL.TS * 100), tries: s.tries[n], skipAt: (s.emp?.[n] ?? 0) > 0 ? 1 : SKIP_TRIES }; }
     const at = Date.now();
     s.sh[n] = { at, acc: accP, sec, text, raw, mime: str(b.mime, 60), audio: !!b.audio, q: M.slice(0, 1200) };
     s.st[n] = 3;
@@ -266,7 +268,7 @@ export async function oralOp(op: string, uid: string, b: Record<string, unknown>
     // 정상 흐름(일치도 τs 관문)은 그대로이고, 건너뛴 질문은 skip 표시와 함께 기록돼 부모 리포트에 나온다. 숙고 잠금은 똑같이 시작한다
     const n = checkN(b.n);
     if (s.st[n] !== 2) fail('bad_state', '따라 읽기 차례가 아니에요.', 409);
-    if ((s.tries[n] ?? 0) < SKIP_TRIES) fail('bad_state', `따라 읽기를 ${SKIP_TRIES}번 시도한 뒤에 건너뛸 수 있어요.`, 409);
+    if ((s.tries[n] ?? 0) < SKIP_TRIES && !((s.emp?.[n] ?? 0) > 0)) fail('bad_state', `따라 읽기를 ${SKIP_TRIES}번 시도한 뒤에 건너뛸 수 있어요.`, 409);
     const at = Date.now();
     s.sh[n] = { at, acc: null, sec: 0, text: '', raw: '', skip: true, tries: s.tries[n], q: String(A1[n]?.model ?? '').slice(0, 1200) };
     s.st[n] = 3;

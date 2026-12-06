@@ -14,7 +14,7 @@ const tryOp = async (op: string, b: Record<string, unknown>) => { try { return {
 ok('시도 전 건너뛰기 거부', (await tryOp('oral.shadowSkip', { n: 0 })).e === 'bad_state');
 for (let k = 0; k < 2; k++) await tryOp('oral.shadow', { n: 0, text: '전혀 다른 말 오늘 날씨가 좋네요 점심은 김밥', sec: 5 });
 ok('2번 실패 뒤에도 거부', (await tryOp('oral.shadowSkip', { n: 0 })).e === 'bad_state');
-const f3 = await tryOp('oral.shadow', { n: 0, text: '', sec: 1 });
+const f3 = await tryOp('oral.shadow', { n: 0, text: '김밥 김밥 김밥 날씨 날씨', sec: 1 });
 ok('3번째 실패는 횟수 알려 줌', f3.r?.ok === false && f3.r?.tries === 3 && f3.r?.skipAt === 3, f3);
 const sk = await tryOp('oral.shadowSkip', { n: 0 });
 ok('3번 실패 뒤 건너뛰기', sk.r?.ok === true && sk.r?.skip === true && typeof sk.r?.at === 'number', sk);
@@ -26,4 +26,9 @@ const tk = await tryOp('oral.thinkDone', { n: 0 });
 ok('건너뛰어도 최소 생각 시간 잠금 유지', tk.e === 'think_lock', tk);
 const good = await tryOp('oral.shadow', { n: 1, text: M, sec: 20 });
 ok('정상 따라 읽기는 그대로 통과', good.r?.ok === true && (good.r?.acc as number) >= 50, good);
+// 12-06: 받아 적은 글자가 전혀 없으면(음성 인식 불가) 한 번 실패한 뒤 바로 건너뛸 수 있다
+const e1 = await tryOp('oral.shadow', { n: 2, text: '', sec: 1 });
+ok('글자 없는 실패는 skipAt 1', e1.r?.ok === false && e1.r?.tries === 1 && e1.r?.skipAt === 1, e1);
+const sk2 = await tryOp('oral.shadowSkip', { n: 2 });
+ok('글자 없는 실패 1번 뒤 건너뛰기', sk2.r?.ok === true && sk2.r?.skip === true, sk2);
 console.log(`${pass}/${all}`); if (pass !== all) Deno.exit(1);
