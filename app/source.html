@@ -276,7 +276,7 @@ main{padding:16px 0 40px}
 .shelf{display:block;height:6px;margin:0 calc(var(--gap)/-2) 8px;background:linear-gradient(#C9A77C,#A6835A);box-shadow:0 4px 6px -3px rgba(62,47,38,.45)}
 .phd{display:flex;flex-direction:column;align-items:center;gap:5px;color:rgba(43,36,31,.66);font-size:11.5px;font-weight:500;padding:0 8px;text-align:center}
 .cv.done .stk{z-index:1;position:absolute;right:6px;bottom:6px;width:18px;height:18px;border-radius:50%;background:var(--mint-d);box-shadow:0 0 0 1.5px var(--paper)}
-.cv.done .ytm{z-index:2;position:absolute;right:6px;bottom:6px;width:30px;height:21px;border-radius:6px;background:#FF0000;box-shadow:0 0 0 1.5px var(--paper),0 2px 5px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto}
+.cv .ytm{z-index:2;position:absolute;right:6px;bottom:6px;width:30px;height:21px;border-radius:6px;background:#FF0000;box-shadow:0 0 0 1.5px var(--paper),0 2px 5px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto}
 .ytm{display:block;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .ytm::after{content:"";position:absolute;left:12px;top:5.5px;border-style:solid;border-width:5px 0 5px 8.5px;border-color:transparent transparent transparent #fff}
 .vdr{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin:8px 0}
@@ -4693,7 +4693,7 @@ function coverHTML(i){
   const done=!!S.progress.done[ik(i,k)];
   return `<div class="cv${d>=monthNeed(i)?' done':''}${nm?' next':''}" data-i="${i}">
     <div class="cvw"><button type="button" class="cvmain" data-act="month" data-i="${i}" aria-label="${esc(it.g)} ${esc(it.m)} ${esc(bTitle(title))}, ${d}/${monthNeed(i)} 완료">
-      <span class="cvimg${k==='book'?'':' mv'}" style="--a:${k==='book'?p[0]:GP[(i+3)%GP.length][0]};--b:${k==='book'?p[1]:GP[(i+3)%GP.length][1]}">${inner}${(()=>{const vu=evOK(i)?vidOf(it):'';return vu?`<a class="ytm" href="${esc(vu)}" target="_blank" rel="noopener noreferrer" data-act="ytopen" aria-label="${esc(kwDisp(it))} 영상 보기" title="영상 보기"></a>`:done?'<span class="stk"></span>':''})()}</span></button>
+      <span class="cvimg${k==='book'?'':' mv'}" style="--a:${k==='book'?p[0]:GP[(i+3)%GP.length][0]};--b:${k==='book'?p[1]:GP[(i+3)%GP.length][1]}">${inner}${(()=>{const vu=(evOK(i)||isAdmin())?vidOf(it):'';return vu?`<a class="ytm" href="${esc(vu)}" target="_blank" rel="noopener noreferrer" data-act="ytopen" aria-label="${esc(kwDisp(it))} 영상 보기" title="영상 보기"></a>`:done?'<span class="stk"></span>':''})()}</span></button>
       <div class="ctabs" role="group" aria-label="책과 영화 바꿔 보기">${(()=>{const ts=tabStyle(i,it);return ['book','m1','m2'].map((x,n)=>wkHas(i,x)?`<button type="button" class="ctab${x===k?' on':''}" style="${ts[n]}" data-act="cvtab" data-i="${i}" data-k="${x}" aria-pressed="${x===k}" aria-label="${CVK[x][1]} 보기"><span>${CVK[x][0]}</span></button>`:'').join('')})()}</div></div>
     <span class="shelf"></span>
     <button type="button" class="cvinfo" data-act="month" data-i="${i}">
@@ -4815,7 +4815,7 @@ function homeCardHTML(){
 }
 function monthRowHTML(i){
   const it=items()[i];const st=stepsOf(i);const nx=stepNext(i);const img=coverOf(it.book);const kw=kwDisp(it);
-  const vu=evOK(i)?vidOf(it):'';const cur=i===homeIdx();
+  const vu=(evOK(i)||isAdmin())?vidOf(it):'';const cur=i===homeIdx();
   const tag=!nx?'<span class="pk-tag dn">완료</span>':st.some(x=>x.done||x.part)?`<span class="pk-tag on">다음: ${esc(nx.t)}</span>`:'<span class="pk-tag">시작 전</span>';
   return `<button type="button" class="pk-row${cur?' next':''}" data-act="month" data-i="${i}" aria-label="${esc(it.g)} ${esc(it.m)} ${esc(bTitle(it.book))}, ${st.filter(x=>x.done).length}/4 단계">
     <span class="pk-i"><span class="pk-k"><b>${esc(it.m)}</b>${kw?' · '+esc(kw):''}</span>
@@ -6117,6 +6117,7 @@ function paywallHTML(){
   <p>무료회원은 기본코스(36개월)를 모두 쓸 수 있어요. 맞춤형코스는 내 취향에 맞춰 책과 영화를 새로 추천받는 기능으로, 유료회원이 되면 열려요.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="subopen">유료회원 안내 보기</button><button class="btn ghost" data-act="close1">닫기</button></div></div>`;
 }
+/* 12-06: 관리자는 첨삭 기록이 없어도 영상이 걸린 달의 유튜브 마크를 모두 본다(표지의 vu 조건) */
 const ytId=u=>{const m=/(?:youtu[.]be[/]|[?&]v=|embed[/]|shorts[/]|live[/])([A-Za-z0-9_-]{11})/.exec(String(u||''));return m?m[1]:''};
 const ytUrl=u=>{const id=ytId(u);return id?'https://www.youtube.com/watch?v='+id+'&autoplay=1':''};
 const evOK=i=>{const k=nk(i);return !!((S.progress.evDone||{})[k]||(S.progress.evalLog||[]).some(x=>x&&x.key===k)||(S.evals&&S.evals[k]))};
