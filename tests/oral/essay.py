@@ -105,6 +105,7 @@ with sync_playwright() as p:
     n1 = len(J("window.__calls")); J("window.__drop=1"); J("evaluate(0,2)")
     ok('2차 첨삭 완료(연결이 끊겨도 저장본으로)', wait(lambda: J("!!S.evals2[nk(0)]&&!S.essayBusy"), 120) and J("window.__dropped===1"), J("S.essayBusy"))
     c2 = J("window.__calls")[n1:]
+    ok('2차 지시: 1차 영역 점수에서 출발(base·delta)과 코드가 센 사실', any('[2차 채점 방법: 1차와 같은 자로 잰다]' in c and '"base"' in c and '[코드가 센 사실 · 1차 글]' in c and '[코드가 센 사실 · 2차 글]' in c and '영역별 수준 1~5' not in c for c in c2))
     ok('2차 지시에 오류 식별자와 대응 문장', any('[1차 오류 해소 판정]' in c and '2차 대응 문장' in c and 'id:e1' in c for c in c2))
     ok('빠진 식별자만 재질의', sum('검증에 실패' in c for c in c2) == 1)
     px2 = J("S.evals2[nk(0)].px")

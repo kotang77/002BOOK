@@ -800,12 +800,18 @@ async function gradeEssay(uid: string, g: Record<string, unknown>, r: { text: st
   const scores: Record<string, number> = {}, levels: Record<string, number> = {}; let s = 0, w = 0;
   for (const [k, wt] of dom) { const pt = rbPt((ev!.scores as Record<string, unknown>)[k]); const l = pt ? rbLvOf(Math.floor(pt)) : 0; if (!l) { console.error('grade: 영역 점수 없음', k, JSON.stringify(ev!.scores)); fail('bad_json_score', 'AI 응답에 영역 점수가 빠졌어요(' + k + '). 다시 시도해 주세요.', 502); } levels[k] = l; scores[k] = Math.floor(pt); s += wt * pt; w += wt; }
   const total = w ? Math.round(s / w) : 0; const at = Date.now();
+  /* 12-06: 2차 채점은 영역마다 1차 점수(base)에서 출발한다. AI가 준 base(옛 방식 1차는 같은 기준으로 다시 매긴 값)를 같은 배점으로 합쳐 baseTotal로 남긴다.
+     화면의 '1차 → 2차' 비교에 쓴다. 총점 계산·특허 구현부(PX)는 그대로다 */
+  const baseKeep: Record<string, unknown> = {};
+  if (r2 && isObj(ev!.base)) { const bs: Record<string, number> = {}; let s2 = 0, w2 = 0, okb = true;
+    for (const [k, wt] of dom) { const pt = rbPt((ev!.base as Record<string, unknown>)[k]); if (!pt) { okb = false; break; } bs[k] = Math.floor(pt); s2 += wt * pt; w2 += wt; }
+    if (okb && w2) { baseKeep.base = bs; baseKeep.baseTotal = Math.round(s2 / w2); } else delete ev!.base; }
   const meta = isObj(g.meta) ? g.meta as Record<string, unknown> : {}; const keep: Record<string, unknown> = {};
   for (const k of ['question', 'fmt', 'title', 'g', 'm', 'writeSec', 'asked', 'road']) if (meta[k] !== undefined) keep[k] = meta[k];
   const path = 'evals/' + uid + '_' + key + (r2 ? '_r2' : ''); const prev = await readRow(path);
   const first = r2 ? await readRow('evals/' + uid + '_' + key) : prev;
   if (r2 && !first) fail('bad_request', '1차 첨삭이 먼저 있어야 해요.');
-  const rec: Record<string, unknown> = { ...ev!, ...keep, scores, levels, total, rb: 2, rbAt: Number(cfg?.data?.at ?? 0) || 0, at, srv: 1, uid,
+  const rec: Record<string, unknown> = { ...ev!, ...keep, ...baseKeep, scores, levels, total, rb: 2, rbAt: Number(cfg?.data?.at ?? 0) || 0, at, srv: 1, uid,
     ...(r2 ? { round: 2, firstTotal: Number(first!.data.total ?? 0) } : { firstAt: Number(first?.data?.firstAt ?? first?.data?.at ?? at) }) };
   await writeRow(path, rec, uid, prev);
   return { ...r, graded: rec };
