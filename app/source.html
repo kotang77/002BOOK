@@ -167,10 +167,12 @@ html[data-theme="sky"] body{background-image:radial-gradient(760px 360px at 50% 
 .esck.on .bx{background:var(--primary);border-color:var(--primary)}
 .esai{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;color:var(--muted)}
 .esub{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 0}
-.esub span{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 12px 6px 8px;font-size:13.5px;font-weight:700;background:var(--soft);color:var(--muted)}
+.esub span,.esub button{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:6px 12px 6px 8px;font-size:13.5px;font-weight:700;background:var(--soft);color:var(--muted)}
 .esub span i{font-style:normal;width:20px;height:20px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px}
 .esub span.on{background:var(--primary);color:var(--on-primary)}
-.esub span.dn{background:var(--done-bg);color:var(--done)}
+.esub span.dn,.esub button.dn{background:var(--done-bg);color:var(--done)}
+.esub button{border:0;font-family:inherit;cursor:pointer;min-height:36px;box-shadow:inset 0 0 0 1.5px currentColor}.esub button small{font-size:11.5px;font-weight:700;opacity:.85;margin-left:2px;text-decoration:underline}
+.es-planv{margin:8px 0 0}.es-planv .memo{margin-top:0}
 .esnow{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.55}
 .es-busy{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
 .ring{width:64px;height:64px;border-radius:50%;border:6px solid var(--soft);border-top-color:var(--accent);animation:spin 1s linear infinite}
@@ -6815,7 +6817,8 @@ function essayHTML(i){
   const wsec=(S.progress.wtime||{})[key]||0;const has=!!(d.text&&d.text.trim());const off=S.essayOff&&S.essayOff.i===i;
   const now=busy?'선생님이 첨삭하고 있어요. 1~2분만 기다려요.':ev?(ev2?'2차 첨삭까지 마쳤어요. 결과를 확인해요.':'첨삭이 끝났어요. 결과를 확인하고, 3일 뒤 고쳐 쓰면 2차 점수를 받아요.'):['질문 세 개를 넘겨 읽고, 쓰고 싶은 질문 하나를 골라요.','헷갈리는 게 있으면 선생님께 물어봐요. 없으면 바로 다음으로 넘어가요.','주장·근거·맺음말을 한 문장씩 메모해요.',has||d.files.length?'다 썼으면 아래 \'제출하고 첨삭 받기\'를 눌러요.':'원고지를 열어 계획대로 글을 써요. 노트 사진으로 내도 돼요.'][st];
   const ci=ev||busy?3:st<=1?0:st===2?1:2;
-  const head=`<div class="esub" role="group" aria-label="글쓰기 순서">${['질문','계획','쓰기'].map((t,n)=>`<span class="${ci>n?'dn':ci===n?'on':''}"${ci===n?' aria-current="step"':''}>${ci>n?IC.check:'<i>'+(n+1)+'</i>'}${t}</span>`).join('')}${ev?`<span class="dn">${IC.check}첨삭</span>`:''}</div><p class="esnow">${esc(now)}</p>${ev?'':'<button class="exlink" data-act="exes">평가샘플 보기 ›</button>'+rbPreHTML(items()[i])+dlyQHTML(i)}`;
+  const pv=S.esPlanV===i&&P.roadDone&&!busy;  // 쓰는 중에도 '계획' 칩을 눌러 내 계획을 다시 본다
+  const head=`<div class="esub" role="group" aria-label="글쓰기 순서">${['질문','계획','쓰기'].map((t,n)=>n===1&&ci>1&&P.roadDone?`<button type="button" class="dn tap" data-act="esplanv" data-i="${i}" aria-expanded="${pv}" aria-controls="es-planv">${IC.check}${t}<small>${pv?'접기':'보기'}</small></button>`:`<span class="${ci>n?'dn':ci===n?'on':''}"${ci===n?' aria-current="step"':''}>${ci>n?IC.check:'<i>'+(n+1)+'</i>'}${t}</span>`).join('')}${ev?`<span class="dn">${IC.check}첨삭</span>`:''}</div>${pv?`<div class="es-planv" id="es-planv">${roadHTML(i)}</div>`:''}<p class="esnow">${esc(now)}</p>${ev?'':'<button class="exlink" data-act="exes">평가샘플 보기 ›</button>'+rbPreHTML(items()[i])+dlyQHTML(i)}`;
   const tm=picked?qTime(qs[d.q]):null;
   const chg=!ev&&!busy&&st>=1&&S.esQChg===i;
   const qline=picked?`<details class="es-q"${chg?' open':''}><summary><span class="qn">질문 ${d.q+1}</span>${esc(qs[d.q])}</summary>
@@ -8424,7 +8427,7 @@ function wrOpen(i,mode,date){
   L.innerHTML=`<div class="wrh"><h2>${r2?'다시 쓰기 (2차)':'원고지에 쓰기'}${sw}</h2><span style="display:flex;gap:8px"><button class="btn ghost small" data-act="wrclose">저장하고 닫기</button>${r2?'<button class="btn small" data-act="rwsubmit">제출하기</button>':''}</span></div>
     ${qt?`<div class="wrq"><b>${r2?'질문':'질문 '+(S.essayDraft.q+1)}</b> ${esc(qt)}</div>`:''}
     ${hasRoad?`<div class="wrq wrrd" id="wr-road" hidden>${ROAD.filter(x=>String(rd.road[x[0]]||'').trim()).map(x=>`<p><b>${x[1]}</b> ${esc(rd.road[x[0]])}</p>`).join('')}</div>`:''}
-    <div class="wrs"><span id="wr-cnt"></span><span style="display:flex;gap:6px">${hasRoad?'<button class="chip" data-act="wrroad">로드맵</button>':''}<button class="chip" data-act="wrset">원고지·글씨체</button><button class="chip" data-act="wrclear">모두 지우기</button></span></div>
+    <div class="wrs"><span id="wr-cnt"></span><span style="display:flex;gap:6px">${hasRoad?'<button class="chip" data-act="wrroad">내 계획</button>':''}<button class="chip" data-act="wrset">원고지·글씨체</button><button class="chip" data-act="wrclear">모두 지우기</button></span></div>
     <div class="wrset" id="wr-set" hidden>${wrSetHTML()}</div>
     <div class="wrbody" id="wr-body"><div class="wrg" id="wr-grid"><div id="wr-rows"></div><textarea id="wr-ta" class="wrta" aria-label="글쓰기" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea></div></div>`;
   L.hidden=false;wrApply();
@@ -9445,6 +9448,7 @@ document.addEventListener('click',async e=>{
     case 'askeasy':askTeacher(+d.i,'글쓰기 문제가 잘 이해되지 않아요. 무엇을 묻는 문제인지, 어려운 낱말은 무슨 뜻인지 쉽게 다시 설명해 주세요.');break;
     case 'askdone':{const P=prepOf(+d.i);P.qDone=true;P.qAt=Date.now();S.roadOpen=+d.i;saveProgress();renderLayers();break}
     case 'roadopen':S.roadOpen=+d.i;renderLayers();break;
+    case 'esplanv':S.esPlanV=S.esPlanV===+d.i?null:+d.i;renderLayers();break;  // 화면만: 내 계획 펼치기·접기
     case 'roaddone':{const P=prepOf(+d.i);if(!roadOk(P.road)){toast('주장, 근거 1, 근거 2, 맺음말을 각각 8자 이상 적어 주세요.');break}P.roadDone=true;P.roadAt=Date.now();saveProgress();renderLayers();toast('로드맵을 완성했어요. 이제 원고지에 써 보세요.');break}
     case 'roadedit':{const P=prepOf(+d.i);P.roadDone=false;S.roadOpen=+d.i;saveProgress();renderLayers();break}
     case 'wrroad':{const el=$('#wr-road');if(el)el.hidden=!el.hidden;break}
