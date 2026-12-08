@@ -280,6 +280,8 @@ main{padding:16px 0 40px}
 .cv.done .stk{z-index:1;position:absolute;right:6px;bottom:6px;width:18px;height:18px;border-radius:50%;background:var(--mint-d);box-shadow:0 0 0 1.5px var(--paper)}
 .cv .ytm{z-index:2;position:absolute;right:6px;bottom:6px;width:30px;height:21px;border-radius:6px;background:#FF0000;box-shadow:0 0 0 1.5px var(--paper),0 2px 5px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto}
 .ytm{display:block;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.ytm.off{background:#8E8A85;opacity:.9}
+.pk-vid.off{border:1px dashed currentColor;background:transparent;font:inherit;cursor:pointer}
 .ytm::after{content:"";position:absolute;left:12px;top:5.5px;border-style:solid;border-width:5px 0 5px 8.5px;border-color:transparent transparent transparent #fff}
 .vdr{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin:8px 0}
 .vdr b{font-size:13.5px;white-space:nowrap}
@@ -4699,7 +4701,7 @@ function coverHTML(i){
   const done=!!S.progress.done[ik(i,k)];
   return `<div class="cv${d>=monthNeed(i)?' done':''}${nm?' next':''}" data-i="${i}">
     <div class="cvw"><button type="button" class="cvmain" data-act="month" data-i="${i}" aria-label="${esc(it.g)} ${esc(it.m)} ${esc(bTitle(title))}, ${d}/${monthNeed(i)} 완료">
-      <span class="cvimg${k==='book'?'':' mv'}" style="--a:${k==='book'?p[0]:GP[(i+3)%GP.length][0]};--b:${k==='book'?p[1]:GP[(i+3)%GP.length][1]}">${inner}${(()=>{const vu=(evOK(i)||isAdmin())?vidOf(it):'';return vu?`<a class="ytm" href="${esc(vu)}" target="_blank" rel="noopener noreferrer" data-act="ytopen" aria-label="${esc(kwDisp(it))} 영상 보기" title="영상 보기"></a>`:done?'<span class="stk"></span>':''})()}</span></button>
+      <span class="cvimg${k==='book'?'':' mv'}" style="--a:${k==='book'?p[0]:GP[(i+3)%GP.length][0]};--b:${k==='book'?p[1]:GP[(i+3)%GP.length][1]}">${inner}${(()=>{const vu=(evOK(i)||isAdmin())?vidOf(it):'';return vu?`<a class="ytm" href="${esc(vu)}" target="_blank" rel="noopener noreferrer" data-act="ytopen" aria-label="${esc(kwDisp(it))} 영상 보기" title="영상 보기"></a>`:isAdmin()&&kwOf(it)?`<span class="ytm off" role="button" tabindex="0" data-act="vidlink" data-i="${i}" aria-label="${esc(kwDisp(it))} 영상 연결하기" title="영상 연결하기(관리자)"></span>`:done?'<span class="stk"></span>':''})()}</span></button>
       <div class="ctabs" role="group" aria-label="책과 영화 바꿔 보기">${(()=>{const ts=tabStyle(i,it);return ['book','m1','m2'].map((x,n)=>wkHas(i,x)?`<button type="button" class="ctab${x===k?' on':''}" style="${ts[n]}" data-act="cvtab" data-i="${i}" data-k="${x}" aria-pressed="${x===k}" aria-label="${CVK[x][1]} 보기"><span>${CVK[x][0]}</span></button>`:'').join('')})()}</div></div>
     <span class="shelf"></span>
     <button type="button" class="cvinfo" data-act="month" data-i="${i}">
@@ -4828,7 +4830,7 @@ function monthRowHTML(i){
       <span class="pk-t">${esc(bTitle(it.book))}</span>
       <span class="pk-w">영화 ${mvs(it).map(x=>esc(bTitle(x))).join(' · ')}</span>
       <span class="pk-f">${tag}${sdotsHTML(st)}</span></span>
-    <span class="pk-th">${img?`<img src="${img}" alt="">`:artHTML(i,'pk-th')}</span></button>${vu?`<a class="pk-vid" href="${esc(vu)}" target="_blank" rel="noopener noreferrer" data-act="ytopen">▶ ${esc(kw)} 영상</a>`:''}`;
+    <span class="pk-th">${img?`<img src="${img}" alt="">`:artHTML(i,'pk-th')}</span></button>${vu?`<a class="pk-vid" href="${esc(vu)}" target="_blank" rel="noopener noreferrer" data-act="ytopen">▶ ${esc(kw)} 영상</a>`:isAdmin()&&kwOf(it)?`<button type="button" class="pk-vid off" data-act="vidlink" data-i="${i}">＋ ${esc(kw)} 영상 연결</button>`:''}`;
 }
 function recHTML(){
   const R=S.progress.recs;
@@ -6130,6 +6132,12 @@ const evOK=i=>{const k=nk(i);return !!((S.progress.evDone||{})[k]||(S.progress.e
 const vidOf=it=>{const m=S.videos||{};return ytUrl(m[kwOf(it)]||m[kwDisp(it)]||'')};
 async function loadSbook(){try{const v=await S.db.doc('config/samplebook').get();S.sbook=v&&v.exists?(v.data()||null):null;if(S.id&&smpCfg())render()}catch(e){S.sbook=S.sbook||null}}
 async function loadVideos(){try{const v=await S.db.doc('config/videos').get();S.videos=v&&v.exists?((v.data()||{}).map||{}):{};if(S.id&&(S.view==='course'||S.view==='admin'))render()}catch(e){S.videos=S.videos||{}}}
+/* 12-08 사용자 지시: 관리자는 모든 달에 유튜브 마크를 본다. 영상이 아직 없는 달은 회색 마크 → 누르면 그 달 키워드의 영상 주소를 바로 넣는다 */
+function vidLinkHTML(i){const it=items()[i]||{};const k=kwOf(it);const kd=kwDisp(it);const m=S.videos||{};
+  return `<div class="panel"><div class="ph"><h2>${esc(kd)} 영상 연결</h2><button class="x" data-act="close1" aria-label="닫기">${IC.x}</button></div>
+  <p class="hint">${esc(it.g||'')} ${esc(it.m||'')} 「${esc(bTitle(it.book||''))}」 달의 키워드 '${esc(kd)}'에 걸 유튜브 주소를 붙여 넣으세요. 같은 키워드를 쓰는 다른 달에도 함께 걸려요. 학생에게는 글쓰기 1차 첨삭이 끝난 뒤에 보여요.</p>
+  <input id="vl-url" value="${esc(m[k]||'')}" placeholder="https://youtu.be/..." inputmode="url" autocomplete="off" aria-label="${esc(kd)} 영상 주소" style="width:100%;box-sizing:border-box">
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" data-act="vidlinksave" data-i="${i}">연결하기</button><button class="btn ghost" data-act="close1">닫기</button></div></div>`}
 function vidAdminHTML(){const ks=[...new Set(S.course.map(kwOf).filter(Boolean))];const m=S.videos||{};
   return `<div class="sec" style="margin-top:18px"><h3>키워드별 유튜브 영상</h3><p class="hint">글쓰기 1차 첨삭이 끝난 달의 표지에 유튜브 마크가 생기고, 누르면 새 창에서 그 달 키워드의 영상이 열려요. 유튜브 주소(youtube.com 또는 youtu.be)를 붙여 넣으세요. 빈 칸인 키워드는 체크 표시가 그대로 나와요.</p><div class="vdr">${ks.map(k=>`<b>${esc(k)}</b><input data-vkw="${esc(k)}" value="${esc(m[k]||'')}" placeholder="https://youtu.be/..." inputmode="url" autocomplete="off" aria-label="${esc(k)} 영상 주소">`).join('')}</div><button class="btn" data-act="vidsave">영상 링크 저장</button></div>`}
 async function loadConfig(){
@@ -6574,7 +6582,7 @@ function renderLayers(){
   const sh=S.sheet;
   if(!S.id||!sh){l1.hidden=true;l1.innerHTML=''}
   else{l1.hidden=false;const keep=l1.querySelector('.panel');const top=keep?keep.scrollTop:0;
-    l1.innerHTML=sh.type==='month'?monthHTML(sh.i):sh.type==='custom'?customHTML():sh.type==='story'?storyHTML():sh.type==='notices'?noticesHTML():sh.type==='profile'?profileHTML():sh.type==='mybooks'?myBooksHTML():sh.type==='avatar'?avatarHTML():sh.type==='vision'?visionHTML():sh.type==='score'?scoreHTML():sh.type==='lgdoc'?lgDocHTML():sh.type==='chat'?chatHTML():sh.type==='post'?pcComposeHTML():sh.type==='postv'?pcViewHTML():sh.type==='kid'?kidHTML():sh.type==='subscribe'?subscribeHTML():paywallHTML();
+    l1.innerHTML=sh.type==='month'?monthHTML(sh.i):sh.type==='custom'?customHTML():sh.type==='story'?storyHTML():sh.type==='notices'?noticesHTML():sh.type==='profile'?profileHTML():sh.type==='mybooks'?myBooksHTML():sh.type==='avatar'?avatarHTML():sh.type==='vision'?visionHTML():sh.type==='score'?scoreHTML():sh.type==='lgdoc'?lgDocHTML():sh.type==='chat'?chatHTML():sh.type==='post'?pcComposeHTML():sh.type==='postv'?pcViewHTML():sh.type==='kid'?kidHTML():sh.type==='vidlink'?vidLinkHTML(sh.i):sh.type==='subscribe'?subscribeHTML():paywallHTML();
     const p=l1.querySelector('.panel');if(p&&keep)p.scrollTop=top}
   if(S.id&&S.survey){l2.hidden=false;l2.innerHTML=surveyHTML();return}
   if(S.id&&S.esConf){l2.hidden=false;l2.innerHTML=esConfHTML();return}
@@ -9394,6 +9402,12 @@ document.addEventListener('click',async e=>{
       catch(err){toast('적용하지 못했어요. 이 계정에 편집 권한이 있는지 확인해 주세요.')}
       break}
     case 'ytopen':e.stopPropagation();break;
+    case 'vidlink':e.stopPropagation();e.preventDefault();if(!isAdmin())break;S.sheet={type:'vidlink',i:+d.i};renderLayers();setTimeout(()=>{const x=$('#vl-url');if(x)x.focus()},50);break;
+    case 'vidlinksave':{if(!isAdmin())break;const it=items()[+d.i]||{};const k=kwOf(it);const v=(($('#vl-url')||{}).value||'').trim();
+      if(!k)break;if(!ytId(v)){toast('유튜브 주소(youtube.com 또는 youtu.be)를 넣어 주세요.');break}
+      const m=Object.assign({},S.videos||{},{[k]:v});
+      try{await S.db.doc('config/videos').set({map:m,at:Date.now()});S.videos=m;S.sheet=null;toast(`'${kwDisp(it)}' 영상을 연결했어요.`);render()}catch(err){toast('저장하지 못했어요. 관리자 계정인지 확인해 주세요.')}
+      break}
     case 'vidsave':{if(!isAdmin())break;const m={};document.querySelectorAll('input[data-vkw]').forEach(x=>{const v=x.value.trim();if(v)m[x.dataset.vkw]=v});
       const bad=Object.keys(m).filter(k=>!ytId(m[k]));if(bad.length){toast('유튜브 주소가 아닌 칸이 있어요: '+bad.join(', '));break}
       try{await S.db.doc('config/videos').set({map:m,at:Date.now()});S.videos=m;toast('영상 링크를 저장했어요.');render()}catch(err){toast('저장하지 못했어요. 관리자 계정인지 확인해 주세요.')}
