@@ -3290,7 +3290,11 @@ html[data-theme="sky"] .top.tnav .tsep{background:rgba(31,42,18,.3)}
   body:has(.wrap.shopin){background-image:url(shelf/read-w.webp)}
   body:has(.wrap.shopin)::before{background:linear-gradient(rgba(24,15,9,.38),rgba(24,15,9,.18) 40%,rgba(20,12,7,.55))}
   body:has(.wrap.frl){background-image:url(shelf/lounge-w.webp)}
-  html body .vpg:is(.vbzp,.vbzb),html body .panel.vbzp{background:linear-gradient(rgba(30,20,12,.42),rgba(30,20,12,.18) 40%,rgba(30,20,12,.55)),url(shelf/vision-w.webp) center/cover no-repeat #2A1D14!important}
+  /* 12-08 사용자 지시: 꿈 인터뷰(비전보드) 화면에서 가운데 판과 바깥 배경에 그림이 따로 깔려 블록처럼 쪼개져 보임 → 그림은 화면 전체(body)에 한 장만 깔고 가운데 판은 투명하게 */
+  body:has(.vpg:is(.vbzp,.vbzb)){background:#2A1D14 url(shelf/vision-w.webp) center/cover no-repeat fixed!important}
+  body:has(.vpg:is(.vbzp,.vbzb))::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(rgba(30,20,12,.42),rgba(30,20,12,.18) 40%,rgba(30,20,12,.55))!important}
+  html body .vpg:is(.vbzp,.vbzb){background:transparent!important;box-shadow:none!important}
+  html body .panel.vbzp{background:linear-gradient(rgba(30,20,12,.42),rgba(30,20,12,.18) 40%,rgba(30,20,12,.55)),url(shelf/vision-w.webp) center/cover no-repeat #2A1D14!important}
 }
 
 </style>
