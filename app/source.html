@@ -3276,6 +3276,23 @@ html[data-theme="sky"] .wrap .top.tnav .seg{background:rgba(31,42,18,.12)!import
 html[data-theme="sky"] .wrap .top.tnav .seg button{color:#2A3815!important}
 html[data-theme="sky"] .wrap .top.tnav .seg button[aria-pressed=true]{background:#FCFBF5!important;color:#1F2A12!important}
 html[data-theme="sky"] .top.tnav .tsep{background:rgba(31,42,18,.3)}
+/* 12-08 사용자 지시: 앱(휴대폰)은 그대로, 웹(넓은 가로 화면)에서는 배경을 광각처럼 넓게.
+   로그인 = 열두 달 서점을 거리째 담은 16:9 그림(web/login/wMM.webp, Figma AI 생성 204:4·204:8~18)으로 화면을 꽉 채우고 간판 판자 위에 '영원이북'.
+   독서·꿈 인터뷰·라운지 = 흐리지 않은 넓은 서점 안 그림(web/shelf/read-w·vision-w·lounge-w.webp, Figma 204:5~7)에 어두운 막을 옅게 */
+@media (min-width:821px) and (min-aspect-ratio:1/1){
+  .auth .hero[style*="--img"]::before{content:none}
+  .auth .scene[style*="--wimg"]{--W:max(100vw,100vh * 16 / 9);width:var(--W);height:calc(var(--W) * 9 / 16);aspect-ratio:auto;position:fixed;left:50vw;top:50vh;transform:translate(-50%,-50%);background:var(--wimg) center/100% 100% no-repeat #2A2018}
+  .auth .scene[style*="--wimg"]>img{display:none}
+  .auth .scene[style*="--wimg"]::after{content:"";position:absolute;inset:0;top:0;background:linear-gradient(90deg,rgba(20,14,9,0) 55%,rgba(20,14,9,.32) 100%)}
+  .auth .scene[style*="--wimg"] .sign{left:calc(var(--wx) * 1%);right:auto;top:calc(var(--wy) * 1%);transform:translate(-50%,-50%);gap:calc(var(--W) * .006)}
+  .auth .scene[style*="--wimg"] .sign .biglogo{width:calc(var(--W) * .021)}
+  .auth .scene[style*="--wimg"] .sign h1{font-size:calc(var(--W) * .018)}
+  body:has(.wrap.shopin){background-image:url(shelf/read-w.webp)}
+  body:has(.wrap.shopin)::before{background:linear-gradient(rgba(24,15,9,.38),rgba(24,15,9,.18) 40%,rgba(20,12,7,.55))}
+  body:has(.wrap.frl){background-image:url(shelf/lounge-w.webp)}
+  html body .vpg:is(.vbzp,.vbzb),html body .panel.vbzp{background:linear-gradient(rgba(30,20,12,.42),rgba(30,20,12,.18) 40%,rgba(30,20,12,.55)),url(shelf/vision-w.webp) center/cover no-repeat #2A1D14!important}
+}
+
 </style>
 
 <div id="app"></div>
@@ -4211,7 +4228,9 @@ async function loadBq(){
    달마다 간판 가운데 높이(sy, 그림 높이 %)와 서점 아랫단이 화면 아래에 닿는 위치(k, 그림 너비 배수)가 달라 함께 넘긴다. ?month=N 으로 미리 보기 */
 const SHOP12={1:[29.65,.87],2:[20.23,.749],3:[26.29,.824],4:[26.95,.831],5:[24.45,.797],6:[28.36,.851],7:[17.42,.706],8:[24.77,.798],9:[28.01,.849],10:[21.13,.755],11:[23.12,.78],12:[28.63,.846]};
 const shopImg=()=>'login/m'+String(monthNow()).padStart(2,'0');
-const shopVars=()=>{const v=SHOP12[monthNow()]||SHOP12[12];return `--ar:960/1280;--sy:${v[0]}%;--k:${v[1]}`};
+/* 12-08 웹(넓은 화면) 전용 와이드 서점 그림 login/wMM.webp(Figma 204:4·204:8~18) 속 간판 판자 가운데 위치 [가로%, 세로%] */
+const SHOPW={1:[34.6,47],2:[37,48],3:[35.8,46.3],4:[40.6,46.6],5:[40,48],6:[39.4,47.5],7:[41.7,43.4],8:[37.8,47.5],9:[36.5,48.8],10:[37.4,46.3],11:[38.7,46.9],12:[35.8,43]};
+const shopVars=()=>{const m=monthNow(),v=SHOP12[m]||SHOP12[12],w=SHOPW[m]||SHOPW[12];return `--ar:960/1280;--sy:${v[0]}%;--k:${v[1]};--wimg:url(login/w${String(m).padStart(2,'0')}.webp);--wx:${w[0]};--wy:${w[1]}`};
 function seasonFx(){
   let el=document.getElementById('sfx');
   const m=monthNow(),key=m+(S.id?'l':'f');
